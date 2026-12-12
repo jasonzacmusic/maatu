@@ -3,9 +3,6 @@ import { INDIC, callVoice } from "@/lib/languages";
 import { toNativeScript } from "@/lib/native-script";
 import { hasNativeScript } from "@/lib/romanize";
 
-// Sarvam runs in India, so these calls run from Mumbai rather than the US.
-export const preferredRegion = "bom1";
-
 // Hear it voice: speaks any romanized sentence the learner built or was given,
 // in the same voice the teacher uses on a live call (languages.json). The line
 // is written in its own script first so it sounds local. Returns base64 audio
@@ -14,8 +11,10 @@ export const preferredRegion = "bom1";
 const SARVAM_KEY = process.env.SARVAM_API_KEY;
 
 export async function POST(request: Request) {
-  const body = await request.json().catch(() => ({}));
+  const body = await request.json().catch(() => null);
+  if (!body || typeof body !== "object" || Array.isArray(body)) return NextResponse.json({ error: "Invalid request." }, { status: 400 });
   const text = typeof body.text === "string" ? body.text.replace(/\u2014/gu, ",").trim().slice(0, 500) : "";
+  if (body.lang != null && !INDIC.includes(body.lang)) return NextResponse.json({ error: "Choose a supported language." }, { status: 400 });
   const lang = INDIC.includes(body.lang) ? body.lang : "kn";
   const voice = callVoice(lang);
   const pace = typeof body.pace === "number" ? Math.min(1.2, Math.max(0.6, body.pace)) : 0.9;
@@ -28,6 +27,7 @@ export async function POST(request: Request) {
     const spoken = native ?? text;
     const res = await fetch("https://api.sarvam.ai/text-to-speech", {
       method: "POST",
+      signal: AbortSignal.timeout(12000),
       headers: { "Content-Type": "application/json", "api-subscription-key": SARVAM_KEY },
       body: JSON.stringify({
         text: spoken,

@@ -67,10 +67,10 @@ export function teacherMeta(lang: Lang, lessonId: string | null): PersonaMeta {
 }
 
 export function personaMeta(personaId: string): PersonaMeta | null {
-  if (PERSONAS[personaId]) return PERSONAS[personaId];
-  const tutor = /^tutor-(kn|hi|ta|ml)$/.exec(personaId);
+  if (Object.hasOwn(PERSONAS, personaId)) return PERSONAS[personaId];
+  const tutor = /^tutor-(kn|hi|ta|ml|te)$/.exec(personaId);
   if (tutor) return teacherMeta(tutor[1] as Lang, null);
-  const teacher = /^teacher-(kn|hi|ta|ml)-(.+)$/.exec(personaId);
+  const teacher = /^teacher-(kn|hi|ta|ml|te)-(.+)$/.exec(personaId);
   if (!teacher || !ALL_LESSONS.some((lesson) => lesson.id === teacher[2])) return null;
   return teacherMeta(teacher[1] as Lang, teacher[2]);
 }
@@ -120,6 +120,11 @@ export function courseStatus(lang: Lang) {
   };
 }
 
+const lessonScript: Record<Lang, RegExp> = {
+  kn: /\p{Script=Kannada}/u, hi: /\p{Script=Devanagari}/u, ta: /\p{Script=Tamil}/u,
+  ml: /\p{Script=Malayalam}/u, te: /\p{Script=Telugu}/u,
+};
+
 export function lessonWasMastered(
   transcript: { who: "character" | "learner"; text: string }[],
   lesson: Lesson,
@@ -138,24 +143,35 @@ export function lessonWasMastered(
   );
   if (checkStarted < 0 || completed < 0) return false;
 
-  const attempts = normalized
-    .slice(checkStarted + 1, completed)
-    .filter((line) => line.who === "learner" && line.text.trim().length >= 2);
+  // STT can split one answer into multiple final segments. Only a teacher
+  // turn opens another opportunity to answer the three speaking prompts.
+  const attempts: { text: string }[] = [];
+  let newAnswer = true;
+  for (const line of normalized.slice(checkStarted + 1, completed)) {
+    if (line.who === "character") {
+      newAnswer = true;
+    } else if (line.text.trim()) {
+      if (newAnswer) attempts.push({ text: line.text });
+      else attempts[attempts.length - 1].text += " " + line.text;
+      newAnswer = false;
+    }
+  }
   if (attempts.length < 3) return false;
 
   const targetTokens = new Set(
     lesson.lexicon[lang]
       .filter((entry) => !entry.startsWith("note:"))
-      .flatMap((entry) => (entry.split("=", 2)[1] ?? "").split(/[(),\s]+/))
+      .flatMap((entry) => entry.split("(")[0].split(/,\s*(?=[a-z ]+\s*=)/i))
+      .flatMap((part) => (part.split("=", 2)[1] ?? "").split(/[(),\s]+/))
       .map((token) => token.toLowerCase().replace(/[^a-z]/g, ""))
       .filter((token) => token.length >= 3),
   );
   const meaningfulAttempts = attempts.filter((line) =>
-    /[\u0900-\u097f\u0b80-\u0bff\u0c80-\u0cff]/u.test(line.text) ||
+    lessonScript[lang].test(line.text) ||
     line.text
       .toLowerCase()
       .split(/[^a-z]+/)
       .some((token) => targetTokens.has(token)),
   );
-  return meaningfulAttempts.length >= 2;
+  return new Set(meaningfulAttempts.map((line) => line.text.trim().toLowerCase())).size >= 2;
 }

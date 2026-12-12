@@ -8,6 +8,7 @@ import { PERSONAS, personaId, type PersonaMeta } from "@/lib/personas.generated"
 import { ALL_LESSONS, FRENCH_META, teacherMeta, getDone, markDone, lessonWasMastered, LANG_NAME, type Lesson } from "@/lib/curriculum";
 import { ClassroomScreen } from "./ClassroomScreen";
 import { BuildScreen } from "./BuildScreen";
+import { SaveButton } from "./studio-bits";
 import { countFor } from "@/lib/review";
 import { OBJECTS, type Gender } from "@/lib/grammar";
 import { VERB_TILES } from "@/lib/sentence-path";
@@ -22,7 +23,6 @@ import {
   MONO,
   LINE,
   LINE_SOFT,
-  SLOW,
   SCENARIO_ORDER,
   SCENARIO_TAGLINE,
   SCENARIO_BRIEF,
@@ -222,23 +222,20 @@ function BackButton({ onClick, label }: { onClick: () => void; label: string }) 
 function Onboarding({ lang, setLang, onEnter, rm }: { lang: Lang; setLang: (l: Lang) => void; onEnter: () => void; rm: boolean }) {
   return (
     <div className="absolute inset-0 overflow-y-auto" style={{ background: C.night }}>
-      <div className="relative mx-auto flex min-h-full max-w-[460px] flex-col px-7 pb-10">
+      <div className="welcome relative mx-auto flex min-h-full max-w-[460px] flex-col px-5 pb-5">
         <div className="absolute inset-x-0 top-0 pointer-events-none" style={{ height: 320, background: "radial-gradient(200px 160px at 50% 0, rgba(255,179,92,0.30), transparent 68%)" }} />
-        <div className="relative pt-16 text-center">
+        <div className="relative pt-7 text-center">
           <BrandMark size={64} className="inline-block" />
           <h1 className="mx-auto mt-6" style={{ fontFamily: DISPLAY, fontWeight: 500, fontSize: 31, lineHeight: 1.12, color: C.milk, maxWidth: 340 }}>
-            Your private speaking teacher, from the very first word.
+            Choose your language
           </h1>
           <p className="mx-auto mt-3 text-[14.5px] leading-relaxed" style={{ color: C.muted, maxWidth: 320 }}>
-            Speak Kannada, Hindi, Tamil, Malayalam or Telugu. Chat about anything, build any sentence yourself, or act out a real situation.
+            You can ask for help in English at any time.
           </p>
         </div>
 
-        <div className="relative mt-8">
-          <div className="mb-3 text-[12px] font-semibold" style={{ letterSpacing: 0.5, color: C.mono }}>
-            CHOOSE YOUR LANGUAGE
-          </div>
-          <div className="flex flex-col gap-3">
+        <div className="relative mt-5">
+          <div className="flex flex-col gap-2">
             {LANGS.map((k) => {
               const on = lang === k;
               return (
@@ -246,7 +243,7 @@ function Onboarding({ lang, setLang, onEnter, rm }: { lang: Lang; setLang: (l: L
                   key={k}
                   onClick={() => setLang(k)}
                   aria-pressed={on}
-                  className="flex items-center gap-4 rounded-[15px] px-4 py-4 text-left focus-visible:outline focus-visible:outline-2"
+                  className="flex items-center gap-4 rounded-[15px] px-4 py-2.5 text-left focus-visible:outline focus-visible:outline-2"
                   style={{
                     background: on ? "rgba(255,179,92,0.10)" : C.tar,
                     border: on ? "1px solid rgba(255,179,92,0.40)" : `1px solid ${LINE}`,
@@ -278,16 +275,16 @@ function Onboarding({ lang, setLang, onEnter, rm }: { lang: Lang; setLang: (l: L
           </div>
         </div>
 
-        <div className="relative mt-auto pt-8">
+        <div className="sticky bottom-0 mt-auto bg-night pt-3 pb-2">
           <div className="mb-3.5 flex items-center justify-center gap-2 text-center text-[12.5px]" style={{ color: C.muted }}>
-            <span aria-hidden="true">🎙</span> Everything is spoken, the everyday way. Ask anything, any time.
+            You can switch languages any time.
           </div>
           <button
             onClick={onEnter}
             className={"w-full rounded-[16px] text-[16px] font-bold focus-visible:outline focus-visible:outline-2" + (rm ? "" : " transition-transform active:scale-[0.99]")}
             style={{ padding: 16, background: C.sodium, color: C.ink, boxShadow: "0 10px 30px rgba(255,179,92,0.28)", outlineColor: C.milk }}
           >
-            Start speaking
+            Continue with {HOST[lang].name}
           </button>
         </div>
       </div>
@@ -410,6 +407,7 @@ function Chevron({ color }: { color: string }) {
 
 function Hub({
   lang,
+  onLanguageChange,
   stats,
   nextLesson,
   completedLessons,
@@ -420,6 +418,7 @@ function Hub({
   onBuild,
   rm,
 }: {
+  onLanguageChange: (lang: Lang) => void;
   lang: Lang;
   stats: StreetStats;
   nextLesson: { index: number; title: string };
@@ -461,9 +460,13 @@ function Hub({
         <div className="flex items-start justify-between gap-3">
           <div>
             <h1 style={{ fontFamily: DISPLAY, fontWeight: 500, fontSize: 34, lineHeight: 1.02, color: C.milk }}>{greeting()}</h1>
-            <p className="mt-2 text-[14px]" style={{ color: C.muted, maxWidth: 400 }}>
-              How do you want to practise spoken {lw} today?
-            </p>
+            <label className="mt-2 inline-flex items-center gap-2 text-sm text-muted">
+              Practise
+              <select className="min-h-11 rounded-xl border border-white/20 bg-tar px-3 font-semibold text-tube"
+                aria-label="Practice language" value={lang} onChange={(e) => onLanguageChange(e.target.value as Lang)}>
+                {LANGS.map((code) => <option key={code} value={code}>{LANG_NAME[code]}</option>)}
+              </select>
+            </label>
           </div>
           <StreakChip streak={stats.nights} />
         </div>
@@ -521,7 +524,7 @@ function Hub({
                 <h2 className="text-[20px] font-bold leading-tight" style={{ color: C.milk }}>Chat with {host.name}</h2>
               </div>
               <p className="mt-3 text-[14.5px] leading-relaxed" style={{ color: C.muted, maxWidth: 560 }}>
-                A live voice call. Talk about anything, in English or {lw}. {host.name} answers, shows you how to say what you meant, and teaches whatever you ask.
+                Start in English or {lw}. Try “How do I order a coffee?” Then try your answer out loud. You can interrupt, slow down or replay a reply.
               </p>
               <button onClick={onTutor} className={cta + " mt-5"} style={{ background: CHAT.color, color: C.ink, outlineColor: C.milk }}>
                 <svg width="18" height="18" viewBox="0 0 20 20" fill="none" aria-hidden="true">
@@ -700,10 +703,11 @@ function CallScreen({
   const call = useMaatuCall(meta.id, difficultyStage, practice, coachOn ? coach.push : undefined);
   const [caps, setCaps] = useState(captionsDefault);
   const [coachOpen, setCoachOpen] = useState(false);
-  const [slowPending, setSlowPending] = useState(false);
+  const captions = useRef<HTMLDivElement>(null);
+  const follow = useRef(true);
   const [sec, setSec] = useState(0);
   const [noShow, setNoShow] = useState(false);
-  const slowTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+
   const endedRef = useRef(false);
 
   useEffect(() => {
@@ -729,24 +733,9 @@ function CallScreen({
   }, [call.phase]);
 
   useEffect(() => {
-    if (!call.slowerPace) return;
-    setSlowPending(false);
-    if (slowTimer.current) clearTimeout(slowTimer.current);
-  }, [call.slowerPace]);
-
-  useEffect(() => {
-    return () => {
-      if (slowTimer.current) clearTimeout(slowTimer.current);
-    };
-  }, []);
-
-  const pressSlow = async () => {
-    if (call.slowerPace || slowPending || call.phase !== "live") return;
-    const sent = await call.requestSlowDown();
-    if (!sent) return;
-    setSlowPending(true);
-    slowTimer.current = setTimeout(() => setSlowPending(false), 6000);
-  };
+    const el = captions.current;
+    if (el && follow.current) el.scrollTop = el.scrollHeight;
+  }, [call.transcript, call.caption, caps, coachOpen]);
 
   const endCall = async () => {
     if (endedRef.current) return;
@@ -784,50 +773,42 @@ function CallScreen({
   const active: Speaker = call.phase === "live" ? call.speaker : null;
   const isClass = meta.scenario === "class" || meta.scenario === "tutor";
 
-  // Two-line caption block from the real transcript, current line emphasized.
-  const recent = caps ? call.transcript.slice(-2) : [];
-  const statusLine =
-    call.phase === "connecting"
-      ? `Calling ${meta.name}`
-      : call.phase === "error"
-        ? call.error ?? "Could not connect"
-        : call.connectionIssue
-          ? call.connectionIssue
-        : call.phase === "ended"
-          ? "Call over"
-          : call.micIssue
-            ? call.micIssue
-          : noShow && !call.characterHeard
-            ? `${meta.name} is not answering right now. Hang up and try again in a minute.`
-          : call.muted
-            ? "Microphone is off. Tap the mic to answer."
-          : active === "learner"
-            ? "Your turn, just talk"
-            : `${meta.name} is listening`;
+  const partial = call.caption;
+  const recent = caps ? (partial ? [...call.transcript, partial] : call.transcript) : [];
+  const problem = call.error ?? call.connectionIssue ?? call.micIssue ??
+    (noShow && !call.characterHeard ? `No answer from ${meta.name}. Try calling again.` : null);
+  const statusLine = call.phase === "error" ? "Call unavailable"
+    : call.phase !== "live" ? "Connecting"
+    : call.connectionIssue ? "Reconnecting"
+    : active === "character" ? `${meta.name} is speaking`
+    : call.muted ? "Mic off"
+    : active === "learner" ? "Listening to you"
+    : call.thinking ? `${meta.name} is thinking`
+    : call.characterHeard ? "Your turn" : "Waiting for an answer";
 
   return (
     <div className={"absolute inset-0 overflow-hidden" + (rm ? " mt-noanim" : "")} style={{ background: C.night }}>
       <CallBackdrop scenario={meta.scenario} />
       <div className="absolute inset-x-0 top-0 pointer-events-none" style={{ height: 420, background: "radial-gradient(220px 200px at 50% 8%, rgba(255,179,92,0.24), transparent 68%)" }} aria-hidden="true" />
 
-      <div className={"relative mx-auto grid h-full gap-0 lg:gap-6 lg:px-6" + (coachOn ? " max-w-[440px] lg:max-w-[1040px] lg:grid-cols-[minmax(0,440px)_minmax(0,1fr)]" : " max-w-[440px]")}>
-      <div className="relative flex h-full min-h-0 flex-col">
+      <div className={"relative mx-auto grid h-full grid-rows-[minmax(0,1fr)] gap-0 lg:gap-6 lg:px-6" + (coachOn ? " max-w-[440px] lg:max-w-[1040px] lg:grid-cols-[minmax(0,440px)_minmax(0,1fr)]" : " max-w-[440px]")}>
+      <div className="call-column relative flex h-full min-h-0 min-w-0 flex-col">
         {/* header */}
-        <div className="flex items-center justify-between px-6 pt-14">
+        <div className="call-header flex shrink-0 items-center justify-between px-4">
           <span className="flex items-center gap-2 text-[13px]" style={{ color: C.muted }}>
             <button
-              onClick={onBack}
-              aria-label="Leave the call and go back"
-              className="inline-flex items-center gap-1.5 rounded-full px-3.5 py-2 text-[13px] font-semibold focus-visible:outline focus-visible:outline-2"
+              onClick={call.characterHeard || call.transcript.length ? endCall : onBack}
+              aria-label="Leave the call"
+              className="inline-flex min-h-11 items-center gap-1.5 rounded-full px-3.5 py-2 text-[13px] font-semibold focus-visible:outline focus-visible:outline-2"
               style={{ background: "rgba(242,237,226,0.08)", border: `1px solid ${LINE}`, color: C.milk, outlineColor: C.sodium }}
             >
-              ‹ Back
+              ‹ Leave
             </button>
-            <span className="hidden sm:inline">{isClass ? meta.sceneLabel : `${meta.name} · ${meta.sceneLabel.split(",")[0]}`}</span>
+            <span className="hidden max-w-48 truncate lg:inline">{isClass ? meta.sceneLabel : `${meta.name} · ${meta.sceneLabel.split(",")[0]}`}</span>
           </span>
           <span className="inline-flex items-center gap-2">
             {coachOn && <span className="lg:hidden"><CoachBadge coach={coach} open={coachOpen} onClick={() => setCoachOpen(!coachOpen)} /></span>}
-            <span className="inline-flex items-center gap-2 text-[12.5px] font-semibold" style={{ color: C.kumkum }}>
+            <span className="inline-flex items-center gap-2 text-[12.5px] font-semibold" style={{ color: "#ff9b8e" }}>
               <span className={"rounded-full" + (rm ? "" : " mt-dotflash")} style={{ width: 7, height: 7, background: C.kumkum }} />
               <span style={{ fontFamily: MONO }}>
                 {mm}:{ss}
@@ -836,87 +817,63 @@ function CallScreen({
           </span>
         </div>
 
-        {/* avatar + speaking state */}
-        <div className="flex flex-col items-center pt-6">
-          <div className="relative flex items-center justify-center" style={{ width: 120, height: 120 }}>
-            {active && !rm && <div className="mt-ring absolute rounded-full" style={{ width: 120, height: 120, border: `1px solid ${active === "learner" ? "rgba(191,239,219,0.45)" : "rgba(255,179,92,0.45)"}` }} />}
-            <div
-              className="flex items-center justify-center rounded-full"
-              style={{ width: 100, height: 100, background: "radial-gradient(circle at 34% 30%, #FFC888, #E8823C 60%, #B85E24)", boxShadow: "0 0 46px rgba(255,179,92,0.5)", fontFamily: DISPLAY, fontWeight: 600, fontSize: 40, color: "rgba(10,13,22,0.85)" }}
-              aria-hidden="true"
-            >
-              {initial(meta.name)}
+        <div className="call-presence">
+          <div className="call-monogram" aria-hidden="true">{initial(meta.name)}</div>
+          <div>
+            <h1>{meta.name} <span>{meta.languageName}</span></h1>
+            <div role="status" className="flex items-center gap-2 text-sm" style={{ color: active === "character" ? C.sodium : C.tube }}>
+              {active && <Bars color={active === "character" ? C.sodium : C.tube} rm={rm} />}
+              {statusLine}
             </div>
           </div>
-          <div className="mt-4" style={{ fontFamily: DISPLAY, fontWeight: 500, fontSize: 22, color: C.milk }}>
-            {meta.name}
+        </div>
+
+        <div className="relative min-h-0 flex-1">
+          <div ref={captions} role="log" aria-label="Conversation" aria-live="polite"
+            onScroll={(event) => {
+              const el = event.currentTarget;
+              follow.current = el.scrollHeight - el.scrollTop - el.clientHeight < 48;
+            }}
+            className="call-captions">
+            {!recent.length && !problem && (
+              <div className="call-starter">
+                {practice ? <><strong>{practice.target}</strong><p>{practice.en}</p></> :
+                  !caps ? "Captions are off. Tap Aa to see the conversation." :
+                  meta.scenario === "tutor" ? <>Try asking <strong>“How do I introduce myself in {meta.languageName}?”</strong></> :
+                  isClass ? "Listen to the first example, then try it out loud." : "Listen for the first question. You can answer in your own words."}
+              </div>
+            )}
+            {recent.map((line, i) => (
+              <div key={i} className="call-line" data-mine={line.who === "learner"}>
+                <span>{line.who === "learner" ? "You" : meta.name}</span>
+                <p>{line.text === "Romanization unavailable" ? "Caption unavailable" : line.text}</p>
+              </div>
+            ))}
           </div>
-          {active === "character" && (
-            <div className="mt-2.5 inline-flex items-center gap-2 rounded-full" style={{ padding: "6px 13px", background: "rgba(255,179,92,0.12)", border: "1px solid rgba(255,179,92,0.26)" }}>
-              <Bars color={C.sodium} rm={rm} />
-              <span className="text-[12px] font-semibold" style={{ color: C.sodium }}>
-                {meta.name} is speaking
-              </span>
-            </div>
-          )}
-          {active === "learner" && (
-            <div className="mt-2.5 inline-flex items-center gap-2 rounded-full" style={{ padding: "6px 14px", background: "rgba(191,239,219,0.10)", border: "1px solid rgba(191,239,219,0.28)" }}>
-              <Bars color={C.tube} rm={rm} />
-              <span className="text-[12px] font-semibold" style={{ color: C.tube }}>
-                Listening to you
-              </span>
+          {coachOn && coachOpen && (
+            <div className="absolute inset-0 overflow-y-auto px-4 py-2 lg:hidden" style={{ background: C.night }}>
+              <CoachRail coach={coach} lang={lang} name={meta.name} compact />
             </div>
           )}
         </div>
 
-        {/* caption block */}
-        <div className="flex flex-1 flex-col justify-center gap-4 px-7">
-          {(call.connectionIssue || call.micIssue || (noShow && !call.characterHeard)) && recent.length > 0 && (
-            <p className="text-center text-[13px] font-semibold" style={{ color: C.kumkum }}>
-              {call.connectionIssue ?? call.micIssue ?? `${meta.name} is not answering right now. Hang up and try again in a minute.`}
-            </p>
-          )}
-          {call.needsAudioUnlock ? (
-            <button
-              onClick={call.unlockAudio}
-              className="mx-auto rounded-full px-6 py-3 text-[15px] font-bold focus-visible:outline focus-visible:outline-2"
-              style={{ background: C.sodium, color: C.ink, outlineColor: C.tube }}
-            >
-              🔊 Tap to hear {meta.name}
-            </button>
-          ) : recent.length > 0 ? (
-            recent.map((l, i) => {
-              const last = i === recent.length - 1;
-              const you = l.who === "learner";
-              return (
-                <div key={i} style={{ opacity: last ? 1 : 0.42 }}>
-                  <div className="mb-1 text-[11px] font-bold" style={{ letterSpacing: 0.5, color: you ? C.tube : C.sodium }}>
-                    {you ? "YOU" : meta.name.toUpperCase()}
-                  </div>
-                  <div style={{ fontFamily: BODY, fontSize: last ? 21 : 16, fontWeight: last ? 500 : 400, lineHeight: 1.35, color: last ? C.milk : C.muted }}>
-                    {l.text}
-                  </div>
-                </div>
-              );
-            })
-          ) : (
-            <p className="text-center text-[15px]" style={{ color: C.muted }}>
-              {statusLine}
-            </p>
-          )}
-        </div>
+        {(problem || call.controlError) && <p role="alert" className="mx-5 mb-2 text-center text-sm text-[#ffc2b6]">{problem ?? call.controlError}</p>}
+        {(call.phase === "error" || noShow) && (
+          <button className="call-retry" onClick={() => { setNoShow(false); setSec(0); void call.connect(); }}>Call again</button>
+        )}
+        {call.needsAudioUnlock && <button className="call-retry" onClick={call.unlockAudio}>Tap to hear {meta.name}</button>}
 
         {/* your microphone: live level, a loud warning when nothing arrives, and a picker */}
         {call.phase === "live" && !call.muted && (
-          <div className="px-6 pb-2">
+          <div className="call-input px-6 pb-2">
             {call.micSilent && (
               <div className="mb-2 rounded-[14px] px-4 py-3 text-[13px] leading-snug" role="alert" style={{ background: "rgba(232,80,58,0.14)", border: "1px solid rgba(232,80,58,0.45)", color: "#FFC2B6" }}>
-                {meta.name} can&apos;t hear you. Your browser is listening to &ldquo;{call.mics.find((m) => m.id === call.micId)?.label ?? "the default input"}&rdquo; and no sound is coming from it. Pick the mic you actually speak into below; Maatu remembers it.
+                No sound detected. Check your mic or choose another input.
               </div>
             )}
             <div className="flex items-center gap-2.5 rounded-full px-3 py-2" style={{ background: "rgba(242,237,226,0.05)", border: `1px solid ${call.micSilent ? "rgba(232,80,58,0.5)" : LINE}` }}>
               <span className="text-[14px]" aria-hidden="true">🎙</span>
-              <span className="flex h-3 flex-none items-end gap-[2px]" aria-label={call.micLevel > 0.04 ? `${meta.name} can hear you` : "No sound from your microphone"}>
+              <span role="img" className="flex h-3 flex-none items-end gap-[2px]" aria-label={call.micLevel > 0.04 ? "Microphone picking up sound" : "No sound from your microphone"}>
                 {METER_STEPS.map((t) => (
                   <span key={t} style={{ width: 3, height: `${40 + t * 60}%`, borderRadius: 2, background: call.micLevel >= t ? C.tube : "rgba(242,237,226,0.15)", transition: "background 80ms linear" }} />
                 ))}
@@ -926,7 +883,7 @@ function CallScreen({
                   value={call.micId ?? ""}
                   onChange={(e) => void call.switchMic(e.target.value)}
                   aria-label="Microphone"
-                  className="min-w-0 flex-1 truncate bg-transparent text-[12.5px] focus-visible:outline-none"
+                  className="min-h-7 min-w-0 flex-1 truncate bg-transparent text-[13px] focus-visible:outline-2"
                   style={{ color: C.muted }}
                 >
                   {call.mics.map((m) => (
@@ -942,22 +899,22 @@ function CallScreen({
           </div>
         )}
 
-        {/* slow down */}
-        <div className={"flex justify-center pb-1" + (meta.id === "tutor-fr" ? " hidden" : "")}>
-          <button
-            onClick={pressSlow}
-            disabled={call.phase !== "live" || call.slowerPace || slowPending}
-            aria-label={call.slowerPace ? "Slower speaking pace is on" : slowPending ? "Asking to slow down" : "Ask to slow down"}
-            aria-pressed={call.slowerPace}
-            className="inline-flex items-center gap-2 rounded-full text-[13px] font-semibold focus-visible:outline focus-visible:outline-2 disabled:cursor-default"
-            style={{ padding: "9px 16px", color: call.slowerPace ? C.tube : C.muted, background: call.slowerPace ? "rgba(191,239,219,0.14)" : "rgba(242,237,226,0.06)", border: `1px solid ${call.slowerPace ? "rgba(191,239,219,0.4)" : LINE}`, outlineColor: C.tube }}
-          >
-            🐢 {call.slowerPace ? "Slower pace is on" : slowPending ? "Asking..." : SLOW[lang] || SLOW.kn}
-          </button>
-        </div>
+        {call.phase === "live" && (
+          <div className="call-actions">
+            <button disabled={!call.characterHeard || !!call.pendingControl} onClick={() => void call.requestControl("repeat")}>
+              <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 10a8 8 0 1 1 1 7M4 4v6h6"/></svg>
+              {call.pendingControl === "repeat" ? "Requesting..." : "Say it again"}
+            </button>
+            <button aria-pressed={call.slowerPace} disabled={!call.characterHeard || !!call.pendingControl}
+              onClick={() => void call.requestControl(call.slowerPace ? "normal-pace" : "slow-down")}>
+              <svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l4 2"/></svg>
+              {call.pendingControl && call.pendingControl !== "repeat" ? "Changing..." : call.slowerPace ? "Normal pace" : "Slow down"}
+            </button>
+          </div>
+        )}
 
         {/* controls */}
-        <div className="flex items-center justify-center gap-6 pb-12 pt-3">
+        <div className="call-buttons flex shrink-0 items-center justify-center gap-6">
           <button
             onClick={call.toggleMute}
             disabled={call.phase !== "live"}
@@ -969,7 +926,7 @@ function CallScreen({
             <MicIcon muted={call.muted} />
           </button>
           <button
-            onClick={endCall}
+            onClick={call.phase === "error" || call.phase === "connecting" ? onBack : endCall}
             aria-label="Hang up"
             className="flex items-center justify-center rounded-full focus-visible:outline focus-visible:outline-2"
             style={{ width: 76, height: 76, background: C.kumkum, boxShadow: "0 12px 34px rgba(232,80,58,0.4)", outlineColor: C.milk }}
@@ -979,7 +936,7 @@ function CallScreen({
             </svg>
           </button>
           <button
-            onClick={() => setCaps(!caps)}
+            onClick={() => { follow.current = true; setCaps(!caps); setCoachOpen(false); }}
             aria-label="Captions"
             aria-pressed={caps}
             className="flex items-center justify-center rounded-full focus-visible:outline focus-visible:outline-2"
@@ -990,12 +947,6 @@ function CallScreen({
             </span>
           </button>
         </div>
-        {/* phone: the coach folds out under the controls */}
-        {coachOn && coachOpen && (
-          <div className="px-5 pb-8 lg:hidden">
-            <CoachRail coach={coach} lang={lang} name={meta.name} compact />
-          </div>
-        )}
       </div>
 
       {/* desktop: the coach lives on the right, beside the call, all the time */}
@@ -1039,6 +990,8 @@ function DebriefScreen({
   onStudio: (text: string) => void;
   backLabel?: string;
 }) {
+  const french = meta.id === "tutor-fr";
+  const hasSpeech = session?.transcript.some((line) => line.who === "learner");
   const [report, setReport] = useState<Report | null>(null);
   const [status, setStatus] = useState<"pending" | "ready" | "none">("pending");
   const [playing, setPlaying] = useState(false);
@@ -1047,12 +1000,14 @@ function DebriefScreen({
 
   useEffect(() => {
     const learnerLines = session?.transcript.filter((l) => l.who === "learner").length ?? 0;
-    if (!session || !session.room || learnerLines < 1) {
+    if (french || !session || !session.room || learnerLines < 1) {
       setStatus("none");
       return;
     }
     let alive = true;
     (async () => {
+      await Promise.resolve();
+      if (!alive) return;
       try {
         const res = await fetch("/api/report", {
           method: "POST",
@@ -1062,7 +1017,7 @@ function DebriefScreen({
             userId,
             personaId: meta.id,
             durationSec: session.durationSec,
-            transcript: session.transcript,
+            transcript: session.transcript.map((line, i) => line.text === "Romanization unavailable" ? session.rawTranscript?.[i] ?? line : line),
           }),
         });
         const data = await res.json();
@@ -1082,7 +1037,7 @@ function DebriefScreen({
     return () => {
       alive = false;
     };
-  }, [session, meta.id, userId, onReportReady]);
+  }, [session, meta.id, userId, onReportReady, french]);
 
   const toggleAudio = () => {
     const el = audioRef.current;
@@ -1117,7 +1072,7 @@ function DebriefScreen({
               style={{ padding: "8px 15px", background: "rgba(191,239,219,0.10)", border: "1px solid rgba(191,239,219,0.28)", outlineColor: C.tube }}
             >
               {/* eslint-disable-next-line jsx-a11y/media-has-caption */}
-              <audio ref={audioRef} src={`data:audio/mp3;base64,${report.coach_audio_b64}`} onEnded={() => setPlaying(false)} />
+              <audio ref={audioRef} src={`data:audio/wav;base64,${report.coach_audio_b64}`} onEnded={() => setPlaying(false)} />
               <Bars color={C.tube} />
               <span className="text-[12px] font-semibold" style={{ color: C.tube }}>
                 {playing ? "Coach is speaking" : "Play coach summary"}
@@ -1125,7 +1080,7 @@ function DebriefScreen({
             </button>
           )}
           <h1 className="mx-auto mt-4" style={{ fontFamily: DISPLAY, fontWeight: 500, fontSize: 28, lineHeight: 1.12, color: C.milk, maxWidth: 380 }}>
-            {status === "none" ? "That was a short one." : report ? report.headline : "You did it. That was a real conversation."}
+            {status === "none" ? (hasSpeech ? "Review your conversation" : "No speech captured") : report ? report.headline : "You did it. That was a real conversation."}
           </h1>
           <p className="mt-1.5 text-[14px]" style={{ color: C.muted }}>
             {report ? `${report.duration_min} min with ${meta.name}. Here is how it went.` : `${meta.name}, ${meta.sceneLabel.split(",")[0].toLowerCase()}`}
@@ -1148,7 +1103,7 @@ function DebriefScreen({
             <div className="mt-2.5 flex gap-3">
               {[
                 { label: "GRAMMAR", value: session.scores.grammar, hint: "how you put the words together" },
-                { label: "PRONUNCIATION", value: session.scores.pronunciation, hint: "how your words came through" },
+                { label: "WORD MATCH", value: session.scores.pronunciation, hint: "transcript compared with the suggested line" },
               ].map((m) => {
                 const color = m.value === null ? C.faint : m.value >= 85 ? "#7FE3A8" : m.value >= 60 ? C.sodium : "#FF8D7A";
                 return (
@@ -1178,7 +1133,18 @@ function DebriefScreen({
 
         {status === "none" && (
           <div className="mt-6 rounded-[16px] p-5 text-[14px] leading-relaxed" style={{ background: C.tar, border: `1px solid ${LINE}`, color: C.milk }}>
-            Talk a little longer next time and the coach will have plenty to say. Every real sentence counts.
+            {!hasSpeech ? "Check your microphone and try a short answer on your next call." :
+              french ? "Read through your French and try saying one reply again from memory." :
+              "The coach notes are unavailable. You can still read your conversation here."}
+            {!!session?.transcript.length && (
+              <div className="mt-4 flex flex-col gap-3 break-words">
+                {session.transcript.map((line, i) => (
+                  <p key={i}><strong style={{ color: line.who === "learner" ? C.tube : C.sodium }}>
+                    {line.who === "learner" ? "You" : meta.name}
+                  </strong> {line.text}</p>
+                ))}
+              </div>
+            )}
           </div>
         )}
 
@@ -1218,14 +1184,14 @@ function DebriefScreen({
             {report.words.length > 0 && (
               <div className="rounded-[16px] p-4" style={{ background: C.tar, border: `1px solid ${LINE}` }}>
                 <div className="mb-2.5 text-[12px] font-bold" style={{ color: C.muted }}>
-                  PHRASES YOU NAILED
+                  PHRASES TO KEEP
                 </div>
-                <div className="flex flex-wrap gap-2">
+                <div className="flex flex-col gap-2">
                   {report.words.map(([w, m], i) => (
-                    <span key={i} className="rounded-full px-3 py-1.5 text-[12.5px]" style={{ background: "rgba(191,239,219,0.10)", color: C.tube }}>
-                      <span className="font-semibold">{w}</span>
-                      <span style={{ color: "rgba(191,239,219,0.7)" }}> · {m}</span>
-                    </span>
+                    <div key={i} className="flex items-center justify-between gap-3 text-sm">
+                      <span><strong style={{ color: C.tube }}>{w}</strong> · {m}</span>
+                      {w && m && <SaveButton lang={meta.language} target={w} en={m} />}
+                    </div>
                   ))}
                 </div>
               </div>
@@ -1703,18 +1669,12 @@ export default function MaatuApp() {
         if (passed) markDone(lang, lessonId);
         if (lesson) setLastLessonResult({ lesson, passed, transcript: payload.transcript });
         setScreen(lesson ? "lessonResult" : "school");
-      } else if (activePersona === "tutor-fr") {
-        // No coach report for French yet: go straight back where they came from.
-        setScreen(tutorOrigin);
-      } else if (activePersona.startsWith("tutor-")) {
-        setLastSession(payload);
-        setScreen("debrief");
       } else {
         setLastSession(payload);
         setScreen("debrief");
       }
     },
-    [activePersona, lang, tutorOrigin],
+    [activePersona, lang],
   );
 
   // Next lesson label for the course-first home card.
@@ -1728,7 +1688,7 @@ export default function MaatuApp() {
 
   const immersive = screen === "onboarding" || screen === "scenario" || screen === "call" || screen === "debrief" || screen === "lessonPreview" || screen === "lessonResult";
   const activeTab: Tab = (["hub", "school", "build", "progress", "settings"].includes(screen) ? screen : "hub") as Tab;
-  const goTab = (t: Tab) => setScreen(t);
+  const goTab = (t: Tab) => { setStudioSeed(null); setScreen(t); };
 
   const doInstall = () => {
     installEvt.current?.prompt();
@@ -1752,7 +1712,7 @@ export default function MaatuApp() {
               rm={rm}
             />
           ) : screen === "hub" ? (
-            <Hub lang={lang} stats={stats} nextLesson={nextLesson} completedLessons={completedLessonCount} difficultyStage={difficultyStage} onScenario={openScenario} onSchool={() => setScreen("school")} onTutor={() => startTutor()} onFrench={() => startTutor(undefined, true)} onBuild={() => setScreen("build")} rm={rm} />
+            <Hub lang={lang} onLanguageChange={setLang} stats={stats} nextLesson={nextLesson} completedLessons={completedLessonCount} difficultyStage={difficultyStage} onScenario={openScenario} onSchool={() => setScreen("school")} onTutor={() => startTutor()} onFrench={() => startTutor(undefined, true)} onBuild={() => setScreen("build")} rm={rm} />
           ) : screen === "lessonPreview" ? (
             <LessonPreviewScreen lang={lang} lesson={pendingLesson} onBack={() => setScreen("school")} onStart={() => startLesson(pendingLesson.id)} />
           ) : screen === "scenario" && pendingShop ? (
@@ -1776,7 +1736,7 @@ export default function MaatuApp() {
           ) : screen === "school" ? (
             <ClassroomScreen lang={lang} onLanguageChange={setLang} onTutor={() => startTutor()} onLesson={openLesson} onBuild={() => setScreen("build")} />
           ) : screen === "build" ? (
-            <BuildScreen lang={lang} onLanguageChange={setLang} seed={studioSeed} rm={rm} onTalk={(line, french) => startTutor(line, french)} />
+            <BuildScreen onGenderChange={setGender} lang={lang} onLanguageChange={setLang} seed={studioSeed} rm={rm} onTalk={(line, french) => startTutor(line, french)} />
           ) : screen === "settings" ? (
             <SettingsScreen lang={lang} setLang={setLang} caps={caps} setCaps={setCaptions} rm={rm} setRm={setReducedMotion} canInstall={canInstall} onInstall={doInstall} />
           ) : null}

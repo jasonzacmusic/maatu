@@ -28,6 +28,7 @@ from livekit.agents import Agent, AgentSession
 from livekit.plugins import anthropic, google, sarvam, silero
 
 import languages
+from conversation import endpointing, guard_microphone, install_controls
 from persona import apply_practice_metadata, apply_secret_agenda, persona_from_room_name
 
 load_dotenv(Path(__file__).resolve().parent / ".env")
@@ -48,7 +49,7 @@ ANTHROPIC_MODEL = os.environ.get("ANTHROPIC_MODEL", "claude-haiku-4-5-20251001")
 # key is present (Gemini free tier is zero quota in some regions); otherwise
 # Gemini. Force one with BRAIN=anthropic or BRAIN=gemini.
 BRAIN = os.environ.get("BRAIN", "anthropic" if ANTHROPIC_API_KEY else "gemini")
-MAATU_APP_URL = os.environ.get("MAATU_APP_URL", "https://maatu.vercel.app")
+MAATU_APP_URL = os.environ.get("MAATU_APP_URL", "https://maatu.nathanielschool.com")
 # Calls are dispatched by name: /api/token asks for "maatu-studio", and only
 # the LiveKit Cloud worker (deployed with MAATU_AGENT_NAME=production) takes
 # that name. A copy started on a Mac defaults to "maatu-local" and can never
@@ -76,7 +77,7 @@ def build_brain():
 def fetch_active_agenda(persona_id: str) -> tuple[list[str] | None, str | None]:
     query = urllib.parse.urlencode({"persona": persona_id})
     try:
-        with urllib.request.urlopen(f"{MAATU_APP_URL}/api/persona-agenda?{query}", timeout=3) as response:
+        with urllib.request.urlopen(f"{MAATU_APP_URL}/api/persona-agenda?{query}", timeout=1.2) as response:
             data = json.loads(response.read())
         agenda = data.get("secretAgenda")
         if isinstance(agenda, list) and all(isinstance(item, str) for item in agenda):
@@ -156,55 +157,9 @@ async def run_live(ctx: agents.JobContext, persona) -> None:
     def _on_track(track, publication, participant):
         logger.info("heard track room=%s kind=%s from=%s", ctx.room.name, getattr(track, "kind", "?"), getattr(participant, "identity", "?"))
 
-    @session.on("conversation_item_added")
-    def _on_item(ev):
-        item = getattr(ev, "item", None)
-        role = getattr(item, "role", None)
-        text = getattr(item, "text_content", None)
-        if role in ("user", "assistant") and text:
-            logger.info("transcript room=%s %s: %s", ctx.room.name, "learner" if role == "user" else "agent", " ".join(text.split()))
-
-    async def _slow_down():
-        try:
-            await ctx.room.local_participant.publish_data(
-                json.dumps({"action": "slow-down-applied", "pace": 0.8}), reliable=True, topic="maatu.control"
-            )
-            session.generate_reply(
-                instructions="The learner asked you to slow down. Say a short okay, then from now on speak "
-                "noticeably slower, with small pauses between words, for the rest of the call."
-            )
-            logger.info("control=slow-down persona=%s engine=gemini-live", persona.id)
-        except Exception:
-            logger.exception("slow-down failed persona=%s", persona.id)
-
-    @ctx.room.on("data_received")
-    def _on_data(packet):
-        if getattr(packet, "topic", None) != "maatu.control":
-            return
-        try:
-            payload = json.loads(bytes(packet.data).decode())
-        except Exception:
-            return
-        if payload.get("action") == "slow-down":
-            asyncio.create_task(_slow_down())
-
+    install_controls(ctx, session)
     await session.start(room=ctx.room, agent=Agent(instructions=instructions))
     await session.generate_reply(instructions=persona.opening)
-
-    # A learner whose microphone never arrives cannot talk; do not hold the
-    # call (and cloud minutes) open forever.
-    async def _close_if_no_mic():
-        await asyncio.sleep(90)
-        has_mic = any(
-            pub.kind == 1
-            for p in ctx.room.remote_participants.values()
-            for pub in p.track_publications.values()
-        )
-        if not has_mic:
-            logger.warning("no learner microphone after 90 s, closing room=%s", ctx.room.name)
-            ctx.shutdown(reason="no learner microphone")
-
-    asyncio.create_task(_close_if_no_mic())
 
 
 async def run_french(ctx: agents.JobContext) -> None:
@@ -222,7 +177,6 @@ async def run_french(ctx: agents.JobContext) -> None:
                 "After they try, flip it one step at a time (past, right now, every day, "
                 "future; then he or she) asking them to say each version."
             )
-            logger.info("practice line room=%s practice=%s practice_en=%s", ctx.room.name, practice, practice_en)
     except asyncio.TimeoutError:
         logger.warning("no learner joined within 10 s room=%s", ctx.room.name)
     except Exception:
@@ -232,7 +186,7 @@ async def run_french(ctx: agents.JobContext) -> None:
     session = AgentSession(
         llm=google.realtime.RealtimeModel(
             model=FRENCH_LIVE_MODEL,
-            voice="Aoede",
+            voice=languages.lang("fr")["teacher"]["voice"],
             temperature=0.8,
             api_key=GEMINI_API_KEY,
         ),
@@ -242,20 +196,14 @@ async def run_french(ctx: agents.JobContext) -> None:
     def _on_track(track, publication, participant):
         logger.info("heard track room=%s kind=%s from=%s", ctx.room.name, getattr(track, "kind", "?"), getattr(participant, "identity", "?"))
 
-    @session.on("conversation_item_added")
-    def _on_item(ev):
-        item = getattr(ev, "item", None)
-        role = getattr(item, "role", None)
-        text = getattr(item, "text_content", None)
-        if role in ("user", "assistant") and text:
-            logger.info("transcript room=%s %s: %s", ctx.room.name, "learner" if role == "user" else "agent", " ".join(text.split()))
-
+    install_controls(ctx, session)
     await session.start(room=ctx.room, agent=Agent(instructions=FRENCH_PROMPT))
     await session.generate_reply(instructions=opening)
 
 
 async def entrypoint(ctx: agents.JobContext):
     await ctx.connect()
+    guard_microphone(ctx)
 
     room_name = ctx.room.name
     # A named test worker serves rooms called '<agent name>.<persona>__<id>'.
@@ -282,14 +230,6 @@ async def entrypoint(ctx: agents.JobContext):
             logger.warning("no learner joined within 10 s room=%s", ctx.room.name)
         except Exception:
             logger.exception("practice metadata read failed room=%s", ctx.room.name)
-        line = persona.raw.get("practice_line")
-        if line:
-            logger.info(
-                "practice line room=%s practice=%s practice_en=%s",
-                ctx.room.name,
-                line["practice"],
-                line["practiceEn"],
-            )
     classroom_mode = persona.id.startswith("teacher-") or persona.id.startswith("tutor-")
     agenda, agenda_updated_at = (
         (None, None)
@@ -326,7 +266,8 @@ async def entrypoint(ctx: agents.JobContext):
         # crash the call before the teacher can speak.
         min_buffer_size=30,
         max_chunk_length=50,
-        output_audio_codec="mp3",
+        speech_sample_rate=24000,
+        output_audio_codec="linear16",
         api_key=SARVAM_API_KEY,
     )
     session = AgentSession(
@@ -353,87 +294,21 @@ async def entrypoint(ctx: agents.JobContext):
         # teacher speaks. Do not lower this while the turn detector is in use.
         vad=silero.VAD.load(min_silence_duration=0.25),
         turn_handling={
-            # A beginner pauses to think mid-sentence. 0.8 to 2.0 s keeps that
-            # pause inside one turn (Jason's pause allowance, 9-Oct-2026).
-            "endpointing": {"min_delay": 0.8, "max_delay": 2.0},
+            "endpointing": endpointing(persona),
             "interruption": {
                 "enabled": True,
                 "mode": "vad",
-                "min_duration": 0.25,
-                "min_words": 1,
-                "resume_false_interruption": False,
+                "min_duration": 0.32,
+                "min_words": 0,
+                "resume_false_interruption": True,
+                "false_interruption_timeout": 1.0,
             },
             "preemptive_generation": {"enabled": True, "preemptive_tts": True, "max_speech_duration": 12.0},
         },
         aec_warmup_duration=0.75,
     )
 
-    async def _apply_slow_down():
-        slower_pace = max(0.72, persona.pace - 0.18)
-        tts_engine.update_options(pace=slower_pace)
-        logger.info(
-            "control=slow-down persona=%s pace=%.2f",
-            persona.id,
-            slower_pace,
-        )
-        try:
-            await ctx.room.local_participant.publish_data(
-                json.dumps({"action": "slow-down-applied", "pace": slower_pace}),
-                reliable=True,
-                topic="maatu.control",
-            )
-        except Exception:
-            logger.exception("slow-down acknowledgment failed persona=%s", persona.id)
-        try:
-            await session.interrupt(force=True)
-        except Exception:
-            pass
-        try:
-            reply = session.generate_reply(
-                instructions=(
-                    "The learner tapped the slow down control. Acknowledge it in one short "
-                    "target-language phrase, then repeat your most recent teaching "
-                    "point, question, or scene prompt more slowly. Use very short chunks and "
-                    "full-stop pauses. Stay at the same point in the lesson or scene."
-                )
-            )
-            await reply.wait_for_playout()
-        except Exception:
-            logger.exception("slow-down reply failed persona=%s", persona.id)
-
-    @ctx.room.on("data_received")
-    def _on_data_received(packet):
-        if packet.topic != "maatu.control":
-            return
-        try:
-            payload = json.loads(packet.data.decode("utf-8"))
-        except (UnicodeDecodeError, json.JSONDecodeError):
-            return
-        if payload.get("action") == "slow-down":
-            asyncio.create_task(_apply_slow_down())
-
-    @session.on("user_input_transcribed")
-    def _on_user_input_transcribed(ev):
-        if not getattr(ev, "is_final", False):
-            return
-        text = getattr(ev, "transcript", "").lower()
-        slow_requests = (
-            "slow down",
-            "speak slowly",
-            "dheere",
-            "nidhaan",
-            "medhuva",
-            "slow aagi",
-        )
-        if any(phrase in text for phrase in slow_requests):
-            slower_pace = max(0.72, persona.pace - 0.18)
-            tts_engine.update_options(pace=slower_pace)
-            logger.info(
-                "control=spoken-slow-down persona=%s pace=%.2f transcript=%s",
-                persona.id,
-                slower_pace,
-                text,
-            )
+    install_controls(ctx, session, persona, tts_engine)
 
     # Latency logging: mark the VAD speech end, then measure to first agent audio.
     # The canned one-word acknowledgment that used to play here is gone for good:
@@ -456,6 +331,8 @@ async def entrypoint(ctx: agents.JobContext):
             getattr(ev, "old_state", None) == "speaking"
             and getattr(ev, "new_state", None) == "listening"
         )
+        if ev.new_state == "speaking":
+            turn["awaiting_first_audio"] = False
         if speech_ended:
             turn["user_stopped_at"] = time.perf_counter()
             turn["awaiting_first_audio"] = True
@@ -477,21 +354,6 @@ async def entrypoint(ctx: agents.JobContext):
             )
             turn["user_stopped_at"] = None
             turn["awaiting_first_audio"] = False
-
-    # Spoken transcript in the log, so a teacher can audit what was actually
-    # said on a call (learner transcript as heard, and the agent's reply).
-    @session.on("conversation_item_added")
-    def _on_item(ev):
-        item = getattr(ev, "item", None)
-        role = getattr(item, "role", None)
-        text = getattr(item, "text_content", None)
-        if role in ("user", "assistant") and text:
-            logger.info(
-                "transcript room=%s %s: %s",
-                ctx.room.name,
-                "learner" if role == "user" else "agent",
-                " ".join(text.split()),
-            )
 
     # Per-stage breakdown, so a latency regression can be blamed on the right
     # stage instead of guessed at. EOU is how long after the learner stops

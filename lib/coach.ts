@@ -1,4 +1,5 @@
 import type { PersonaMeta } from "./personas.generated";
+import { callVoice } from "./languages";
 import { personaMeta } from "./curriculum";
 import { hasNativeScript, romanizeText } from "./romanize";
 
@@ -58,6 +59,7 @@ async function callGemini(prompt: string): Promise<Record<string, unknown> | nul
   const url = `https://generativelanguage.googleapis.com/v1beta/models/${GEMINI_MODEL}:generateContent?key=${GEMINI_KEY}`;
   const res = await fetch(url, {
     method: "POST",
+    signal: AbortSignal.timeout(15000),
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({
       contents: [{ parts: [{ text: prompt }] }],
@@ -78,15 +80,17 @@ async function callGemini(prompt: string): Promise<Record<string, unknown> | nul
 
 async function synthCoachAudio(text: string, languageCode: string): Promise<string | null> {
   if (!SARVAM_KEY || !text) return null;
+  const voice = callVoice(languageCode.slice(0, 2));
   try {
     const res = await fetch("https://api.sarvam.ai/text-to-speech", {
       method: "POST",
+      signal: AbortSignal.timeout(15000),
       headers: { "Content-Type": "application/json", "api-subscription-key": SARVAM_KEY },
       body: JSON.stringify({
         text: text.slice(0, 900),
         target_language_code: languageCode,
-        speaker: "shreya",
-        model: "bulbul:v3",
+        speaker: voice.speaker,
+        model: voice.model,
       }),
     });
     if (!res.ok) return null;
@@ -109,7 +113,7 @@ async function ensureRoman(text: string, languageCode: string): Promise<string> 
     return out.replace(/\u2014/gu, ",");
   }
   return brandSafe
-    .replace(/[\u0900-\u097f\u0b80-\u0bff\u0c80-\u0cff]+/gu, "")
+    .replace(/[\u0900-\u097f\u0b80-\u0bff\u0c00-\u0d7f]+/gu, "")
     .replace(/\s+/g, " ")
     .trim();
 }

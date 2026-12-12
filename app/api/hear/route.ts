@@ -2,11 +2,8 @@ import { NextResponse } from "next/server";
 import { LANGUAGES } from "@/lib/languages";
 import { hasNativeScript, romanizeText } from "@/lib/romanize";
 
-// Sarvam runs in India, so these calls run from Mumbai rather than the US.
-export const preferredRegion = "bom1";
-
 // Sentence Studio ears: takes one short browser recording, transcribes it with
-// Sarvam Saarika (auto-detect, so English and code-mixed speech survive), and
+// Saaras v4 in the selected language, retaining English in mixed speech, and
 // returns the romanized text ready for the checker. No em dashes anywhere.
 
 const SARVAM_KEY = process.env.SARVAM_API_KEY;
@@ -32,6 +29,7 @@ async function romanizeWithBrain(native: string, lang: string): Promise<string |
   try {
     const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${MODEL}:generateContent?key=${GEMINI_KEY}`, {
       method: "POST",
+      signal: AbortSignal.timeout(10000),
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ contents: [{ parts: [{ text: prompt }] }], generationConfig: { temperature: 0 } }),
     });
@@ -50,6 +48,7 @@ export async function POST(request: Request) {
   const form = await request.formData().catch(() => null);
   const file = form?.get("audio");
   const lang = typeof form?.get("lang") === "string" ? String(form?.get("lang")) : "kn";
+  if (!Object.hasOwn(CODE, lang)) return NextResponse.json({ error: "Choose a supported language." }, { status: 400 });
   if (!(file instanceof Blob) || file.size < 200) {
     return NextResponse.json({ error: "I did not catch any audio. Hold the button and speak." }, { status: 400 });
   }
@@ -58,12 +57,14 @@ export async function POST(request: Request) {
   const ext = file.type.includes("mp4") || file.type.includes("m4a") ? "m4a" : file.type.includes("ogg") ? "ogg" : file.type.includes("wav") ? "wav" : "webm";
   const upstream = new FormData();
   upstream.append("file", file, `speech.${ext}`);
-  upstream.append("model", "saarika:v2.5");
-  upstream.append("language_code", "unknown");
+  upstream.append("model", "saaras:v4");
+  upstream.append("mode", "codemix");
+  upstream.append("language_code", CODE[lang]);
 
   try {
     const res = await fetch("https://api.sarvam.ai/speech-to-text", {
       method: "POST",
+      signal: AbortSignal.timeout(10000),
       headers: { "api-subscription-key": SARVAM_KEY },
       body: upstream,
     });

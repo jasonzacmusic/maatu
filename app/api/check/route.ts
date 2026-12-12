@@ -69,6 +69,7 @@ async function callGemini(text: string): Promise<Record<string, unknown> | null>
   const url = `https://generativelanguage.googleapis.com/v1beta/models/${MODEL}:generateContent?key=${GEMINI_KEY}`;
   const res = await fetch(url, {
     method: "POST",
+    signal: AbortSignal.timeout(12000),
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({
       contents: [{ parts: [{ text }] }],
@@ -92,19 +93,21 @@ async function roman(value: unknown, code: string): Promise<string> {
   if (!hasNativeScript(s)) return s;
   const out = await romanizeText(s, code);
   if (out && out !== "Romanization unavailable" && !hasNativeScript(out)) return out;
-  return s.replace(/[ऀ-ॿ஀-௿ಀ-೿ഀ-ൿ]+/gu, "").replace(/\s+/g, " ").trim();
+  return s.replace(/[ऀ-ॿ஀-௿ಀ-೿ഀ-ൿఀ-౿]+/gu, "").replace(/\s+/g, " ").trim();
 }
 
 export async function POST(request: Request) {
-  const body = await request.json().catch(() => ({}));
+  const body = await request.json().catch(() => null);
+  if (!body || typeof body !== "object" || Array.isArray(body)) return NextResponse.json({ error: "Invalid request." }, { status: 400 });
   const text = typeof body.text === "string" ? body.text.replace(/\u2014/gu, ",").trim().slice(0, 300) : "";
+  if (body.lang != null && !LANGS.includes(body.lang)) return NextResponse.json({ error: "Choose a supported language." }, { status: 400 });
   const lang: Lang = LANGS.includes(body.lang) ? body.lang : "kn";
   const gender: "m" | "f" = body.gender === "f" ? "f" : "m";
   const expected = typeof body.expected === "string" && body.expected.trim() ? body.expected.trim().slice(0, 200) : null;
   if (!text) return NextResponse.json({ error: "Type or say one sentence first." }, { status: 400 });
   if (!GEMINI_KEY) return NextResponse.json({ error: "The checker is not configured." }, { status: 500 });
 
-  const raw = await callGemini(prompt(lang, text, gender, expected));
+  const raw = await callGemini(prompt(lang, text, gender, expected)).catch(() => null);
   if (!raw) return NextResponse.json({ error: "The checker did not answer. Try again." }, { status: 502 });
   const code = CODE[lang];
   const correctionsIn = Array.isArray(raw.corrections) ? (raw.corrections as Correction[]).slice(0, 3) : [];

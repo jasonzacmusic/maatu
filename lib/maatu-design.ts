@@ -9,8 +9,8 @@ export const C = {
   elevated: "#1E2438", // elevated surface, disabled
   milk: "#F2EDE2", // primary text
   muted: "#9AA4C0", // secondary text
-  faint: "#59637F", // tertiary / disabled text
-  mono: "#7E89A8", // mono labels
+  faint: "#8995B5", // tertiary / disabled text
+  mono: "#99A6C5", // mono labels
   sodium: "#FFB35C", // warm accent, primary CTA (dark text on fill)
   kumkum: "#E8503A", // record / end-call / danger (milk text on fill)
   tube: "#BFEFDB", // success / correct / caption highlight

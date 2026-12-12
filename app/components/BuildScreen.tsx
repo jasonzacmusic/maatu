@@ -119,60 +119,83 @@ function readFixes(): Record<string, number> {
 }
 
 // ............................................................ ears
-function useRecorder(lang: Lang, onText: (text: string) => void) {
+function useRecorder(lang: Lang, enabled: boolean, onText: (text: string) => void) {
   const rec = useRef<MediaRecorder | null>(null);
-  const chunks = useRef<Blob[]>([]);
+  const active = useRef<AbortController | null>(null);
   const [recording, setRecording] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
   const stop = useCallback(() => {
     const r = rec.current;
-    if (r && r.state !== "inactive") r.stop();
+    if (!r) active.current?.abort();
+    else if (r.state !== "inactive") r.stop();
     setRecording(false);
   }, []);
 
+  useEffect(() => {
+    setRecording(false);
+    setBusy(false);
+    setError(null);
+    return () => {
+      active.current?.abort();
+      rec.current?.stream.getTracks().forEach((t) => t.stop());
+      rec.current = null;
+    };
+  }, [lang, enabled]);
+
   const start = useCallback(async () => {
+    if (busy || rec.current || !enabled) return;
     setError(null);
     if (typeof MediaRecorder === "undefined" || !navigator.mediaDevices?.getUserMedia) {
       setError("This browser cannot record. Type your sentence instead.");
       return;
     }
+    active.current?.abort();
+    const controller = new AbortController();
+    active.current = controller;
+    const signal = controller.signal;
+    let stream: MediaStream | undefined;
     try {
-      const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+      stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+      if (signal.aborted) {
+        stream.getTracks().forEach((track) => track.stop());
+        return;
+      }
       const mime = ["audio/webm;codecs=opus", "audio/webm", "audio/mp4", "audio/ogg"].find((m) => MediaRecorder.isTypeSupported(m));
       const r = new MediaRecorder(stream, mime ? { mimeType: mime } : undefined);
-      chunks.current = [];
-      r.ondataavailable = (e) => {
-        if (e.data.size > 0) chunks.current.push(e.data);
-      };
+      const chunks: Blob[] = [];
+      r.ondataavailable = (e) => { if (e.data.size > 0) chunks.push(e.data); };
       r.onstop = async () => {
-        stream.getTracks().forEach((t) => t.stop());
-        const blob = new Blob(chunks.current, { type: r.mimeType || "audio/webm" });
+        clearTimeout(limit);
+        r.stream.getTracks().forEach((track) => track.stop());
+        if (signal.aborted) return;
+        rec.current = null;
+        setRecording(false);
         setBusy(true);
         try {
           const form = new FormData();
-          form.append("audio", blob, "speech");
+          form.append("audio", new Blob(chunks, { type: r.mimeType || "audio/webm" }), "speech");
           form.append("lang", lang);
-          const res = await fetch("/api/hear", { method: "POST", body: form });
+          const res = await fetch("/api/hear", { method: "POST", body: form, signal });
           const data = await res.json();
           if (!res.ok || !data.text) throw new Error(data.error ?? "I could not hear that.");
-          onText(String(data.text));
+          if (!signal.aborted) onText(String(data.text));
         } catch (e) {
-          setError(e instanceof Error ? e.message : "I could not hear that.");
+          if (!signal.aborted) setError(e instanceof Error ? e.message : "I could not hear that.");
         } finally {
-          setBusy(false);
+          if (!signal.aborted) setBusy(false);
         }
       };
-      rec.current = r;
       r.start();
+      rec.current = r;
+      const limit = setTimeout(() => { if (r.state !== "inactive") r.stop(); }, 30000);
       setRecording(true);
     } catch {
-      setError("Microphone blocked. Allow the mic for this site, or type instead.");
+      stream?.getTracks().forEach((track) => track.stop());
+      if (!signal.aborted) setError("Microphone blocked. Allow the mic for this site, or type instead.");
     }
-  }, [lang, onText]);
-
-  useEffect(() => () => rec.current?.stream.getTracks().forEach((t) => t.stop()), []);
+  }, [lang, onText, busy, enabled]);
   return { recording, busy, error, start, stop };
 }
 
@@ -191,9 +214,9 @@ function WordRow({ word, meaning, role }: { word: string; meaning: string; role?
 }
 
 // ............................................................ screen
-type BuildScreenProps = { lang: Lang; onLanguageChange: (lang: Lang) => void; seed?: { text: string; nonce: number } | null; rm?: boolean; onTalk?: (line: { target: string; en: string }, french?: boolean) => void };
+type BuildScreenProps = { onGenderChange: (g: Gender) => void; lang: Lang; onLanguageChange: (lang: Lang) => void; seed?: { text: string; nonce: number } | null; rm?: boolean; onTalk?: (line: { target: string; en: string }, french?: boolean) => void };
 
-export function BuildScreen({ lang, onLanguageChange, seed, rm = false, onTalk }: BuildScreenProps) {
+export function BuildScreen({ onGenderChange, lang, onLanguageChange, seed, rm = false, onTalk }: BuildScreenProps) {
   const host = HOST[lang];
   const ln = LANG_NAME[lang];
   const scroller = useRef<HTMLDivElement | null>(null);
@@ -244,6 +267,7 @@ export function BuildScreen({ lang, onLanguageChange, seed, rm = false, onTalk }
   }, []);
   const setGender = (g: Gender) => {
     setGenderState(g);
+    onGenderChange(g);
     window.localStorage.setItem("maatu-gender", g);
   };
 
@@ -259,16 +283,25 @@ export function BuildScreen({ lang, onLanguageChange, seed, rm = false, onTalk }
     setText(value);
     setCheck(null);
   }, []);
-  const ears = useRecorder(lang, onHeardText);
+  const ears = useRecorder(lang, tool === "check", onHeardText);
+
+  const checkRequest = useRef<AbortController | null>(null);
+  useEffect(() => {
+    setChecking(false);
+    return () => checkRequest.current?.abort();
+  }, [lang, gender]);
 
   const runCheck = useCallback(
     async (line?: string) => {
       const value = (line ?? text).trim();
       if (!value) return;
+      checkRequest.current?.abort();
+      const controller = new AbortController();
+      checkRequest.current = controller;
       setChecking(true);
       setCheckError(null);
       try {
-        const res = await fetch("/api/check", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ text: value, lang, gender, expected: practice ? practice.target : undefined }) });
+        const res = await fetch("/api/check", { signal: controller.signal, method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ text: value, lang, gender, expected: practice ? practice.target : undefined }) });
         const data = await res.json();
         if (!res.ok) throw new Error(data.error ?? "The checker did not answer.");
         const result = data as Check;
@@ -285,9 +318,9 @@ export function BuildScreen({ lang, onLanguageChange, seed, rm = false, onTalk }
           setFixes(tally);
         }
       } catch (e) {
-        setCheckError(e instanceof Error ? e.message : "The checker did not answer.");
+        if (!controller.signal.aborted) setCheckError(e instanceof Error ? e.message : "The checker did not answer.");
       } finally {
-        setChecking(false);
+        if (!controller.signal.aborted) setChecking(false);
       }
     },
     [text, lang, gender, practice],
@@ -296,17 +329,19 @@ export function BuildScreen({ lang, onLanguageChange, seed, rm = false, onTalk }
   useEffect(() => {
     setCheck(null);
     setPractice(null);
-  }, [lang]);
+    setCheckError(null);
+  }, [lang, gender]);
 
   // A line handed over from the post-call debrief: check it straight away.
   const seededRef = useRef(0);
   useEffect(() => {
     if (!seed || seed.nonce === seededRef.current) return;
-    seededRef.current = seed.nonce;
+    let cancelled = false;
     setPractice(null);
     setText(seed.text);
     jump("check");
-    void runCheck(seed.text);
+    queueMicrotask(() => { if (!cancelled) { seededRef.current = seed.nonce; void runCheck(seed.text); } });
+    return () => { cancelled = true; };
   }, [seed]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const startPractice = useCallback((p: Practice) => {
@@ -443,19 +478,20 @@ export function BuildScreen({ lang, onLanguageChange, seed, rm = false, onTalk }
                 type="button"
                 onPointerDown={(e) => {
                   e.preventDefault();
+                  e.currentTarget.setPointerCapture(e.pointerId);
                   if (!ears.recording) void ears.start();
                 }}
-                onPointerUp={() => ears.recording && ears.stop()}
-                onPointerCancel={() => ears.recording && ears.stop()}
-                onPointerLeave={() => ears.recording && ears.stop()}
+                onPointerUp={ears.stop}
+                onPointerCancel={ears.stop}
                 onContextMenu={(e) => e.preventDefault()}
                 onKeyDown={(e) => {
                   if (e.key === " " || e.key === "Enter") {
                     e.preventDefault();
-                    if (ears.recording) ears.stop();
-                    else void ears.start();
+                    if (!e.repeat) void ears.start();
                   }
                 }}
+                onKeyUp={(e) => { if (e.key === " " || e.key === "Enter") ears.stop(); }}
+                onBlur={ears.stop}
                 disabled={ears.busy}
                 aria-pressed={ears.recording}
                 className="inline-flex select-none items-center gap-2 rounded-full px-4 py-2.5 text-[13.5px] font-bold focus-visible:outline focus-visible:outline-2"

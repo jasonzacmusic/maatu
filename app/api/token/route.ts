@@ -15,12 +15,12 @@ const API_SECRET = process.env.LIVEKIT_API_SECRET;
 const AGENT_NAME = process.env.MAATU_AGENT_NAME || "maatu-studio";
 
 function randomSuffix() {
-  return Math.random().toString(36).slice(2, 10);
+  return crypto.randomUUID().replaceAll("-", "");
 }
 
 function isValidPersona(personaId: string) {
   const base = personaId.replace(/-d[123]$/, "");
-  if (PERSONAS[base]) return personaId === base || /^.+-d[123]$/.test(personaId);
+  if (Object.hasOwn(PERSONAS, base)) return personaId === base || /^.+-d[123]$/.test(personaId);
   if (/^tutor-(kn|hi|ta|ml|te|fr)$/.test(personaId)) return true;
   const teacher = /^teacher-(kn|hi|ta|ml|te)-(.+)$/.exec(personaId);
   return Boolean(teacher && ALL_LESSONS.some((lesson) => lesson.id === teacher[2]));
@@ -48,7 +48,7 @@ async function mint(personaId: string, learner: string, practice?: { target: str
     );
   }
   const room = `${safePersona}__${randomSuffix()}`;
-  const identity = `learner-${learner || randomSuffix()}`;
+  const identity = `learner-${learner.slice(0, 80) || randomSuffix()}`;
 
   const line = practice && safePersona.startsWith("tutor-") ? { practice: cleanLine(practice.target), practiceEn: cleanLine(practice.en) } : null;
   const at = new AccessToken(API_KEY, API_SECRET, {
@@ -66,11 +66,15 @@ async function mint(personaId: string, learner: string, practice?: { target: str
   });
 
   const token = await at.toJwt();
-  return NextResponse.json({ token, url: LIVEKIT_URL, room, persona: safePersona });
+  return NextResponse.json({ token, url: LIVEKIT_URL, room, persona: safePersona }, { headers: { "Cache-Control": "no-store" } });
 }
 
 export async function POST(request: Request) {
-  const body = await request.json().catch(() => ({}));
+  const body = await request.json().catch(() => null);
+  if (!body || typeof body !== "object" || Array.isArray(body)) return NextResponse.json({ error: "Invalid request." }, { status: 400 });
+  if ([body.persona, body.learner, body.practice, body.practiceEn].some((value) => value != null && typeof value !== "string")) {
+    return NextResponse.json({ error: "Invalid call details." }, { status: 400 });
+  }
   return mint(body.persona ?? "", body.learner ?? "", { target: body.practice ?? "", en: body.practiceEn ?? "" });
 }
 
