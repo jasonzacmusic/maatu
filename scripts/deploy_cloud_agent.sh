@@ -31,17 +31,14 @@ DF
 printf 'Dockerfile\n.dockerignore\n*.env\n__pycache__\nlivekit.toml\n' > "$BUILD/.dockerignore"
 printf '[project]\n  subdomain = "maatu-zj9ke1eq"\n\n[agent]\n  id = "%s"\n' "$AGENT_ID" > "$BUILD/livekit.toml"
 
-SECRETS="$BUILD/../secrets.env"
-grep -v '^#' "$REPO/agent/.env" | grep -v '^LIVEKIT_' > "$SECRETS"
+# Reuse secrets already stored on this cloud agent. Do not copy provider
+# credentials into the build context, a file on disk or a deploy command.
+DISPATCH="maatu-cloud"
 if [ "${PRODUCTION:-0}" = "1" ]; then
-  echo "MAATU_AGENT_NAME=production" >> "$SECRETS"
-else
-  echo "MAATU_AGENT_NAME=maatu-cloud" >> "$SECRETS"
+  DISPATCH="production"
 fi
-chmod 600 "$SECRETS"
-
+REVISION="$(git -C "$REPO" rev-parse HEAD)"
 set -a; . "$REPO/agent/.env"; set +a
 cd "$BUILD"
-lk agent deploy --yes --secrets-file "$SECRETS" . < /dev/null
+lk agent deploy --yes --secrets "MAATU_AGENT_NAME=$DISPATCH" --attribute "revision=$REVISION" . < /dev/null
 lk agent status < /dev/null
-rm -f "$SECRETS"

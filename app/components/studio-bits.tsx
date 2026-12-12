@@ -21,6 +21,7 @@ function toneRgb(tone: Tone) {
 
 // ............................................................ voice
 export function useSpeaker(lang: Lang, onHeard: () => void, pace = 0.9) {
+  const request = useRef<AbortController | null>(null);
   const cache = useRef<Map<string, string>>(new Map());
   const audio = useRef<HTMLAudioElement | null>(null);
   const [playing, setPlaying] = useState<string | null>(null);
@@ -31,18 +32,27 @@ export function useSpeaker(lang: Lang, onHeard: () => void, pace = 0.9) {
     async (text: string) => {
       const clean = text.trim();
       if (!clean) return;
+      request.current?.abort();
+      const controller = new AbortController();
+      request.current = controller;
+      audio.current?.pause();
+      setPlaying(null);
+      setLoading(null);
       setError(null);
       const key = `${lang}:${pace}:${clean}`;
       let src = cache.current.get(key);
       if (!src) {
         setLoading(clean);
         try {
-          const res = await fetch("/api/say", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ text: clean, lang, pace }) });
+          const res = await fetch("/api/say", { signal: controller.signal, method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ text: clean, lang, pace }) });
           const data = await res.json();
+          if (controller.signal.aborted) return;
           if (!res.ok || !data.audio) throw new Error(data.error ?? "No voice");
           src = `data:${data.mime ?? "audio/wav"};base64,${data.audio}`;
+          if (cache.current.size >= 48) cache.current.delete(cache.current.keys().next().value!);
           cache.current.set(key, src);
         } catch (e) {
+          if (controller.signal.aborted) return;
           setError(e instanceof Error ? e.message : "The voice did not answer.");
           setLoading(null);
           return;
@@ -66,9 +76,10 @@ export function useSpeaker(lang: Lang, onHeard: () => void, pace = 0.9) {
       });
       try {
         await el.play();
-        onHeard();
+        if (!controller.signal.aborted) onHeard();
       } catch {
         setPlaying(null);
+        if (controller.signal.aborted) return;
         setError("Tap again to allow sound.");
         return;
       }
@@ -78,11 +89,13 @@ export function useSpeaker(lang: Lang, onHeard: () => void, pace = 0.9) {
   );
 
   const stop = useCallback(() => {
+    request.current?.abort();
     audio.current?.pause();
+    setLoading(null);
     setPlaying(null);
   }, []);
 
-  useEffect(() => () => audio.current?.pause(), []);
+  useEffect(() => stop, [lang, pace, stop]);
   return { speak, stop, playing, loading, error };
 }
 
@@ -142,7 +155,7 @@ export function SpeakButton({ text, speaker, size = "md", label }: { text: strin
   return (
     <button
       type="button"
-      onClick={() => void speaker.speak(text)}
+      onClick={() => active ? speaker.stop() : void speaker.speak(text)}
       disabled={busy}
       aria-label={label ? `${label}: ${text}` : `Hear ${text}`}
       className={`inline-flex flex-none items-center gap-2 rounded-full font-semibold focus-visible:outline focus-visible:outline-2 ${pad}`}
@@ -156,7 +169,7 @@ export function SpeakButton({ text, speaker, size = "md", label }: { text: strin
       }}
     >
       <span aria-hidden="true" style={{ fontSize: size === "sm" ? 11 : 13 }}>{busy ? "…" : active ? "◼" : "▶"}</span>
-      {label ?? "Hear it"}
+      {active ? "Stop" : label ?? "Hear it"}
     </button>
   );
 }

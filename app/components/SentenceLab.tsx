@@ -59,6 +59,7 @@ const RED = "#FF8D7A";
 // Indian languages speak through the Sarvam teacher voices (/api/say). French
 // uses the device's own French voice; if there is none, say so plainly.
 function useVoice(slow: boolean) {
+  const request = useRef<AbortController | null>(null);
   const cache = useRef<Map<string, string>>(new Map());
   const audio = useRef<HTMLAudioElement | null>(null);
   const [playing, setPlaying] = useState<string | null>(null);
@@ -66,6 +67,8 @@ function useVoice(slow: boolean) {
   const [error, setError] = useState<string | null>(null);
 
   const stop = useCallback(() => {
+    request.current?.abort();
+    setLoading(null);
     audio.current?.pause();
     if (typeof window !== "undefined" && "speechSynthesis" in window) window.speechSynthesis.cancel();
     setPlaying(null);
@@ -78,6 +81,8 @@ function useVoice(slow: boolean) {
       const id = `${lang}:${clean}:${slowNow ? "slow" : "normal"}`;
       setError(null);
       stop();
+      const controller = new AbortController();
+      request.current = controller;
       if (lang === "fr") {
         if (typeof window === "undefined" || !("speechSynthesis" in window)) {
           setError("This device has no voice for French. The sounds-like line shows how to say it.");
@@ -106,12 +111,15 @@ function useVoice(slow: boolean) {
       if (!src) {
         setLoading(id);
         try {
-          const res = await fetch("/api/say", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ text: clean, lang, pace }) });
+          const res = await fetch("/api/say", { signal: controller.signal, method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ text: clean, lang, pace }) });
           const data = await res.json();
+          if (controller.signal.aborted) return;
           if (!res.ok || !data.audio) throw new Error(data.error ?? "The voice did not answer.");
           src = `data:${data.mime ?? "audio/wav"};base64,${data.audio}`;
+          if (cache.current.size >= 48) cache.current.delete(cache.current.keys().next().value!);
           cache.current.set(key, src);
         } catch (e) {
+          if (controller.signal.aborted) return;
           setError(e instanceof Error ? e.message : "The voice did not answer.");
           setLoading(null);
           return;
@@ -136,10 +144,8 @@ function useVoice(slow: boolean) {
   // Some browsers load their voice list late; touching it early warms it up.
   useEffect(() => {
     if (typeof window !== "undefined" && "speechSynthesis" in window) window.speechSynthesis.getVoices();
-    return () => {
-      audio.current?.pause();
-    };
-  }, []);
+    return stop;
+  }, [stop]);
 
   return { speak, stop, playing, loading, error };
 }
@@ -153,6 +159,7 @@ function PlayButton({ voice, text, lang, big, label, slow, ghost }: { voice: Voi
   return (
     <button
       type="button"
+      disabled={busy}
       onClick={() => (active ? voice.stop() : void voice.speak(text, lang, pace))}
       aria-label={`${active ? "Stop" : pace ? "Hear slowly" : "Hear"}: ${text}`}
       className={`inline-flex flex-none items-center justify-center gap-2 rounded-full font-bold focus-visible:outline focus-visible:outline-2 ${big ? "h-11 px-4 text-[14px]" : "h-8 w-8 text-[11px]"}`}
@@ -789,6 +796,7 @@ export function SentenceLab({ lang, onLanguageChange, gender, setGender, slow, s
   // Switching language must never leave the learner on a word that language
   // does not have yet: move to the nearest thing that works and say nothing.
   const pickLang = (l: PathLang) => {
+    voice.stop();
     setPlang(l);
     if (l !== "fr") onLanguageChange(l);
     if (!verbInLang(verb, l)) {

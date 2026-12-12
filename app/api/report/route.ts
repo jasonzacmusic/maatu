@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { generateReport, type Line } from "@/lib/coach";
-import { getReport, saveReport } from "@/lib/db";
+import { dbEnabled, getReport, saveReport } from "@/lib/db";
 import { romanizeText } from "@/lib/romanize";
 import { personaMeta } from "@/lib/curriculum";
 
@@ -24,13 +24,19 @@ export async function GET(request: Request) {
 }
 
 export async function POST(request: Request) {
-  const body = await request.json().catch(() => ({}));
+  const body = await request.json().catch(() => null);
+  if (!body || typeof body !== "object" || Array.isArray(body)) return NextResponse.json({ error: "Invalid request." }, { status: 400 });
   const room: string | undefined = body.room;
   const userId: string = typeof body.userId === "string" && body.userId.trim() ? body.userId.slice(0, 80) : "legacy";
   const personaId: string | undefined = body.personaId;
   const transcript: Line[] = Array.isArray(body.transcript) ? body.transcript : [];
   const durationSec: number = Number(body.durationSec) || 0;
 
+  if (typeof room !== "string" || typeof personaId !== "string" || transcript.length > 500 ||
+      transcript.some((line) => !line || !["learner", "character"].includes(line.who) ||
+        typeof line.text !== "string" || line.text.length > 2000)) {
+    return NextResponse.json({ status: "none" }, { status: 400 });
+  }
   const persona = personaId ? personaMeta(personaId) : null;
   if (!room || !personaId || !persona) {
     return NextResponse.json({ status: "none" }, { status: 400 });
@@ -50,12 +56,12 @@ export async function POST(request: Request) {
     return NextResponse.json({ status: "none" });
   }
 
-  const report = await generateReport(personaId, romanizedTranscript, durationSec);
+  const report = await generateReport(personaId, romanizedTranscript, durationSec).catch(() => null);
   if (!report) {
     return NextResponse.json({ status: "none" });
   }
 
-  let persisted = true;
+  let persisted = dbEnabled;
   try {
     await saveReport({
       room,

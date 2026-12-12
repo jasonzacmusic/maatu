@@ -174,3 +174,11 @@ Defaults chosen without asking, per standing rules. Newest first.
 - French: a complaint is filed (deposer une plainte), cash is paid en especes and withdrawn as argent liquide, attend is assister a. French still only builds "someone does something" and "ask someone to do it"; the other 13 shapes stay Indian-language only for now.
 - The service worker cache moved to v8 so returning phones pick up Telugu.
 
+
+## 12 December 2026
+
+- Preserve the teaching prompts and fixed call accents. Use conversational v4 Flash for Hindi and female Telugu alongside Kannada. Keep Tamil, Malayalam and male Telugu on their matching v3 voices.
+- Start dynamic endpointing at 360 ms in open conversation, 560 ms for lessons and supported scenes, and 800 ms at slow pace. These are turn detection settings, not measured response times.
+- Repeat a completed line with the original voice without a new model turn. French uses Gemini Live controls. Keep full transcripts out of worker logs and convert interim and final captions on the device.
+- Use Word match for text comparisons and let learners save language examples with their English meaning. A recognition transcript cannot establish pronunciation accuracy.
+- Use Mumbai for functions in vercel.json. Reuse the existing LiveKit cloud credentials in place. No paid test calls per Jason.

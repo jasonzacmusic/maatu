@@ -13,10 +13,8 @@ import { hasNativeScript, romanizeText } from "@/lib/romanize";
 // What the two scores actually mean:
 // - grammar is the model's judgement of the learner's words against the vetted
 //   spoken forms in grammar.json.
-// - pronunciation is measured, not guessed: the speech recognizer wrote down
-//   what it heard, so the distance between that spelling and the correct
-//   spelling is evidence of how the words came out. Pure English gets no
-//   pronunciation score at all, because there was nothing to pronounce.
+// - The legacy pronunciation field is a text match only. It cannot measure
+//   pronunciation from audio. It is labelled Word match on every surface.
 
 const GEMINI_KEY = process.env.GEMINI_API_KEY || process.env.GOOGLE_API_KEY;
 const MODEL = process.env.COACH_MODEL || "gemini-flash-lite-latest";
@@ -74,22 +72,23 @@ function similar(a: string, b: string): number {
   return Math.max(0, 1 - prev[y.length] / Math.max(x.length, y.length));
 }
 
-// Each word of the correct line is matched to its best candidate in what was
-// heard, so a dropped or added word costs a little and a mangled word costs a
-// lot. The result is a percentage the learner can watch move.
+// Align the two word sequences so a single recognized word cannot earn
+// credit multiple times. Insertion, deletion and reordering all cost credit.
 function pronunciationScore(heard: string, fixed: string): number | null {
-  const want = fixed.toLowerCase().replace(/[?.,!]/g, "").split(/\s+/).filter(Boolean);
-  const got = heard.toLowerCase().replace(/[?.,!]/g, "").split(/\s+/).filter(Boolean);
+  const words = (s: string) => s.toLowerCase().match(/[a-z]+/g) ?? [];
+  const want = words(fixed.slice(0, 500));
+  const got = words(heard);
   if (!want.length || !got.length) return null;
-  let total = 0;
-  for (const w of want) {
-    let best = 0;
-    for (const g of got) best = Math.max(best, similar(w, g));
-    total += best;
+  let row = got.map((_, index) => index + 1);
+  row.unshift(0);
+  for (const word of want) {
+    const next = [row[0] + 1];
+    for (let i = 0; i < got.length; i++) {
+      next.push(Math.min(row[i + 1] + 1, next[i] + 1, row[i] + 1 - similar(word, got[i])));
+    }
+    row = next;
   }
-  const extra = Math.max(0, got.length - want.length) * 0.25;
-  const score = (total - extra) / want.length;
-  return Math.max(0, Math.min(100, Math.round(score * 100)));
+  return Math.round(100 * (1 - row[got.length] / Math.max(got.length, want.length)));
 }
 
 function prompt(lang: Lang, text: string, gender: "m" | "f", scene: string | null): string {
@@ -107,7 +106,7 @@ Your job, in this order:
 
 Hard rules:
 - Romanized Latin letters ONLY, never one character of native script.
-- Colloquial spoken forms only. Keep English loanwords where natives use them (piano, practice, class, bus, meter, OTP). Never bookish words. No plural suffixes.
+- Colloquial spoken forms only. Keep English loanwords where natives use them (piano, practice, class, bus, meter, OTP). Never bookish words. Keep singular and plural meaning intact.
 - If the attempt communicates the meaning and only the spelling differs, the grammar is CORRECT: ok true, high score, slips empty.
 - If the learner spoke English, heard_as is "english", grammar is 0, ok is false, and the note tells them warmly how to say that same thing in ${ln}.
 - "note" is ONE short sentence: a reusable rule when something was wrong, a specific compliment when it was right. Never generic praise.
@@ -137,6 +136,7 @@ async function callGemini(text: string): Promise<Record<string, unknown> | null>
   const url = `https://generativelanguage.googleapis.com/v1beta/models/${MODEL}:generateContent?key=${GEMINI_KEY}`;
   const res = await fetch(url, {
     method: "POST",
+    signal: AbortSignal.timeout(12000),
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({
       contents: [{ parts: [{ text }] }],
@@ -156,11 +156,11 @@ async function callGemini(text: string): Promise<Record<string, unknown> | null>
 }
 
 async function roman(value: unknown, code: string): Promise<string> {
-  const s = typeof value === "string" ? value.replace(/—/gu, ",") : "";
+  const s = typeof value === "string" ? value.replace(/\u2014/gu, ",") : "";
   if (!hasNativeScript(s)) return s;
   const out = await romanizeText(s, code);
   if (out && out !== "Romanization unavailable" && !hasNativeScript(out)) return out;
-  return s.replace(/[ऀ-ॿ஀-௿ಀ-೿ഀ-ൿ]+/gu, "").replace(/\s+/g, " ").trim();
+  return s.replace(/[ऀ-ॿ஀-௿ಀ-೿ഀ-ൿఀ-౿]+/gu, "").replace(/\s+/g, " ").trim();
 }
 
 function clampScore(value: unknown): number {
@@ -170,15 +170,17 @@ function clampScore(value: unknown): number {
 }
 
 export async function POST(request: Request) {
-  const body = await request.json().catch(() => ({}));
-  const text = typeof body.text === "string" ? body.text.replace(/—/gu, ",").trim().slice(0, 300) : "";
+  const body = await request.json().catch(() => null);
+  if (!body || typeof body !== "object" || Array.isArray(body)) return NextResponse.json({ error: "Invalid request." }, { status: 400 });
+  const text = typeof body.text === "string" ? body.text.replace(/\u2014/gu, ",").trim().slice(0, 300) : "";
+  if (body.lang != null && !LANGS.includes(body.lang)) return NextResponse.json({ error: "Choose a supported language." }, { status: 400 });
   const lang: Lang = LANGS.includes(body.lang) ? body.lang : "kn";
   const gender: "m" | "f" = body.gender === "f" ? "f" : "m";
   const scene = typeof body.scene === "string" && body.scene.trim() ? body.scene.trim().slice(0, 240) : null;
   if (!text) return NextResponse.json({ error: "Nothing was heard." }, { status: 400 });
   if (!GEMINI_KEY) return NextResponse.json({ error: "The coach is not configured." }, { status: 500 });
 
-  const raw = await callGemini(prompt(lang, text, gender, scene));
+  const raw = await callGemini(prompt(lang, text, gender, scene)).catch(() => null);
   if (!raw) return NextResponse.json({ error: "The coach did not answer." }, { status: 502 });
 
   const code = CODE[lang];
@@ -199,7 +201,7 @@ export async function POST(request: Request) {
     ok: heardAs === "english" ? false : Boolean(raw.ok),
     understood: Boolean(raw.understood),
     grammar: heardAs === "english" ? 0 : clampScore(raw.grammar),
-    // English carries no pronunciation score: there was no target word to say.
+    // English has no target-language transcript to compare.
     pronunciation: heardAs === "english" ? null : pronunciationScore(heard, fixed),
     slips,
     note: await roman(raw.note, code),

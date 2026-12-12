@@ -2,6 +2,11 @@
 
 ## Milestone tracker (24h plan, docs/plan/00_ORCHESTRA.md)
 
+- [x] **M24, 12 Dec 2026. Conversation and learning repairs.**
+  Adaptive turn timing, interruption recovery, 24 kHz PCM, local live captions, replay, reversible slow mode, and a microphone lifecycle that handles late permission and leaving mid-connect.
+  Hindi and female Telugu calls use conversational Bulbul v4 Flash voices. Build recognition now uses Saaras v4 codemix. Review saves, Telugu debriefs, Malayalam and Telugu speaking checks, French transcript review, mobile call layout and language selection were repaired.
+  Offline checks only by request. The build, 55 caption fixtures, 80 lesson routes, 210 scene levels, five Indian tutors, French session construction, review queue checks and simulated calls passed. No paid live benchmark, acoustic grading or physical phone test.
+
 - [x] **M23: 2026-11-08 Telugu, an easier Build, and more situations.**
   Telugu is the fifth Indian language, spoken the Hyderabad way with teacher Sravani: its own verb engine (all seven persons, did, doing now, every day, will do, want to, know how, have to, not and asking), every one of the 15 sentence shapes, 14 call characters, all 16 lessons, the 177 scene lines, the word decks and the share image. New for every language: "Have to" (a need or a duty). Build was redesigned to be picked, not typed: the "What do you want to say?" cards now sit at the top as a picture row, a CHANGE row under the sentence jumps straight to who, action, thing or time, the 121 actions sit in eight groups (music, food, getting around, money, talking, papers, home, life), and the sticky sentence shrinks as you scroll. Ten new situations (kirana, petrol bunk, school and college, temple, hotel, house help, cinema, post office, gas and power, clothes shop) bring it to 28, every line built in all six languages; French gained the missing words so every situation line now builds there too. Deep links open straight into a language and mode: /?lang=te&mode=build (also course, scenes, chat). `npm run check` builds every situation line in every language and fails loudly.
 - [x] **M22: 2026-11-03 Build knows where you are: 18 real Indian situations, related lines, and a conversation around every sentence.**

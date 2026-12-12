@@ -1,5 +1,6 @@
 "use client";
 
+import { romanizeDisplay } from "@/lib/romanize-client";
 import type { Participant, RemoteTrack, Room, TranscriptionSegment } from "livekit-client";
 import { useCallback, useEffect, useRef, useState } from "react";
 
@@ -18,26 +19,12 @@ function loadLiveKit(): Promise<LiveKit> {
 // live romanized captions plus the running transcript. No em dashes anywhere.
 
 export type CallPhase = "idle" | "connecting" | "live" | "ended" | "error";
+export type VoiceControl = "slow-down" | "normal-pace" | "repeat";
 export type Speaker = "character" | "learner" | null;
 export type Line = { who: "character" | "learner"; text: string };
 
 // The mic meter's bar thresholds, shared with the call screen.
 export const METER_STEPS = [0.05, 0.15, 0.3, 0.5, 0.7];
-
-const NATIVE_SCRIPT = /[\u0900-\u097f\u0b80-\u0bff\u0c80-\u0cff\u0d00-\u0d7f\u0c00-\u0c7f]/u;
-
-function safeRomanizedText(text: string) {
-  return NATIVE_SCRIPT.test(text) ? "Romanizing speech..." : text.replace(/\u2014/gu, ",");
-}
-
-function languageCode(persona: string) {
-  const language = persona.match(/^(?:teacher-|tutor-)?(kn|hi|ta|ml|te)(?:-|$)/)?.[1];
-  if (language === "hi") return "hi-IN";
-  if (language === "ta") return "ta-IN";
-  if (language === "ml") return "ml-IN";
-  if (language === "te") return "te-IN";
-  return "kn-IN";
-}
 
 export interface MaatuCall {
   phase: CallPhase;
@@ -48,6 +35,7 @@ export interface MaatuCall {
   caption: Line | null;
   transcript: Line[];
   characterHeard: boolean;
+  thinking: boolean;
   roomName: string | null;
   needsAudioUnlock: boolean;
   slowerPace: boolean;
@@ -57,7 +45,9 @@ export interface MaatuCall {
   hangUp: () => Promise<void>;
   toggleMute: () => Promise<void>;
   unlockAudio: () => Promise<void>;
-  requestSlowDown: () => Promise<boolean>;
+  requestControl: (action: VoiceControl) => Promise<void>;
+  pendingControl: VoiceControl | null;
+  controlError: string | null;
   // The learner's own microphone: live level (0 to 1), whether any sound has
   // reached it lately, the mics on this device, and a way to switch.
   micLevel: number;
@@ -71,8 +61,6 @@ export interface MaatuCall {
   recordTranscript: () => Line[];
   recordDisplayTranscript: () => Line[];
 }
-
-type PendingLine = Omit<Line, "text"> & { key: string; text: string | null };
 
 // A sentence built in the Build tab that the companion should drill out loud.
 export type PracticeLine = { target: string; en: string };
@@ -92,6 +80,7 @@ export function useMaatuCall(
   const [speaker, setSpeaker] = useState<Speaker>(null);
   const [caption, setCaption] = useState<Line | null>(null);
   const [transcript, setTranscript] = useState<Line[]>([]);
+  const [thinking, setThinking] = useState(false);
   const [characterHeard, setCharacterHeard] = useState(false);
   const [roomName, setRoomName] = useState<string | null>(null);
   const [needsAudioUnlock, setNeedsAudioUnlock] = useState(false);
@@ -99,10 +88,14 @@ export function useMaatuCall(
   const [connectionIssue, setConnectionIssue] = useState<string | null>(null);
   const [endedUnexpectedly, setEndedUnexpectedly] = useState(false);
 
+  const [pendingControl, setPendingControl] = useState<VoiceControl | null>(null);
+  const [controlError, setControlError] = useState<string | null>(null);
+  const controlTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const attempt = useRef<AbortController | null>(null);
   const roomRef = useRef<Room | null>(null);
   // Start fetching the call library as soon as the call screen opens.
   useEffect(() => {
-    void loadLiveKit();
+    void loadLiveKit().catch(() => { livekit = null; });
   }, []);
   // Held in a ref so a changing callback never tears down a live call.
   const learnerLineRef = useRef(onLearnerLine);
@@ -110,30 +103,7 @@ export function useMaatuCall(
   const audioElRef = useRef<HTMLAudioElement | null>(null);
   const rawRef = useRef<Line[]>([]);
   const displayRef = useRef<Line[]>([]);
-  const pendingRef = useRef<PendingLine[]>([]);
   const seenFinalRef = useRef<Set<string>>(new Set());
-  const romanizationTasksRef = useRef<Set<Promise<void>>>(new Set());
-
-  const flushDisplay = useCallback(() => {
-    let changed = false;
-    // Stop at an empty queue as well as at a line still being romanized. An
-    // empty queue reads as undefined, which is not null, so the old test spun
-    // forever and froze the page after the first finished caption.
-    while (pendingRef.current.length > 0 && pendingRef.current[0].text !== null) {
-      const ready = pendingRef.current.shift();
-      if (!ready?.text) continue;
-      displayRef.current.push({ who: ready.who, text: ready.text });
-      changed = true;
-    }
-    if (changed) setTranscript([...displayRef.current]);
-  }, []);
-
-  const settlePendingFallbacks = useCallback(() => {
-    for (const line of pendingRef.current) {
-      if (line.text === null) line.text = "Romanization unavailable";
-    }
-    flushDisplay();
-  }, [flushDisplay]);
 
   const ensureAudioEl = useCallback(() => {
     if (typeof document === "undefined") return null;
@@ -153,25 +123,12 @@ export function useMaatuCall(
     const room = roomRef.current;
     try {
       if (room) await room.startAudio();
-      await audioElRef.current?.play().catch(() => {});
+      await audioElRef.current?.play();
       setNeedsAudioUnlock(room ? !room.canPlaybackAudio : false);
     } catch {
-      // leave the unlock prompt up
+      setNeedsAudioUnlock(true);
     }
   }, []);
-
-  const hangUp = useCallback(async () => {
-    await Promise.race([
-      Promise.allSettled([...romanizationTasksRef.current]),
-      new Promise((resolve) => setTimeout(resolve, 2500)),
-    ]);
-    settlePendingFallbacks();
-    const room = roomRef.current;
-    roomRef.current = null;
-    if (room) await room.disconnect();
-    setSpeaker(null);
-    setPhase("ended");
-  }, [settlePendingFallbacks]);
 
   // ................................................ microphone meter
   const [micLevel, setMicLevel] = useState(0);
@@ -190,10 +147,34 @@ export function useMaatuCall(
     setMicLevel(0);
   }, []);
 
+  const releaseRoom = useCallback(() => {
+    attempt.current?.abort();
+    attempt.current = null;
+    if (controlTimer.current) clearTimeout(controlTimer.current);
+    const room = roomRef.current;
+    roomRef.current = null;
+    stopMeter();
+    audioElRef.current?.pause();
+    audioElRef.current?.remove();
+    audioElRef.current = null;
+    if (room) {
+      room.removeAllListeners();
+      room.localParticipant.audioTrackPublications.forEach((pub) => pub.track?.stop());
+      void room.disconnect().catch(() => undefined);
+    }
+  }, [stopMeter]);
+
+  const hangUp = useCallback(async () => {
+    releaseRoom();
+    setSpeaker(null);
+    setPhase("ended");
+  }, [releaseRoom]);
+
   const startMeter = useCallback(
     (room: Room) => {
       stopMeter();
-      if (!LK) return;
+      if (!LK || roomRef.current !== room) return;
+      setMicSilent(false);
       const pub = room.localParticipant.getTrackPublication(LK.Track.Source.Microphone);
       const media = pub?.track?.mediaStreamTrack;
       if (!media || typeof AudioContext === "undefined") return;
@@ -232,6 +213,7 @@ export function useMaatuCall(
     try {
       const { Room } = await loadLiveKit();
       const list = (await Room.getLocalDevices("audioinput")).filter((d) => d.deviceId);
+      if (roomRef.current !== room) return;
       const mapped = list.map((d, i) => ({ id: d.deviceId, label: d.label || `Microphone ${i + 1}` }));
       setMics(mapped);
       let active = room.getActiveDevice("audioinput") ?? null;
@@ -248,7 +230,7 @@ export function useMaatuCall(
       }
       const label = (list.find((d) => d.deviceId === active)?.label ?? list.find((d) => d.deviceId === "default")?.label ?? "").toLowerCase();
       const virtual = /sangam|blackhole|loopback|soundflower|aggregate|zoom|teams|telestream|obs|camo|virtual|nph default|cam link|display|monitor|benq/;
-      if (!stored && virtual.test(label)) {
+      if (!mapped.some((m) => m.id === stored) && virtual.test(label)) {
         const real = mapped.find((m) => m.id !== "default" && m.id !== "communications" && !virtual.test(m.label.toLowerCase()));
         if (real) {
           await room.switchActiveDevice("audioinput", real.id);
@@ -266,7 +248,9 @@ export function useMaatuCall(
       const room = roomRef.current;
       if (!room) return;
       try {
-        await room.switchActiveDevice("audioinput", id);
+        if (!await room.switchActiveDevice("audioinput", id)) throw new Error("Input unavailable");
+        if (roomRef.current !== room) return;
+        setMicIssue(null);
         setMicId(id);
         try {
           window.localStorage.setItem("maatu-mic", id);
@@ -283,32 +267,48 @@ export function useMaatuCall(
   );
 
   const connect = useCallback(async () => {
+    releaseRoom();
+    const controller = new AbortController();
+    attempt.current = controller;
+    const current = () => attempt.current === controller;
     setPhase("connecting");
+    setRoomName(null);
+    setSpeaker(null);
+    setNeedsAudioUnlock(false);
+    setPendingControl(null);
+    setControlError(null);
+    setMicSilent(false);
+    setMuted(false);
     setError(null);
     setTranscript([]);
     setCaption(null);
     setSlowerPace(false);
     setCharacterHeard(false);
+    setThinking(false);
     setMicIssue(null);
     setConnectionIssue(null);
     setEndedUnexpectedly(false);
     rawRef.current = [];
     displayRef.current = [];
-    pendingRef.current = [];
     seenFinalRef.current = new Set();
-    romanizationTasksRef.current = new Set();
     try {
       const callPersona =
         persona.startsWith("teacher-") || persona.startsWith("tutor-")
           ? persona
           : `${persona}-d${difficultyStage}`;
-      const extra = practice && persona.startsWith("tutor-") ? `&practice=${encodeURIComponent(practice.target)}&practiceEn=${encodeURIComponent(practice.en)}` : "";
-      const res = await fetch(`/api/token?persona=${encodeURIComponent(callPersona)}${extra}`);
+      const res = await fetch("/api/token", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ persona: callPersona, practice: practice?.target, practiceEn: practice?.en }),
+        signal: AbortSignal.any([controller.signal, AbortSignal.timeout(12000)]),
+      });
+      if (!current()) return;
       if (!res.ok) {
         const body = await res.json().catch(() => ({}));
         throw new Error(body.error ?? "Could not reach the character.");
       }
       const { token, url, room: roomId } = await res.json();
+      if (!current()) return;
       setRoomName(roomId);
 
       let storedMic: string | null = null;
@@ -318,14 +318,21 @@ export function useMaatuCall(
         storedMic = null;
       }
       const { Room, RoomEvent, Track } = await loadLiveKit();
-      const room = new Room({ adaptiveStream: true, dynacast: true, audioCaptureDefaults: storedMic ? { deviceId: storedMic } : undefined });
+      if (!current()) return;
+      const room = new Room({
+        adaptiveStream: true, dynacast: true,
+        audioCaptureDefaults: {
+          deviceId: storedMic || undefined,
+          echoCancellation: true, noiseSuppression: true, autoGainControl: true,
+        },
+      });
       roomRef.current = room;
 
       room.on(RoomEvent.TrackSubscribed, (track: RemoteTrack) => {
         const el = ensureAudioEl();
         if (track.kind === Track.Kind.Audio && el) {
           track.attach(el);
-          el.play().catch(() => setNeedsAudioUnlock(!room.canPlaybackAudio));
+          el.play().catch(() => { if (current()) setNeedsAudioUnlock(true); });
         }
       });
       room.on(RoomEvent.AudioPlaybackStatusChanged, () => {
@@ -335,14 +342,22 @@ export function useMaatuCall(
         if (topic !== "maatu.control") return;
         try {
           const message = JSON.parse(new TextDecoder().decode(payload));
+          if (!/^(slow-down|normal-pace|repeat)-(applied|failed)$/.test(message?.action)) return;
+          if (controlTimer.current) clearTimeout(controlTimer.current);
+          setPendingControl(null);
+          setControlError(message.action.endsWith("-failed") ? "Wait for a full reply, then try again." : null);
           if (message.action === "slow-down-applied") setSlowerPace(true);
+          if (message.action === "normal-pace-applied") setSlowerPace(false);
         } catch {
           // Ignore malformed or unrelated control packets.
         }
       });
+      room.on(RoomEvent.ParticipantAttributesChanged, (changed, participant) => {
+        if (participant.isAgent && "lk.agent.state" in changed) setThinking(changed["lk.agent.state"] === "thinking");
+      });
       room.on(RoomEvent.ActiveSpeakersChanged, (speakers) => {
         if (speakers.length === 0) setSpeaker(null);
-        else if (speakers.some((sp) => !sp.isLocal)) setSpeaker("character");
+        else if (speakers.some((sp) => !sp.isLocal)) { setSpeaker("character"); setCharacterHeard(true); }
         else setSpeaker("learner");
       });
       room.on(RoomEvent.Reconnecting, () => {
@@ -359,56 +374,35 @@ export function useMaatuCall(
           for (const seg of segments) {
             if (!seg.text?.trim()) continue;
             const raw = seg.text.trim();
-            const text = safeRomanizedText(raw);
-            setCaption({ who, text });
-            if (seg.final) {
-              const key = seg.id || `${who}-${seg.startTime}-${seg.endTime}`;
-              if (seenFinalRef.current.has(key)) continue;
-              seenFinalRef.current.add(key);
-              rawRef.current.push({ who, text: raw });
-              const pending: PendingLine = { key, who, text: null };
-              pendingRef.current.push(pending);
-              if (NATIVE_SCRIPT.test(raw)) {
-                const task = fetch("/api/romanize", {
-                  method: "POST",
-                  headers: { "Content-Type": "application/json" },
-                  body: JSON.stringify({ text: raw, languageCode: languageCode(persona) }),
-                })
-                  .then((response) => (response.ok ? response.json() : { text: "Romanization unavailable" }))
-                  .then((data) => {
-                    const romanized = safeRomanizedText(typeof data.text === "string" ? data.text : "Romanization unavailable");
-                    setCaption({ who, text: romanized });
-                    pending.text = romanized;
-                    flushDisplay();
-                    if (who === "learner" && romanized !== "Romanization unavailable") learnerLineRef.current?.(romanized);
-                  })
-                  .catch(() => {
-                    pending.text = "Romanization unavailable";
-                    flushDisplay();
-                  });
-                romanizationTasksRef.current.add(task);
-                void task.finally(() => romanizationTasksRef.current.delete(task));
-              } else {
-                pending.text = text;
-                flushDisplay();
-                if (who === "learner") learnerLineRef.current?.(text);
-              }
+            const key = seg.id ? who + ":" + seg.id : `${who}-${seg.startTime}-${seg.endTime}`;
+            if (seenFinalRef.current.has(key)) continue;
+            const text = romanizeDisplay(raw);
+            if (!seg.final) {
+              setCaption({ who, text });
+              continue;
             }
+            seenFinalRef.current.add(key);
+            setCaption(null);
+            rawRef.current.push({ who, text: raw });
+            displayRef.current.push({ who, text });
+            setTranscript([...displayRef.current]);
+            if (who === "learner" && text !== "Romanization unavailable") learnerLineRef.current?.(text);
           }
         },
       );
       room.on(RoomEvent.Disconnected, () => {
-        if (roomRef.current) {
+        if (current()) {
           roomRef.current = null;
+          releaseRoom();
           setSpeaker(null);
           setConnectionIssue("The call dropped. Your transcript is safe.");
           setEndedUnexpectedly(true);
-          settlePendingFallbacks();
           setPhase("ended");
         }
       });
 
       await room.connect(url, token);
+      if (!current()) { await room.disconnect(); return; }
       ensureAudioEl();
       // Unlock remote audio playback within the tap that started the call.
       try {
@@ -416,25 +410,33 @@ export function useMaatuCall(
       } catch {
         // fall back to the tap-to-hear prompt
       }
+      if (!current()) return;
       setNeedsAudioUnlock(!room.canPlaybackAudio);
+      setPhase("live");
       try {
         await room.localParticipant.setMicrophoneEnabled(true);
+        if (!current()) {
+          room.localParticipant.audioTrackPublications.forEach((pub) => pub.track?.stop());
+          await room.disconnect();
+          return;
+        }
         setMuted(false);
         startMeter(room);
         void refreshMics(room);
       } catch {
+        if (!current()) return;
         // Mic denied or unavailable: they can still listen. Not fatal.
         setMuted(true);
         setMicIssue("Your microphone is blocked. Allow the mic for this site in your browser settings, then tap the mic button.");
       }
-      setPhase("live");
-    } catch (e) {
-      roomRef.current = null;
-      setError(e instanceof Error ? e.message : "Could not connect.");
+    } catch {
+      if (!current()) return;
+      releaseRoom();
+      setError("Could not start the call. Check your connection and try again.");
       setConnectionIssue(null);
       setPhase("error");
     }
-  }, [persona, difficultyStage, ensureAudioEl, flushDisplay, settlePendingFallbacks, practice, startMeter, refreshMics]);
+  }, [releaseRoom, persona, difficultyStage, ensureAudioEl, practice, startMeter, refreshMics]);
 
   const toggleMute = useCallback(async () => {
     const room = roomRef.current;
@@ -444,42 +446,38 @@ export function useMaatuCall(
       await room.localParticipant.setMicrophoneEnabled(!next);
       setMuted(next);
       setMicIssue(null);
-      if (!next) startMeter(room);
+      if (!next) { startMeter(room); void refreshMics(room); }
       else stopMeter();
     } catch {
       setMuted(true);
       setMicIssue("Your microphone is blocked. Allow the mic for this site in your browser settings, then tap the mic button.");
     }
-  }, [muted, startMeter, stopMeter]);
+  }, [muted, startMeter, stopMeter, refreshMics]);
 
   const recordTranscript = useCallback(() => [...rawRef.current], []);
   const recordDisplayTranscript = useCallback(() => [...displayRef.current], []);
 
-  const requestSlowDown = useCallback(async () => {
+  const requestControl = useCallback(async (action: VoiceControl) => {
     const room = roomRef.current;
-    if (!room) return false;
-    try {
-      const payload = new TextEncoder().encode(JSON.stringify({ action: "slow-down" }));
-      await room.localParticipant.publishData(payload, { reliable: true, topic: "maatu.control" });
-      return true;
-    } catch {
-      return false;
-    }
-  }, []);
-
-  useEffect(() => {
-    if (phase === "ended" || phase === "error") stopMeter();
-  }, [phase, stopMeter]);
-
-  useEffect(() => {
-    return () => {
-      stopMeter();
-      roomRef.current?.disconnect();
-      roomRef.current = null;
-      audioElRef.current?.remove();
-      audioElRef.current = null;
+    if (!room || pendingControl) return;
+    setPendingControl(action);
+    setControlError(null);
+    const failed = () => {
+      if (roomRef.current !== room) return;
+      setPendingControl(null);
+      setControlError("No response. Try again or ask out loud.");
     };
-  }, []);
+    controlTimer.current = setTimeout(failed, 4500);
+    try {
+      const payload = new TextEncoder().encode(JSON.stringify({ action }));
+      await room.localParticipant.publishData(payload, { reliable: true, topic: "maatu.control" });
+    } catch {
+      if (controlTimer.current) clearTimeout(controlTimer.current);
+      failed();
+    }
+  }, [pendingControl]);
+
+  useEffect(() => releaseRoom, [releaseRoom]);
 
   return {
     phase,
@@ -490,6 +488,7 @@ export function useMaatuCall(
     caption,
     transcript,
     characterHeard,
+    thinking,
     roomName,
     needsAudioUnlock,
     slowerPace,
@@ -499,7 +498,9 @@ export function useMaatuCall(
     hangUp,
     toggleMute,
     unlockAudio,
-    requestSlowDown,
+    requestControl,
+    pendingControl,
+    controlError,
     micLevel,
     micSilent,
     mics,

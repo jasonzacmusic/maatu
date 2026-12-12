@@ -44,3 +44,4 @@ for (const l of PATH_LANGS) {
 console.log([...missing].map((m) => "MISSING " + m).join("\n"));
 console.log(out.join("\n"));
 console.log(`\n${missing.size} missing words, ${bad} lines that did not build. ${OBJECTS.length} nouns.`);
+if (missing.size || bad) process.exitCode = 1;

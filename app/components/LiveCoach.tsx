@@ -4,7 +4,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import type { Gender } from "@/lib/grammar";
 import { C, LINE, LINE_SOFT, MONO, type Lang } from "@/lib/maatu-design";
 import { syllables } from "@/lib/sentence-path";
-import { LILAC, SKY } from "./studio-bits";
+import { LILAC, SKY, SaveButton, useSpeaker } from "./studio-bits";
 
 // The live coach that sits beside a scene call. The character keeps talking; a
 // second, quiet brain reads every line the learner says and posts the fix, the
@@ -42,23 +42,32 @@ export function useLiveCoach(lang: Lang, gender: Gender, scene: string | null, e
   const [cards, setCards] = useState<CoachCard[]>([]);
   const next = useRef(1);
   const seen = useRef<Set<string>>(new Set());
+  const lifetime = useRef(new AbortController());
+  useEffect(() => {
+    const controller = new AbortController();
+    lifetime.current = controller;
+    return () => controller.abort();
+  }, []);
   const queue = useRef<Promise<void>>(Promise.resolve());
 
   const push = useCallback(
     (text: string) => {
       if (!enabled) return;
       const clean = text.trim();
-      // Short grunts and repeats of the same line are not worth a verdict.
-      if (clean.length < 3 || seen.current.has(clean.toLowerCase())) return;
+      // Single characters and repeats of the same line are not worth a verdict.
+      if (clean.length < 2 || seen.current.has(clean.toLowerCase())) return;
       seen.current.add(clean.toLowerCase());
       const id = next.current;
       next.current += 1;
       setCards((prev) => [{ id, state: "thinking" as const, heard: clean }, ...prev].slice(0, 30));
       // One at a time, so the rail reads in the order the learner spoke.
+      const { signal } = lifetime.current;
       queue.current = queue.current.then(async () => {
+        if (signal.aborted) return;
         try {
           const res = await fetch("/api/coach-live", {
             method: "POST",
+            signal: AbortSignal.any([signal, AbortSignal.timeout(16000)]),
             headers: { "Content-Type": "application/json" },
             body: JSON.stringify({ text: clean, lang, gender, scene }),
           });
@@ -124,7 +133,7 @@ export function CoachScoreStrip({ coach }: { coach: Coach }) {
   return (
     <div className="flex gap-3">
       <Meter label="GRAMMAR" value={coach.grammar} hint="how you put the words together" />
-      <Meter label="PRONUNCIATION" value={coach.pronunciation} hint="how your words came through" />
+      <Meter label="WORD MATCH" value={coach.pronunciation} hint="transcript vs. suggested line" />
     </div>
   );
 }
@@ -137,8 +146,8 @@ export function CoachBadge({ coach, onClick, open }: { coach: Coach; onClick: ()
       type="button"
       onClick={onClick}
       aria-expanded={open}
-      aria-label={value === null ? "Open the coach" : `Coach: grammar ${value} percent. ${open ? "Hide" : "Show"} the corrections.`}
-      className="inline-flex items-center gap-1.5 rounded-full px-2.5 py-1.5 text-[12px] font-bold focus-visible:outline focus-visible:outline-2"
+      aria-label={value === null ? (open ? "Close the coach" : "Open the coach") : `Coach: grammar ${value} percent. ${open ? "Hide" : "Show"} the corrections.`}
+      className="inline-flex min-h-11 items-center gap-1.5 rounded-full px-2.5 py-1.5 text-[12px] font-bold focus-visible:outline focus-visible:outline-2"
       style={{
         background: value === null ? "rgba(242,237,226,0.06)" : `${band(value)}1F`,
         color: value === null ? C.muted : band(value),
@@ -146,8 +155,8 @@ export function CoachBadge({ coach, onClick, open }: { coach: Coach; onClick: ()
         outlineColor: C.milk,
       }}
     >
-      <span aria-hidden="true">📝</span>
-      <span style={{ fontFamily: MONO }}>{value === null ? "coach" : `${value}%`}</span>
+      <span>{open ? "Close" : "Coach"}</span>
+      <span style={{ fontFamily: MONO }}>{value === null ? "" : `${value}%`}</span>
     </button>
   );
 }
@@ -189,7 +198,7 @@ function Card({ card, lang, onHear, playing }: { card: CoachCard; lang: Lang; on
           {card.heard}
         </div>
         <div className="mt-1 text-[11px]" style={{ color: C.faint }}>
-          The coach could not reach the brain for this line. Keep talking.
+          Feedback is unavailable for this line. Keep talking.
         </div>
       </div>
     );
@@ -218,17 +227,17 @@ function Card({ card, lang, onHear, playing }: { card: CoachCard; lang: Lang; on
         </span>
       </div>
 
-      {!perfect && card.fixed && (
+      {card.fixed && (
         <div className="mt-2 rounded-[10px] px-2.5 py-2" style={{ background: "rgba(127,227,168,0.07)", border: "1px solid rgba(127,227,168,0.26)" }}>
           <div className="flex items-start justify-between gap-2">
             <span className="min-w-0 flex-1">
               <span className="block text-[9.5px] font-bold" style={{ color: GREEN, letterSpacing: 1.1 }}>
-                SAY IT LIKE THIS
+                {perfect ? "PRACTISE AGAIN" : "SAY IT LIKE THIS"}
               </span>
               <span className="mt-0.5 block text-[13.5px] font-semibold leading-snug" style={{ color: C.milk, fontFamily: MONO }}>
                 {card.fixed}
               </span>
-              <span className="mt-0.5 block text-[11px] leading-snug" style={{ color: C.faint, fontFamily: MONO }}>
+              <span className="mt-0.5 block text-[11px] leading-snug" style={{ color: C.muted, fontFamily: MONO }}>
                 {syllables(card.fixed)}
               </span>
             </span>
@@ -236,12 +245,19 @@ function Card({ card, lang, onHear, playing }: { card: CoachCard; lang: Lang; on
               type="button"
               onClick={() => onHear(card.fixed!)}
               aria-label={`Hear: ${card.fixed}`}
-              className="flex h-7 w-7 flex-none items-center justify-center rounded-full text-[10px] font-bold focus-visible:outline focus-visible:outline-2"
+              className="flex h-11 w-11 flex-none items-center justify-center rounded-full text-[10px] font-bold focus-visible:outline focus-visible:outline-2"
               style={{ background: playing === card.fixed ? C.sodium : "rgba(255,179,92,0.12)", color: playing === card.fixed ? C.ink : C.sodium, border: "1px solid rgba(255,179,92,0.34)", outlineColor: C.milk }}
             >
               <span aria-hidden="true">{playing === card.fixed ? "◼" : "▶"}</span>
             </button>
           </div>
+        </div>
+      )}
+
+      {card.fixed && card.english && (
+        <div className="mt-2 flex items-center justify-between gap-2 text-sm" style={{ color: C.milk }}>
+          <span>{card.english}</span>
+          <SaveButton lang={lang} target={card.fixed} en={card.english} />
         </div>
       )}
 
@@ -263,7 +279,7 @@ function Card({ card, lang, onHear, playing }: { card: CoachCard; lang: Lang; on
         <div className="mt-2 flex items-center gap-3 border-t pt-2 text-[10.5px] font-bold" style={{ borderColor: LINE_SOFT, letterSpacing: 0.6 }}>
           <span style={{ color: band(card.grammar ?? 0), fontFamily: MONO }}>GRAMMAR {card.grammar}%</span>
           {typeof card.pronunciation === "number" && (
-            <span style={{ color: band(card.pronunciation), fontFamily: MONO }}>SOUND {card.pronunciation}%</span>
+            <span style={{ color: band(card.pronunciation), fontFamily: MONO }}>MATCH {card.pronunciation}%</span>
           )}
         </div>
       )}
@@ -273,48 +289,9 @@ function Card({ card, lang, onHear, playing }: { card: CoachCard; lang: Lang; on
 
 // ............................................................ the rail
 export function CoachRail({ coach, lang, name, compact }: { coach: Coach; lang: Lang; name: string; compact?: boolean }) {
-  const [playing, setPlaying] = useState<string | null>(null);
-  const audio = useRef<HTMLAudioElement | null>(null);
-  const cache = useRef<Map<string, string>>(new Map());
-
-  const hear = useCallback(
-    async (text: string) => {
-      audio.current?.pause();
-      if (playing === text) {
-        setPlaying(null);
-        return;
-      }
-      let src = cache.current.get(text);
-      if (!src) {
-        try {
-          const res = await fetch("/api/say", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ text, lang, pace: 0.82 }) });
-          const data = await res.json();
-          if (!res.ok || !data.audio) return;
-          src = `data:${data.mime ?? "audio/wav"};base64,${data.audio}`;
-          cache.current.set(text, src);
-        } catch {
-          return;
-        }
-      }
-      const el = new Audio(src);
-      audio.current = el;
-      el.onended = () => setPlaying(null);
-      el.onerror = () => setPlaying(null);
-      setPlaying(text);
-      try {
-        await el.play();
-      } catch {
-        setPlaying(null);
-      }
-    },
-    [lang, playing],
-  );
-
-  useEffect(() => {
-    return () => {
-      audio.current?.pause();
-    };
-  }, []);
+  const speaker = useSpeaker(lang, () => {}, 0.82);
+  const playing = speaker.playing ?? speaker.loading;
+  const hear = (text: string) => playing === text ? speaker.stop() : void speaker.speak(text);
 
   return (
     <div className="flex h-full min-h-0 flex-col">
@@ -324,10 +301,11 @@ export function CoachRail({ coach, lang, name, compact }: { coach: Coach; lang: 
             QUIET COACH
           </span>
           <span className="text-[11px]" style={{ color: C.faint }}>
-            {coach.spoken > 0 ? `${coach.understood} of ${coach.spoken} understood` : `${name} will not correct you`}
+            {coach.spoken > 0 ? `${coach.understood} of ${coach.spoken} understood` : "Feedback as you speak"}
           </span>
         </div>
         <CoachScoreStrip coach={coach} />
+        {speaker.error && <p role="alert" className="mt-2 text-sm">{speaker.error}</p>}
         {coach.englishTurns > 2 && coach.spoken === 0 && (
           <p className="mt-2.5 text-[11.5px] leading-snug" style={{ color: SKY }}>
             Everything so far has been English. Try one short line in the language and the scores start moving.
@@ -338,9 +316,9 @@ export function CoachRail({ coach, lang, name, compact }: { coach: Coach; lang: 
       <div className={"mt-2.5 flex flex-col gap-2 overflow-y-auto pr-0.5" + (compact ? " max-h-[320px]" : " min-h-0 flex-1")} style={{ scrollbarWidth: "thin" }}>
         {coach.cards.length === 0 ? (
           <div className="rounded-[14px] px-3.5 py-5 text-center" style={{ background: C.base, border: `1px dashed ${LINE}` }}>
-            <div className="text-[20px]" aria-hidden="true">🤫</div>
+
             <p className="mt-1.5 text-[12.5px] leading-snug" style={{ color: C.muted }}>
-              Just talk. {name} stays in the scene; every line you say appears here, put right, with a score.
+              Speak a line to see a suggestion and its meaning. Save useful phrases here, then practise them in Build under Review.
             </p>
           </div>
         ) : (
@@ -355,7 +333,7 @@ export function CoachRail({ coach, lang, name, compact }: { coach: Coach; lang: 
 export function coachSummary(coach: Coach): string | null {
   if (!coach.spoken) return null;
   const parts = [`grammar ${coach.grammar}%`];
-  if (coach.pronunciation !== null) parts.push(`pronunciation ${coach.pronunciation}%`);
+  if (coach.pronunciation !== null) parts.push(`word match ${coach.pronunciation}%`);
   return `${coach.spoken} line${coach.spoken === 1 ? "" : "s"} scored: ${parts.join(", ")}, ${coach.understood} understood.`;
 }
 

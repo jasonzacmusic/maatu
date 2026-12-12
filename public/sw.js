@@ -1,4 +1,4 @@
-const CACHE = "maatu-shell-v8";
+const CACHE = "maatu-shell-v9";
 const SHELL = [
   "/",
   "/manifest.webmanifest",
@@ -16,7 +16,7 @@ self.addEventListener("activate", (event) => {
   event.waitUntil(
     caches
       .keys()
-      .then((keys) => Promise.all(keys.filter((key) => key !== CACHE).map((key) => caches.delete(key))))
+      .then((keys) => Promise.all(keys.filter((key) => key.startsWith("maatu-shell-") && key !== CACHE).map((key) => caches.delete(key))))
       .then(() => self.clients.claim()),
   );
 });

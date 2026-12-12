@@ -37,8 +37,11 @@
         "voice": "pooja"
       },
       "engine": "sarvam",
-      "voiceModel": "bulbul:v3",
-      "speakers": {},
+      "voiceModel": "bulbul:v4-flash",
+      "speakers": {
+        "female": "shreya_hi_conversational",
+        "male": "kabir_hi_conversational"
+      },
       "hearingHints": "namaste, kaise ho, theek hai, achha, haan, nahin, kitna, bhaiya, Anjali"
     },
     "ta": {
@@ -82,8 +85,10 @@
         "voice": "priya"
       },
       "engine": "sarvam",
-      "voiceModel": "bulbul:v3",
-      "speakers": {},
+      "voiceModel": "bulbul:v4-flash",
+      "speakers": {
+        "female": "kavitha_te_conversation"
+      },
       "hearingHints": "namaskaaram, ela unnaaru, baagunnaanu, sare, kaavaali, vaddu, entha, anna, akka, Sravani"
     },
     "fr": {
