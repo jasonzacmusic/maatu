@@ -4,6 +4,8 @@ Learn to speak Kannada, Hindi, Tamil, Malayalam, Telugu and Bengali (and everyda
 
 **Talk.** Live voice calls with AI characters in real Indian situations (auto stand, delivery gate, chai stall, kirana, market, clinic, landlord, salon, airport, customer care, music classroom), plus a 16 lesson beginner course and an open companion who will chat, teach any topic on request, or act out any scene you invent. Sarvam Saarika hears you, Sarvam Bulbul V3 answers, over LiveKit.
 
+**Voice & scene.** Pick a translation language, everyday or formal register and adaptive or extended pauses. Preferences are local. A translation is a one-off replay, leaving the lesson in its chosen language. French uses its own realtime detector and a device voice for French translations from Indian calls. The custom scene builder passes an optional fictional role, goal and complication to the companion. Scene details are not stored in preferences.
+
 **Build.** The Sentence Path: tap who, action, what, when with illustrated word tiles and get the spoken line in Kannada, Hindi, Tamil, Malayalam, Telugu, Bengali or French, in beats you can read aloud, then flip the tense or the person. Below it, one practice tool at a time:
 
 - **Review** saved lines on a spaced schedule (0, 1, 3, 7, 14 days)

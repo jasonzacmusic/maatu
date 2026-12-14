@@ -1,5 +1,7 @@
 "use client";
 
+import { getPrefs } from "@/lib/conversation";
+
 import { useCallback, useEffect, useRef, useState } from "react";
 import { LANG_NAME } from "@/lib/curriculum";
 import {
@@ -304,7 +306,7 @@ export function BuildScreen({ onGenderChange, lang, onLanguageChange, seed, rm =
       setChecking(true);
       setCheckError(null);
       try {
-        const res = await fetch("/api/check", { signal: controller.signal, method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ text: value, lang, gender, expected: practice ? practice.target : undefined }) });
+        const res = await fetch("/api/check", { signal: controller.signal, method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ formal:getPrefs().formal, text: value, lang, gender, expected: practice ? practice.target : undefined }) });
         const data = await res.json();
         if (!res.ok) throw new Error(data.error ?? "The checker did not answer.");
         const result = data as Check;

@@ -79,15 +79,84 @@ class VoiceTests(unittest.IsolatedAsyncioTestCase):
     async def test_pauses(self):
         p = load_persona("tutor-kn")
         policy = create_endpointing(endpointing(p))
-        self.assertEqual(policy.min_delay, 0.36)
+        self.assertEqual(policy.min_delay, 0.55)
         policy.on_start_of_speech(1)
         policy.on_end_of_speech(2)
         policy.on_start_of_speech(2.7)
         policy.on_end_of_speech(4)
-        self.assertGreater(policy.min_delay, 0.36)
-        self.assertEqual(endpointing(p, True)["min_delay"], 0.8)
-        self.assertEqual(endpointing(load_persona("teacher-te-l1"))["min_delay"], 0.56)
-        self.assertEqual(endpointing(load_persona("hi-auto-d1"))["min_delay"], 0.56)
+        self.assertGreater(policy.min_delay, 0.55)
+        self.assertEqual(endpointing(p, True)["min_delay"], 0.95)
+        self.assertEqual(endpointing(load_persona("teacher-te-l1"))["min_delay"], 0.75)
+        self.assertEqual(endpointing(load_persona("hi-auto-d1"))["min_delay"], 0.75)
+
+    async def test_hesitations(self):
+        from dialogue import LearnerTurn, unfinished, preferences, instructions
+        from livekit.agents import llm
+        for phrase in ("I would like to...", "umm", "actually", "ಒಂದು ನಿಮಿಷ ನಾನು", "mujhe", "நான்", "എനിക്ക്", "আমি একটু", "నేను", "je voudrais"):
+            self.assertTrue(unfinished(phrase), phrase)
+        for phrase in ("Yes.", "No", "one tea", "umm, two please", "পিয়ানো বাজাই", "I want tea", "merci"):
+            self.assertFalse(unfinished(phrase), phrase)
+        ctx = llm.ChatContext()
+        detector = LearnerTurn()
+        ctx.add_message(role="user", content="I mean...")
+        self.assertLess(await detector.predict_end_of_turn(ctx), await detector.unlikely_threshold(None))
+        ctx.add_message(role="user", content="Three, please.")
+        self.assertGreater(await detector.predict_end_of_turn(ctx), await detector.unlikely_threshold(None))
+        p = preferences(json.dumps({"formal": True,"patient":True, "scene":{"role":"Friend","goal":"Plan a day trip","twist":"Rain"}}))
+        self.assertIn("polished", instructions("Base", p))
+        self.assertIn("Rain", instructions("Base", p))
+        self.assertIsNone(preferences('{"scene":{"role":"Friend"}}')["scene"])
+        self.assertEqual(preferences("[]"), {})
+        self.assertEqual(endpointing(load_persona("tutor-bn"),patient=True)["max_delay"],4)
+        self.assertEqual(worker.realtime_pauses(p).automatic_activity_detection.silence_duration_ms,1600)
+
+    async def test_live_switches(self):
+        room, session = Events(), Events()
+        pub = AsyncMock()
+        room.local_participant = SimpleNamespace(publish_data=pub)
+        session.interrupt = AsyncMock()
+        session.say = MagicMock()
+        session.generate_reply = MagicMock()
+        session.update_options = MagicMock()
+        session.current_agent = SimpleNamespace(update_instructions=AsyncMock())
+        session.llm = MagicMock()
+        p = load_persona("tutor-bn")
+        install_controls(SimpleNamespace(room=room),session,p,MagicMock(),base=p.system_prompt)
+        async def send(action, **extra):
+            room.handlers["data_received"](SimpleNamespace(topic="maatu.control",data=json.dumps({"action":action,**extra}).encode()))
+            await asyncio.sleep(0.02)
+            return json.loads(pub.call_args.args[0])
+        session.handlers["conversation_item_added"](SimpleNamespace(item=SimpleNamespace(role="assistant",text_content="আপনি কেমন আছেন?",interrupted=False)))
+        self.assertEqual((await send("style", formal=True,patient=True))["action"],"style-applied")
+        self.assertEqual(session.update_options.call_args.kwargs["endpointing_opts"]["min_delay"],1.35)
+        with patch("conversation.translate",AsyncMock(return_value="How are you?")), patch("conversation.render_translation", AsyncMock(return_value=[1,2])) as render:
+            self.assertEqual((await send("translate",target="en"))["action"],"translate-applied")
+            self.assertEqual(session.say.call_args.args[0],"How are you?")
+            self.assertEqual([x async for x in session.say.call_args.kwargs["audio"]],[1,2])
+            self.assertFalse(session.say.call_args.kwargs["add_to_chat_ctx"])
+            self.assertEqual(render.call_args.args[1],"en")
+        self.assertEqual((await send("scene",scene={"role":"Concert organiser","goal":"Arrange soundcheck"}))["action"],"scene-applied")
+        self.assertIn("Arrange soundcheck",session.current_agent.update_instructions.call_args.args[0])
+        session.generate_reply.assert_called_once()
+        await asyncio.sleep(.36)
+        async def later(*args):
+            session.handlers["user_state_changed"](SimpleNamespace(new_state="speaking"))
+            return "stale"
+        with patch("conversation.translate",later),patch("conversation.render_translation",AsyncMock()) as render:
+            self.assertEqual((await send("translate",target="hi"))["action"],"translate-failed")
+            render.assert_not_called()
+
+    async def test_translation_audio(self):
+        from dialogue import render_translation
+        from livekit.plugins import sarvam
+        class Stream:
+            async def __aenter__(self): return self
+            async def __aexit__(self,*exc): pass
+            async def __aiter__(self):
+                yield SimpleNamespace(frame="PCM")
+        with patch.object(sarvam.TTS, "synthesize", return_value=Stream()):
+            for lang in ("kn","hi","ta","ml","te","bn","en"):
+                self.assertEqual(await render_translation("line",lang,False,"offline"),["PCM"])
 
     async def test_controls(self):
         room, session = Events(), Events()

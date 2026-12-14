@@ -1,5 +1,7 @@
 "use client";
 
+import { getPrefs } from "@/lib/conversation";
+
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import type { Gender } from "@/lib/grammar";
 import { C, LINE, LINE_SOFT, MONO, type Lang } from "@/lib/maatu-design";
@@ -55,8 +57,10 @@ export function useLiveCoach(lang: Lang, gender: Gender, scene: string | null, e
       if (!enabled) return;
       const clean = text.trim();
       // Single characters and repeats of the same line are not worth a verdict.
-      if (clean.length < 2 || seen.current.has(clean.toLowerCase())) return;
-      seen.current.add(clean.toLowerCase());
+      const formal = getPrefs().formal;
+      const key = formal + ":" + clean.toLowerCase();
+      if (clean.length < 2 || seen.current.has(key)) return;
+      seen.current.add(key);
       const id = next.current;
       next.current += 1;
       setCards((prev) => [{ id, state: "thinking" as const, heard: clean }, ...prev].slice(0, 30));
@@ -69,7 +73,7 @@ export function useLiveCoach(lang: Lang, gender: Gender, scene: string | null, e
             method: "POST",
             signal: AbortSignal.any([signal, AbortSignal.timeout(16000)]),
             headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ text: clean, lang, gender, scene }),
+            body: JSON.stringify({ formal, text: clean, lang, gender, scene }),
           });
           if (!res.ok) throw new Error("no answer");
           const data = await res.json();

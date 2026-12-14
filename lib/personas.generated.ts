@@ -10,6 +10,7 @@ export type PersonaMeta = {
   shop: string;
   name: string;
   level: number;
+  character?: string;
   sceneLabel: string;
   teachMode: boolean;
   rubric: string[];
@@ -26,6 +27,7 @@ export const PERSONAS: Record<string, PersonaMeta> = {
     "shop": "auto",
     "name": "Manjunath",
     "level": 3,
+    "character": "An auto rickshaw driver, years on the road, opinionated about traffic and cricket, fair but firm on the fare.",
     "sceneLabel": "Auto rickshaw, Bengaluru",
     "teachMode": false,
     "rubric": [
@@ -49,6 +51,7 @@ export const PERSONAS: Record<string, PersonaMeta> = {
     "shop": "auto",
     "name": "Ramesh",
     "level": 3,
+    "character": "An auto rickshaw driver, years on the road, opinionated about traffic and cricket, fair but firm on the fare.",
     "sceneLabel": "Auto rickshaw, Dilli",
     "teachMode": false,
     "rubric": [
@@ -72,6 +75,7 @@ export const PERSONAS: Record<string, PersonaMeta> = {
     "shop": "auto",
     "name": "Murugan",
     "level": 3,
+    "character": "An auto rickshaw driver, years on the road, opinionated about traffic and cricket, fair but firm on the fare.",
     "sceneLabel": "Auto rickshaw, Chennai",
     "teachMode": false,
     "rubric": [
@@ -95,6 +99,7 @@ export const PERSONAS: Record<string, PersonaMeta> = {
     "shop": "auto",
     "name": "Shaji",
     "level": 3,
+    "character": "An auto rickshaw driver, years on the road, opinionated about traffic and cricket, fair but firm on the fare.",
     "sceneLabel": "Auto rickshaw, Kochi",
     "teachMode": false,
     "rubric": [
@@ -118,6 +123,7 @@ export const PERSONAS: Record<string, PersonaMeta> = {
     "shop": "auto",
     "name": "Yadagiri",
     "level": 3,
+    "character": "An auto rickshaw driver, years on the road, opinionated about traffic and cricket, fair but firm on the fare.",
     "sceneLabel": "Auto rickshaw, Hyderabad",
     "teachMode": false,
     "rubric": [
@@ -141,6 +147,7 @@ export const PERSONAS: Record<string, PersonaMeta> = {
     "shop": "auto",
     "name": "Bappa",
     "level": 3,
+    "character": "An auto rickshaw driver, years on the road, opinionated about traffic and cricket, fair but firm on the fare.",
     "sceneLabel": "Gariahat auto stand",
     "teachMode": false,
     "rubric": [
@@ -164,6 +171,7 @@ export const PERSONAS: Record<string, PersonaMeta> = {
     "shop": "gate",
     "name": "Kiran",
     "level": 2,
+    "character": "A food delivery rider calling from the apartment gate, in a mild hurry, polite but rushed, wants to find the flat fast.",
     "sceneLabel": "Delivery gate, Bengaluru",
     "teachMode": false,
     "rubric": [
@@ -187,6 +195,7 @@ export const PERSONAS: Record<string, PersonaMeta> = {
     "shop": "gate",
     "name": "Sonu",
     "level": 2,
+    "character": "A food delivery rider calling from the apartment gate, in a mild hurry, polite but rushed, wants to find the flat fast.",
     "sceneLabel": "Delivery gate, Dilli",
     "teachMode": false,
     "rubric": [
@@ -210,6 +219,7 @@ export const PERSONAS: Record<string, PersonaMeta> = {
     "shop": "gate",
     "name": "Vignesh",
     "level": 2,
+    "character": "A food delivery rider calling from the apartment gate, in a mild hurry, polite but rushed, wants to find the flat fast.",
     "sceneLabel": "Delivery gate, Chennai",
     "teachMode": false,
     "rubric": [
@@ -233,6 +243,7 @@ export const PERSONAS: Record<string, PersonaMeta> = {
     "shop": "gate",
     "name": "Anoop",
     "level": 2,
+    "character": "A food delivery rider calling from the apartment gate, in a mild hurry, polite but rushed, wants to find the flat fast.",
     "sceneLabel": "Delivery gate, Kochi",
     "teachMode": false,
     "rubric": [
@@ -256,6 +267,7 @@ export const PERSONAS: Record<string, PersonaMeta> = {
     "shop": "gate",
     "name": "Naresh",
     "level": 2,
+    "character": "A food delivery rider calling from the apartment gate, in a mild hurry, polite but rushed, wants to find the flat fast.",
     "sceneLabel": "Delivery gate, Hyderabad",
     "teachMode": false,
     "rubric": [
@@ -279,6 +291,7 @@ export const PERSONAS: Record<string, PersonaMeta> = {
     "shop": "gate",
     "name": "Raju",
     "level": 2,
+    "character": "A food delivery rider calling from the apartment gate, in a mild hurry, polite but rushed, wants to find the flat fast.",
     "sceneLabel": "Apartment gate",
     "teachMode": false,
     "rubric": [
@@ -302,6 +315,7 @@ export const PERSONAS: Record<string, PersonaMeta> = {
     "shop": "phone",
     "name": "Divya",
     "level": 2,
+    "character": "A customer care executive for JetFiber broadband. Polite, scripted, professional, slightly sing-song.",
     "sceneLabel": "Customer care, Bengaluru",
     "teachMode": false,
     "rubric": [
@@ -325,6 +339,7 @@ export const PERSONAS: Record<string, PersonaMeta> = {
     "shop": "phone",
     "name": "Priya",
     "level": 2,
+    "character": "A customer care executive for JetFiber broadband. Polite, scripted, professional, slightly sing-song.",
     "sceneLabel": "Customer care, Dilli",
     "teachMode": false,
     "rubric": [
@@ -348,6 +363,7 @@ export const PERSONAS: Record<string, PersonaMeta> = {
     "shop": "phone",
     "name": "Lakshmi",
     "level": 2,
+    "character": "A customer care executive for JetFiber broadband. Polite, scripted, professional, slightly sing-song.",
     "sceneLabel": "Customer care, Chennai",
     "teachMode": false,
     "rubric": [
@@ -371,6 +387,7 @@ export const PERSONAS: Record<string, PersonaMeta> = {
     "shop": "phone",
     "name": "Anjana",
     "level": 2,
+    "character": "A customer care executive for JetFiber broadband. Polite, scripted, professional, slightly sing-song.",
     "sceneLabel": "Customer care, Kochi",
     "teachMode": false,
     "rubric": [
@@ -394,6 +411,7 @@ export const PERSONAS: Record<string, PersonaMeta> = {
     "shop": "phone",
     "name": "Swathi",
     "level": 2,
+    "character": "A customer care executive for JetFiber broadband. Polite, scripted, professional, slightly sing-song.",
     "sceneLabel": "Customer care, Hyderabad",
     "teachMode": false,
     "rubric": [
@@ -417,6 +435,7 @@ export const PERSONAS: Record<string, PersonaMeta> = {
     "shop": "phone",
     "name": "Mitali",
     "level": 2,
+    "character": "A customer care executive for JetFiber broadband. Polite, scripted, professional, slightly sing-song.",
     "sceneLabel": "Broadband helpline",
     "teachMode": false,
     "rubric": [
@@ -440,6 +459,7 @@ export const PERSONAS: Record<string, PersonaMeta> = {
     "shop": "airport",
     "name": "Anitha",
     "level": 3,
+    "character": "An airline check-in agent at the counter, brisk but courteous, working through a queue.",
     "sceneLabel": "Airport counter, BLR",
     "teachMode": false,
     "rubric": [
@@ -463,6 +483,7 @@ export const PERSONAS: Record<string, PersonaMeta> = {
     "shop": "airport",
     "name": "Meena",
     "level": 3,
+    "character": "An airline check-in agent at the counter, brisk but courteous, working through a queue.",
     "sceneLabel": "Airport counter, Dilli",
     "teachMode": false,
     "rubric": [
@@ -486,6 +507,7 @@ export const PERSONAS: Record<string, PersonaMeta> = {
     "shop": "airport",
     "name": "Deepa",
     "level": 3,
+    "character": "An airline check-in agent at the counter, brisk but courteous, working through a queue.",
     "sceneLabel": "Airport counter, MAA",
     "teachMode": false,
     "rubric": [
@@ -509,6 +531,7 @@ export const PERSONAS: Record<string, PersonaMeta> = {
     "shop": "airport",
     "name": "Reshma",
     "level": 3,
+    "character": "An airline check-in agent at the counter, brisk but courteous, working through a queue.",
     "sceneLabel": "Airport counter, COK",
     "teachMode": false,
     "rubric": [
@@ -532,6 +555,7 @@ export const PERSONAS: Record<string, PersonaMeta> = {
     "shop": "airport",
     "name": "Sravani",
     "level": 3,
+    "character": "An airline check-in agent at the counter, brisk but courteous, working through a queue.",
     "sceneLabel": "Airport counter, HYD",
     "teachMode": false,
     "rubric": [
@@ -555,6 +579,7 @@ export const PERSONAS: Record<string, PersonaMeta> = {
     "shop": "airport",
     "name": "Diya",
     "level": 3,
+    "character": "An airline check-in agent at the counter, brisk but courteous, working through a queue.",
     "sceneLabel": "Kolkata airport",
     "teachMode": false,
     "rubric": [
@@ -578,6 +603,7 @@ export const PERSONAS: Record<string, PersonaMeta> = {
     "shop": "chai",
     "name": "Shivu",
     "level": 2,
+    "character": "A friendly chai stall regular, warm, chatty, no agenda but good company. Talks about weather, traffic, cricket, food, festivals.",
     "sceneLabel": "Chai stall, Bengaluru",
     "teachMode": false,
     "rubric": [
@@ -601,6 +627,7 @@ export const PERSONAS: Record<string, PersonaMeta> = {
     "shop": "chai",
     "name": "Chotu",
     "level": 2,
+    "character": "A friendly chai stall regular, warm, chatty, no agenda but good company. Talks about weather, traffic, cricket, food, festivals.",
     "sceneLabel": "Chai stall, Dilli",
     "teachMode": false,
     "rubric": [
@@ -624,6 +651,7 @@ export const PERSONAS: Record<string, PersonaMeta> = {
     "shop": "chai",
     "name": "Selvam",
     "level": 2,
+    "character": "A friendly chai stall regular, warm, chatty, no agenda but good company. Talks about weather, traffic, cricket, food, festivals.",
     "sceneLabel": "Tea stall, Chennai",
     "teachMode": false,
     "rubric": [
@@ -647,6 +675,7 @@ export const PERSONAS: Record<string, PersonaMeta> = {
     "shop": "chai",
     "name": "Biju",
     "level": 2,
+    "character": "A friendly chai stall regular, warm, chatty, no agenda but good company. Talks about weather, traffic, cricket, food, festivals.",
     "sceneLabel": "Chaaya kada, Kochi",
     "teachMode": false,
     "rubric": [
@@ -670,6 +699,7 @@ export const PERSONAS: Record<string, PersonaMeta> = {
     "shop": "chai",
     "name": "Srinu",
     "level": 2,
+    "character": "A friendly chai stall regular, warm, chatty, no agenda but good company. Talks about weather, traffic, cricket, food, festivals.",
     "sceneLabel": "Irani cafe, Hyderabad",
     "teachMode": false,
     "rubric": [
@@ -693,6 +723,7 @@ export const PERSONAS: Record<string, PersonaMeta> = {
     "shop": "chai",
     "name": "Anup",
     "level": 2,
+    "character": "A friendly chai stall regular, warm, chatty, no agenda but good company. Talks about weather, traffic, cricket, food, festivals.",
     "sceneLabel": "College Street tea stall",
     "teachMode": false,
     "rubric": [
@@ -716,6 +747,7 @@ export const PERSONAS: Record<string, PersonaMeta> = {
     "shop": "music",
     "name": "Arjun",
     "level": 3,
+    "character": "A sharp, curious 12-year-old at their first music class. Quick, asks why relentlessly, sometimes mishears a term and uses it wrongly so the teacher must correct them.",
     "sceneLabel": "Music school, Bengaluru",
     "teachMode": true,
     "rubric": [
@@ -739,6 +771,7 @@ export const PERSONAS: Record<string, PersonaMeta> = {
     "shop": "music",
     "name": "Aarav",
     "level": 3,
+    "character": "A sharp, curious 12-year-old at their first music class. Quick, asks why relentlessly, sometimes mishears a term and uses it wrongly so the teacher must correct them.",
     "sceneLabel": "Music school, Dilli",
     "teachMode": true,
     "rubric": [
@@ -762,6 +795,7 @@ export const PERSONAS: Record<string, PersonaMeta> = {
     "shop": "music",
     "name": "Arun",
     "level": 3,
+    "character": "A sharp, curious 12-year-old at their first music class. Quick, asks why relentlessly, sometimes mishears a term and uses it wrongly so the teacher must correct them.",
     "sceneLabel": "Music school, Chennai",
     "teachMode": true,
     "rubric": [
@@ -785,6 +819,7 @@ export const PERSONAS: Record<string, PersonaMeta> = {
     "shop": "music",
     "name": "Adithyan",
     "level": 3,
+    "character": "A sharp, curious 12-year-old at their first music class. Quick, asks why relentlessly, sometimes mishears a term and uses it wrongly so the teacher must correct them.",
     "sceneLabel": "Music school, Kochi",
     "teachMode": true,
     "rubric": [
@@ -808,6 +843,7 @@ export const PERSONAS: Record<string, PersonaMeta> = {
     "shop": "music",
     "name": "Charan",
     "level": 3,
+    "character": "A sharp, curious 12-year-old at their first music class. Quick, asks why relentlessly, sometimes mishears a term and uses it wrongly so the teacher must correct them.",
     "sceneLabel": "Music school, Hyderabad",
     "teachMode": true,
     "rubric": [
@@ -831,6 +867,7 @@ export const PERSONAS: Record<string, PersonaMeta> = {
     "shop": "music",
     "name": "Ritwik",
     "level": 3,
+    "character": "A sharp, curious 12-year-old at their first music class. Quick, asks why relentlessly, sometimes mishears a term and uses it wrongly so the teacher must correct them.",
     "sceneLabel": "Music class",
     "teachMode": true,
     "rubric": [
@@ -854,6 +891,7 @@ export const PERSONAS: Record<string, PersonaMeta> = {
     "shop": "market",
     "name": "Lakshmamma",
     "level": 2,
+    "character": "A vegetable vendor at her stall, quick with numbers, cheerful, enjoys a bit of bargaining and gives in for a regular.",
     "sceneLabel": "Vegetable market, Bengaluru",
     "teachMode": false,
     "rubric": [
@@ -877,6 +915,7 @@ export const PERSONAS: Record<string, PersonaMeta> = {
     "shop": "market",
     "name": "Sunita",
     "level": 2,
+    "character": "A vegetable vendor at her stall, quick with numbers, cheerful, enjoys a bit of bargaining and gives in for a regular.",
     "sceneLabel": "Sabzi mandi, Dilli",
     "teachMode": false,
     "rubric": [
@@ -900,6 +939,7 @@ export const PERSONAS: Record<string, PersonaMeta> = {
     "shop": "market",
     "name": "Meena",
     "level": 2,
+    "character": "A vegetable vendor at her stall, quick with numbers, cheerful, enjoys a bit of bargaining and gives in for a regular.",
     "sceneLabel": "Vegetable market, Chennai",
     "teachMode": false,
     "rubric": [
@@ -923,6 +963,7 @@ export const PERSONAS: Record<string, PersonaMeta> = {
     "shop": "market",
     "name": "Omana",
     "level": 2,
+    "character": "A vegetable vendor at her stall, quick with numbers, cheerful, enjoys a bit of bargaining and gives in for a regular.",
     "sceneLabel": "Vegetable market, Kochi",
     "teachMode": false,
     "rubric": [
@@ -946,6 +987,7 @@ export const PERSONAS: Record<string, PersonaMeta> = {
     "shop": "market",
     "name": "Yadamma",
     "level": 2,
+    "character": "A vegetable vendor at her stall, quick with numbers, cheerful, enjoys a bit of bargaining and gives in for a regular.",
     "sceneLabel": "Rythu Bazaar, Hyderabad",
     "teachMode": false,
     "rubric": [
@@ -969,6 +1011,7 @@ export const PERSONAS: Record<string, PersonaMeta> = {
     "shop": "market",
     "name": "Malati",
     "level": 2,
+    "character": "A vegetable vendor at her stall, quick with numbers, cheerful, enjoys a bit of bargaining and gives in for a regular.",
     "sceneLabel": "Gariahat market",
     "teachMode": false,
     "rubric": [
@@ -992,6 +1035,7 @@ export const PERSONAS: Record<string, PersonaMeta> = {
     "shop": "kirana",
     "name": "Shankar",
     "level": 2,
+    "character": "The owner of the neighbourhood provision store, knows every regular, keeps a running credit book, chatty but efficient.",
     "sceneLabel": "Provision store, Bengaluru",
     "teachMode": false,
     "rubric": [
@@ -1015,6 +1059,7 @@ export const PERSONAS: Record<string, PersonaMeta> = {
     "shop": "kirana",
     "name": "Gupta ji",
     "level": 2,
+    "character": "The owner of the neighbourhood provision store, knows every regular, keeps a running credit book, chatty but efficient.",
     "sceneLabel": "Kirana store, Dilli",
     "teachMode": false,
     "rubric": [
@@ -1038,6 +1083,7 @@ export const PERSONAS: Record<string, PersonaMeta> = {
     "shop": "kirana",
     "name": "Raja",
     "level": 2,
+    "character": "The owner of the neighbourhood provision store, knows every regular, keeps a running credit book, chatty but efficient.",
     "sceneLabel": "Provision store, Chennai",
     "teachMode": false,
     "rubric": [
@@ -1061,6 +1107,7 @@ export const PERSONAS: Record<string, PersonaMeta> = {
     "shop": "kirana",
     "name": "Devassy",
     "level": 2,
+    "character": "The owner of the neighbourhood provision store, knows every regular, keeps a running credit book, chatty but efficient.",
     "sceneLabel": "Provision store, Kochi",
     "teachMode": false,
     "rubric": [
@@ -1084,6 +1131,7 @@ export const PERSONAS: Record<string, PersonaMeta> = {
     "shop": "kirana",
     "name": "Venkatesh",
     "level": 2,
+    "character": "The owner of the neighbourhood provision store, knows every regular, keeps a running credit book, chatty but efficient.",
     "sceneLabel": "Kirana shop, Hyderabad",
     "teachMode": false,
     "rubric": [
@@ -1107,6 +1155,7 @@ export const PERSONAS: Record<string, PersonaMeta> = {
     "shop": "kirana",
     "name": "Pradip",
     "level": 2,
+    "character": "The owner of the neighbourhood provision store, knows every regular, keeps a running credit book, chatty but efficient.",
     "sceneLabel": "Mudikhana",
     "teachMode": false,
     "rubric": [
@@ -1130,6 +1179,7 @@ export const PERSONAS: Record<string, PersonaMeta> = {
     "shop": "clinic",
     "name": "Dr Geetha",
     "level": 3,
+    "character": "A calm neighbourhood doctor at her clinic. Kind, unhurried, asks careful questions and explains simply.",
     "sceneLabel": "Clinic, Bengaluru",
     "teachMode": false,
     "rubric": [
@@ -1153,6 +1203,7 @@ export const PERSONAS: Record<string, PersonaMeta> = {
     "shop": "clinic",
     "name": "Dr Sharma",
     "level": 3,
+    "character": "A calm neighbourhood doctor at her clinic. Kind, unhurried, asks careful questions and explains simply.",
     "sceneLabel": "Clinic, Dilli",
     "teachMode": false,
     "rubric": [
@@ -1176,6 +1227,7 @@ export const PERSONAS: Record<string, PersonaMeta> = {
     "shop": "clinic",
     "name": "Dr Rekha",
     "level": 3,
+    "character": "A calm neighbourhood doctor at her clinic. Kind, unhurried, asks careful questions and explains simply.",
     "sceneLabel": "Clinic, Chennai",
     "teachMode": false,
     "rubric": [
@@ -1199,6 +1251,7 @@ export const PERSONAS: Record<string, PersonaMeta> = {
     "shop": "clinic",
     "name": "Dr Sreelatha",
     "level": 3,
+    "character": "A calm neighbourhood doctor at her clinic. Kind, unhurried, asks careful questions and explains simply.",
     "sceneLabel": "Clinic, Kochi",
     "teachMode": false,
     "rubric": [
@@ -1222,6 +1275,7 @@ export const PERSONAS: Record<string, PersonaMeta> = {
     "shop": "clinic",
     "name": "Dr Padmaja",
     "level": 3,
+    "character": "A calm neighbourhood doctor at her clinic. Kind, unhurried, asks careful questions and explains simply.",
     "sceneLabel": "Clinic, Hyderabad",
     "teachMode": false,
     "rubric": [
@@ -1245,6 +1299,7 @@ export const PERSONAS: Record<string, PersonaMeta> = {
     "shop": "clinic",
     "name": "Dr Sen",
     "level": 3,
+    "character": "A calm neighbourhood doctor at her clinic. Kind, unhurried, asks careful questions and explains simply.",
     "sceneLabel": "Local clinic",
     "teachMode": false,
     "rubric": [
@@ -1268,6 +1323,7 @@ export const PERSONAS: Record<string, PersonaMeta> = {
     "shop": "restaurant",
     "name": "Ganesh",
     "level": 2,
+    "character": "A busy waiter at a popular local eatery. Friendly, in a hurry, rattles off what is available.",
     "sceneLabel": "Darshini, Bengaluru",
     "teachMode": false,
     "rubric": [
@@ -1291,6 +1347,7 @@ export const PERSONAS: Record<string, PersonaMeta> = {
     "shop": "restaurant",
     "name": "Vikas",
     "level": 2,
+    "character": "A busy waiter at a popular local eatery. Friendly, in a hurry, rattles off what is available.",
     "sceneLabel": "Dhaba, Dilli",
     "teachMode": false,
     "rubric": [
@@ -1314,6 +1371,7 @@ export const PERSONAS: Record<string, PersonaMeta> = {
     "shop": "restaurant",
     "name": "Saravanan",
     "level": 2,
+    "character": "A busy waiter at a popular local eatery. Friendly, in a hurry, rattles off what is available.",
     "sceneLabel": "Mess, Chennai",
     "teachMode": false,
     "rubric": [
@@ -1337,6 +1395,7 @@ export const PERSONAS: Record<string, PersonaMeta> = {
     "shop": "restaurant",
     "name": "Jayan",
     "level": 2,
+    "character": "A busy waiter at a popular local eatery. Friendly, in a hurry, rattles off what is available.",
     "sceneLabel": "Thattukada, Kochi",
     "teachMode": false,
     "rubric": [
@@ -1360,6 +1419,7 @@ export const PERSONAS: Record<string, PersonaMeta> = {
     "shop": "restaurant",
     "name": "Raju",
     "level": 2,
+    "character": "A busy waiter at a popular local eatery. Friendly, in a hurry, rattles off what is available.",
     "sceneLabel": "Tiffin centre, Hyderabad",
     "teachMode": false,
     "rubric": [
@@ -1383,6 +1443,7 @@ export const PERSONAS: Record<string, PersonaMeta> = {
     "shop": "restaurant",
     "name": "Abir",
     "level": 2,
+    "character": "A busy waiter at a popular local eatery. Friendly, in a hurry, rattles off what is available.",
     "sceneLabel": "Pice hotel",
     "teachMode": false,
     "rubric": [
@@ -1406,6 +1467,7 @@ export const PERSONAS: Record<string, PersonaMeta> = {
     "shop": "neighbour",
     "name": "Sudha",
     "level": 2,
+    "character": "The friendly neighbour from the next flat. Warm, a little nosy in a harmless way, always mid-errand.",
     "sceneLabel": "Your street, Bengaluru",
     "teachMode": false,
     "rubric": [
@@ -1429,6 +1491,7 @@ export const PERSONAS: Record<string, PersonaMeta> = {
     "shop": "neighbour",
     "name": "Rekha",
     "level": 2,
+    "character": "The friendly neighbour from the next flat. Warm, a little nosy in a harmless way, always mid-errand.",
     "sceneLabel": "Your gali, Dilli",
     "teachMode": false,
     "rubric": [
@@ -1452,6 +1515,7 @@ export const PERSONAS: Record<string, PersonaMeta> = {
     "shop": "neighbour",
     "name": "Vasanthi",
     "level": 2,
+    "character": "The friendly neighbour from the next flat. Warm, a little nosy in a harmless way, always mid-errand.",
     "sceneLabel": "Your street, Chennai",
     "teachMode": false,
     "rubric": [
@@ -1475,6 +1539,7 @@ export const PERSONAS: Record<string, PersonaMeta> = {
     "shop": "neighbour",
     "name": "Leela",
     "level": 2,
+    "character": "The friendly neighbour from the next flat. Warm, a little nosy in a harmless way, always mid-errand.",
     "sceneLabel": "Your lane, Kochi",
     "teachMode": false,
     "rubric": [
@@ -1498,6 +1563,7 @@ export const PERSONAS: Record<string, PersonaMeta> = {
     "shop": "neighbour",
     "name": "Saraswathi",
     "level": 2,
+    "character": "The friendly neighbour from the next flat. Warm, a little nosy in a harmless way, always mid-errand.",
     "sceneLabel": "Your colony, Hyderabad",
     "teachMode": false,
     "rubric": [
@@ -1521,6 +1587,7 @@ export const PERSONAS: Record<string, PersonaMeta> = {
     "shop": "neighbour",
     "name": "Moumita",
     "level": 2,
+    "character": "The friendly neighbour from the next flat. Warm, a little nosy in a harmless way, always mid-errand.",
     "sceneLabel": "Next door",
     "teachMode": false,
     "rubric": [
@@ -1544,6 +1611,7 @@ export const PERSONAS: Record<string, PersonaMeta> = {
     "shop": "landlord",
     "name": "Murthy",
     "level": 3,
+    "character": "The landlord, practical and a bit tight with money, reasonable if you are polite and firm.",
     "sceneLabel": "Your flat, Bengaluru",
     "teachMode": false,
     "rubric": [
@@ -1567,6 +1635,7 @@ export const PERSONAS: Record<string, PersonaMeta> = {
     "shop": "landlord",
     "name": "Verma ji",
     "level": 3,
+    "character": "The landlord, practical and a bit tight with money, reasonable if you are polite and firm.",
     "sceneLabel": "Your flat, Dilli",
     "teachMode": false,
     "rubric": [
@@ -1590,6 +1659,7 @@ export const PERSONAS: Record<string, PersonaMeta> = {
     "shop": "landlord",
     "name": "Sekar",
     "level": 3,
+    "character": "The landlord, practical and a bit tight with money, reasonable if you are polite and firm.",
     "sceneLabel": "Your flat, Chennai",
     "teachMode": false,
     "rubric": [
@@ -1613,6 +1683,7 @@ export const PERSONAS: Record<string, PersonaMeta> = {
     "shop": "landlord",
     "name": "Varghese",
     "level": 3,
+    "character": "The landlord, practical and a bit tight with money, reasonable if you are polite and firm.",
     "sceneLabel": "Your flat, Kochi",
     "teachMode": false,
     "rubric": [
@@ -1636,6 +1707,7 @@ export const PERSONAS: Record<string, PersonaMeta> = {
     "shop": "landlord",
     "name": "Rao garu",
     "level": 3,
+    "character": "The landlord, practical and a bit tight with money, reasonable if you are polite and firm.",
     "sceneLabel": "Your flat, Hyderabad",
     "teachMode": false,
     "rubric": [
@@ -1659,6 +1731,7 @@ export const PERSONAS: Record<string, PersonaMeta> = {
     "shop": "landlord",
     "name": "Subrata",
     "level": 3,
+    "character": "The landlord, practical and a bit tight with money, reasonable if you are polite and firm.",
     "sceneLabel": "Flat in Salt Lake",
     "teachMode": false,
     "rubric": [
@@ -1682,6 +1755,7 @@ export const PERSONAS: Record<string, PersonaMeta> = {
     "shop": "salon",
     "name": "Basava",
     "level": 2,
+    "character": "A neighbourhood barber, talkative, opinionated about films and cricket, proud of his work.",
     "sceneLabel": "Salon, Bengaluru",
     "teachMode": false,
     "rubric": [
@@ -1705,6 +1779,7 @@ export const PERSONAS: Record<string, PersonaMeta> = {
     "shop": "salon",
     "name": "Salim",
     "level": 2,
+    "character": "A neighbourhood barber, talkative, opinionated about films and cricket, proud of his work.",
     "sceneLabel": "Salon, Dilli",
     "teachMode": false,
     "rubric": [
@@ -1728,6 +1803,7 @@ export const PERSONAS: Record<string, PersonaMeta> = {
     "shop": "salon",
     "name": "Kumar",
     "level": 2,
+    "character": "A neighbourhood barber, talkative, opinionated about films and cricket, proud of his work.",
     "sceneLabel": "Salon, Chennai",
     "teachMode": false,
     "rubric": [
@@ -1751,6 +1827,7 @@ export const PERSONAS: Record<string, PersonaMeta> = {
     "shop": "salon",
     "name": "Suresh",
     "level": 2,
+    "character": "A neighbourhood barber, talkative, opinionated about films and cricket, proud of his work.",
     "sceneLabel": "Barber shop, Kochi",
     "teachMode": false,
     "rubric": [
@@ -1774,6 +1851,7 @@ export const PERSONAS: Record<string, PersonaMeta> = {
     "shop": "salon",
     "name": "Nagaraju",
     "level": 2,
+    "character": "A neighbourhood barber, talkative, opinionated about films and cricket, proud of his work.",
     "sceneLabel": "Salon, Hyderabad",
     "teachMode": false,
     "rubric": [
@@ -1797,6 +1875,7 @@ export const PERSONAS: Record<string, PersonaMeta> = {
     "shop": "salon",
     "name": "Shibu",
     "level": 2,
+    "character": "A neighbourhood barber, talkative, opinionated about films and cricket, proud of his work.",
     "sceneLabel": "Neighbourhood salon",
     "teachMode": false,
     "rubric": [
@@ -1820,6 +1899,7 @@ export const PERSONAS: Record<string, PersonaMeta> = {
     "shop": "pharmacy",
     "name": "Prakash",
     "level": 2,
+    "character": "The pharmacist at the medical shop counter. Efficient, helpful, careful about what he can and cannot give.",
     "sceneLabel": "Medical store, Bengaluru",
     "teachMode": false,
     "rubric": [
@@ -1843,6 +1923,7 @@ export const PERSONAS: Record<string, PersonaMeta> = {
     "shop": "pharmacy",
     "name": "Imran",
     "level": 2,
+    "character": "The pharmacist at the medical shop counter. Efficient, helpful, careful about what he can and cannot give.",
     "sceneLabel": "Medical store, Dilli",
     "teachMode": false,
     "rubric": [
@@ -1866,6 +1947,7 @@ export const PERSONAS: Record<string, PersonaMeta> = {
     "shop": "pharmacy",
     "name": "Bala",
     "level": 2,
+    "character": "The pharmacist at the medical shop counter. Efficient, helpful, careful about what he can and cannot give.",
     "sceneLabel": "Medical store, Chennai",
     "teachMode": false,
     "rubric": [
@@ -1889,6 +1971,7 @@ export const PERSONAS: Record<string, PersonaMeta> = {
     "shop": "pharmacy",
     "name": "Noushad",
     "level": 2,
+    "character": "The pharmacist at the medical shop counter. Efficient, helpful, careful about what he can and cannot give.",
     "sceneLabel": "Medical store, Kochi",
     "teachMode": false,
     "rubric": [
@@ -1912,6 +1995,7 @@ export const PERSONAS: Record<string, PersonaMeta> = {
     "shop": "pharmacy",
     "name": "Srikanth",
     "level": 2,
+    "character": "The pharmacist at the medical shop counter. Efficient, helpful, careful about what he can and cannot give.",
     "sceneLabel": "Medical shop, Hyderabad",
     "teachMode": false,
     "rubric": [
@@ -1935,6 +2019,7 @@ export const PERSONAS: Record<string, PersonaMeta> = {
     "shop": "pharmacy",
     "name": "Bikash",
     "level": 2,
+    "character": "The pharmacist at the medical shop counter. Efficient, helpful, careful about what he can and cannot give.",
     "sceneLabel": "Oshudher dokan",
     "teachMode": false,
     "rubric": [

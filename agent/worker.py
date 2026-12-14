@@ -28,6 +28,8 @@ from livekit.agents import Agent, AgentSession
 from livekit.plugins import anthropic, google, sarvam, silero
 
 import languages
+from dialogue import LearnerTurn, preferences, instructions as teaching_style, SCENE_START
+from google.genai import types
 from conversation import endpointing, guard_microphone, install_controls
 from persona import apply_practice_metadata, apply_secret_agenda, persona_from_room_name
 
@@ -131,7 +133,13 @@ def persona_lang(persona) -> str:
     return (persona.language or "kn-IN")[:2]
 
 
-async def run_live(ctx: agents.JobContext, persona) -> None:
+def realtime_pauses(opts):
+    return types.RealtimeInputConfig(automatic_activity_detection=types.AutomaticActivityDetection(
+        prefix_padding_ms=250, silence_duration_ms=1600 if opts.get("patient") else 800,
+    ))
+
+
+async def run_live(ctx: agents.JobContext, persona, opts) -> None:
     lang = persona_lang(persona)
     gender = "male" if str(getattr(persona, "gender", "female")).lower().startswith("m") else "female"
     voices = LIVE_VOICES[gender]
@@ -148,6 +156,7 @@ async def run_live(ctx: agents.JobContext, persona) -> None:
         llm=google.realtime.RealtimeModel(
             model=FRENCH_LIVE_MODEL,
             voice=voice,
+            realtime_input_config=realtime_pauses(opts),
             temperature=0.8,
             api_key=GEMINI_API_KEY,
         ),
@@ -157,15 +166,17 @@ async def run_live(ctx: agents.JobContext, persona) -> None:
     def _on_track(track, publication, participant):
         logger.info("heard track room=%s kind=%s from=%s", ctx.room.name, getattr(track, "kind", "?"), getattr(participant, "identity", "?"))
 
-    install_controls(ctx, session)
-    await session.start(room=ctx.room, agent=Agent(instructions=instructions))
+    install_controls(ctx, session, persona, base=instructions, opts=opts)
+    await session.start(room=ctx.room, agent=Agent(instructions=teaching_style(instructions, opts)))
     await session.generate_reply(instructions=persona.opening)
 
 
 async def run_french(ctx: agents.JobContext) -> None:
+    opts = {}
     opening = FRENCH_OPENING
     try:
         learner = await asyncio.wait_for(ctx.wait_for_participant(), timeout=10)
+        opts = preferences(learner.metadata)
         data = json.loads(learner.metadata or "{}")
         practice = " ".join(str(data.get("practice", "")).split())[:160]
         practice_en = " ".join(str(data.get("practiceEn", "")).split())[:160]
@@ -187,6 +198,7 @@ async def run_french(ctx: agents.JobContext) -> None:
         llm=google.realtime.RealtimeModel(
             model=FRENCH_LIVE_MODEL,
             voice=languages.lang("fr")["teacher"]["voice"],
+            realtime_input_config=realtime_pauses(opts),
             temperature=0.8,
             api_key=GEMINI_API_KEY,
         ),
@@ -196,9 +208,9 @@ async def run_french(ctx: agents.JobContext) -> None:
     def _on_track(track, publication, participant):
         logger.info("heard track room=%s kind=%s from=%s", ctx.room.name, getattr(track, "kind", "?"), getattr(participant, "identity", "?"))
 
-    install_controls(ctx, session)
-    await session.start(room=ctx.room, agent=Agent(instructions=FRENCH_PROMPT))
-    await session.generate_reply(instructions=opening)
+    install_controls(ctx, session, base=FRENCH_PROMPT, opts=opts)
+    await session.start(room=ctx.room, agent=Agent(instructions=teaching_style(FRENCH_PROMPT, opts)))
+    await session.generate_reply(instructions=SCENE_START if opts.get("scene") else opening)
 
 
 async def entrypoint(ctx: agents.JobContext):
@@ -219,17 +231,18 @@ async def entrypoint(ctx: agents.JobContext):
     except ValueError as exc:
         logger.error("rejecting room=%s error=%s", ctx.room.name, exc)
         return
-    if persona.id.startswith("tutor-"):
-        # The Build tab starts a companion call with the sentence the learner
-        # just built in their participant metadata. Read it before the
-        # greeting so the companion opens on that line.
-        try:
-            learner = await asyncio.wait_for(ctx.wait_for_participant(), timeout=10)
+    opts = {}
+    try:
+        learner = await asyncio.wait_for(ctx.wait_for_participant(), timeout=10)
+        opts = preferences(learner.metadata)
+        if persona.id.startswith("tutor-"):
             persona = apply_practice_metadata(persona, learner.metadata)
-        except asyncio.TimeoutError:
-            logger.warning("no learner joined within 10 s room=%s", ctx.room.name)
-        except Exception:
-            logger.exception("practice metadata read failed room=%s", ctx.room.name)
+        else:
+            opts.pop("scene", None)
+    except (asyncio.TimeoutError, TypeError, ValueError):
+        logger.warning("using default conversation preferences")
+    if opts.get("scene"):
+        persona.opening = SCENE_START
     classroom_mode = persona.id.startswith("teacher-") or persona.id.startswith("tutor-")
     agenda, agenda_updated_at = (
         (None, None)
@@ -239,7 +252,7 @@ async def entrypoint(ctx: agents.JobContext):
     if agenda:
         persona = apply_secret_agenda(persona, agenda)
     if languages.engine(persona_lang(persona)) == "gemini-live":
-        await run_live(ctx, persona)
+        await run_live(ctx, persona, opts)
         return
     logger.info(
         "room=%s persona=%s language=%s voice=%s brain=%s difficulty=%s agenda_updated_at=%s",
@@ -294,21 +307,22 @@ async def entrypoint(ctx: agents.JobContext):
         # teacher speaks. Do not lower this while the turn detector is in use.
         vad=silero.VAD.load(min_silence_duration=0.25),
         turn_handling={
-            "endpointing": endpointing(persona),
+            "turn_detection": LearnerTurn(),
+            "endpointing": endpointing(persona, patient=opts.get("patient")),
             "interruption": {
                 "enabled": True,
                 "mode": "vad",
-                "min_duration": 0.32,
+                "min_duration": 0.45,
                 "min_words": 0,
                 "resume_false_interruption": True,
                 "false_interruption_timeout": 1.0,
             },
-            "preemptive_generation": {"enabled": True, "preemptive_tts": True, "max_speech_duration": 12.0},
+            "preemptive_generation": {"enabled": True, "preemptive_tts": False, "max_speech_duration": 12.0},
         },
         aec_warmup_duration=0.75,
     )
 
-    install_controls(ctx, session, persona, tts_engine)
+    install_controls(ctx, session, persona, tts_engine, base=persona.system_prompt, opts=opts, key=SARVAM_API_KEY)
 
     # Latency logging: mark the VAD speech end, then measure to first agent audio.
     # The canned one-word acknowledgment that used to play here is gone for good:
@@ -379,7 +393,7 @@ async def entrypoint(ctx: agents.JobContext):
 
     await session.start(
         room=ctx.room,
-        agent=Agent(instructions=persona.system_prompt),
+        agent=Agent(instructions=teaching_style(persona.system_prompt, opts)),
     )
 
     # The character speaks first, in scene.

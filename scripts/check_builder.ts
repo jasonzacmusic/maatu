@@ -1,3 +1,4 @@
+import {callOptions} from "../lib/conversation";
 import assert from "node:assert/strict";
 import { example, fits, changeAction, slots, asLanguage } from "../lib/builder";
 import {
@@ -87,3 +88,9 @@ for (const l of PATH_LANGS)
     }
   }
 console.log(forms, "Bengali forms,", actions, "action changes,", golden.length, "Bengali reference lines passed");
+
+const scene={role:"Concert organiser",goal:"Request a piano",twist:"Keyboard only"};
+assert.deepEqual(callOptions({formal:true,patient:true,scene},true),{formal:true,patient:true,scene});
+assert.equal(callOptions({scene},false).scene,undefined);
+assert.equal(callOptions({scene:{role:"My role"}},true).scene,undefined);
+assert.equal(callOptions({scene:{...scene,role:"A".repeat(100)}},true).scene?.role.length,55);

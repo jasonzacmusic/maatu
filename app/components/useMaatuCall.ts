@@ -19,7 +19,8 @@ function loadLiveKit(): Promise<LiveKit> {
 // live romanized captions plus the running transcript. No em dashes anywhere.
 
 export type CallPhase = "idle" | "connecting" | "live" | "ended" | "error";
-export type VoiceControl = "slow-down" | "normal-pace" | "repeat";
+import {getPrefs, type Scene} from "@/lib/conversation";
+export type VoiceControl = "style" | "translate" | "scene" | "slow-down" | "normal-pace" | "repeat";
 export type Speaker = "character" | "learner" | null;
 export type Line = { who: "character" | "learner"; text: string };
 
@@ -45,7 +46,7 @@ export interface MaatuCall {
   hangUp: () => Promise<void>;
   toggleMute: () => Promise<void>;
   unlockAudio: () => Promise<void>;
-  requestControl: (action: VoiceControl) => Promise<void>;
+  requestControl: (action: VoiceControl, payload?:Record<string,unknown>) => Promise<void>;
   pendingControl: VoiceControl | null;
   controlError: string | null;
   // The learner's own microphone: live level (0 to 1), whether any sound has
@@ -63,7 +64,7 @@ export interface MaatuCall {
 }
 
 // A sentence built in the Build tab that the companion should drill out loud.
-export type PracticeLine = { target: string; en: string };
+export type PracticeLine = { target: string; en: string; scene?:Scene };
 
 export function useMaatuCall(
   persona: string,
@@ -90,6 +91,8 @@ export function useMaatuCall(
 
   const [pendingControl, setPendingControl] = useState<VoiceControl | null>(null);
   const [controlError, setControlError] = useState<string | null>(null);
+  const controlActive=useRef<VoiceControl|null>(null);
+  const frenchPlayback=useRef<SpeechSynthesisUtterance|null>(null);
   const controlTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const attempt = useRef<AbortController | null>(null);
   const roomRef = useRef<Room | null>(null);
@@ -148,6 +151,8 @@ export function useMaatuCall(
   }, []);
 
   const releaseRoom = useCallback(() => {
+    if(frenchPlayback.current){ speechSynthesis.cancel();frenchPlayback.current=null; }
+    controlActive.current=null;
     attempt.current?.abort();
     attempt.current = null;
     if (controlTimer.current) clearTimeout(controlTimer.current);
@@ -299,7 +304,7 @@ export function useMaatuCall(
       const res = await fetch("/api/token", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ persona: callPersona, practice: practice?.target, practiceEn: practice?.en }),
+        body: JSON.stringify({ ...getPrefs(),scene:practice?.scene,persona: callPersona, practice: practice?.target, practiceEn: practice?.en }),
         signal: AbortSignal.any([controller.signal, AbortSignal.timeout(12000)]),
       });
       if (!current()) return;
@@ -342,10 +347,24 @@ export function useMaatuCall(
         if (topic !== "maatu.control") return;
         try {
           const message = JSON.parse(new TextDecoder().decode(payload));
-          if (!/^(slow-down|normal-pace|repeat)-(applied|failed)$/.test(message?.action)) return;
+          if (!current() || !/^(slow-down|normal-pace|repeat|translate|style|scene)-(applied|failed)$/.test(message?.action)) return;
+          if(controlActive.current && !message.action.startsWith(controlActive.current+"-"))return;
+          controlActive.current=null;
           if (controlTimer.current) clearTimeout(controlTimer.current);
           setPendingControl(null);
-          setControlError(message.action.endsWith("-failed") ? "Wait for a full reply, then try again." : null);
+          setControlError(message.action.endsWith("-failed") ? message.action==="style-failed"?"Could not change this call. Try again next call.":"Wait for a full reply, then try again." : null);
+          if(message.action==="translate-applied" && typeof message.french==="string") {
+            const text=message.french.slice(0,1200);
+            const fallback=()=>setControlError("French voice unavailable. "+text);
+            if(!("speechSynthesis" in window))return fallback();
+            const voices=speechSynthesis.getVoices(),voice=voices.find(v=>v.lang.startsWith("fr"));
+            if(!voice && voices.length)return fallback();
+            const u=new SpeechSynthesisUtterance(text);u.lang="fr-FR";if(voice)u.voice=voice;
+            frenchPlayback.current=u;
+            u.onend=()=>{frenchPlayback.current=null};
+            u.onerror=()=>{if(frenchPlayback.current===u&&current())fallback();frenchPlayback.current=null};
+            speechSynthesis.speak(u);
+          }
           if (message.action === "slow-down-applied") setSlowerPace(true);
           if (message.action === "normal-pace-applied") setSlowerPace(false);
         } catch {
@@ -457,19 +476,21 @@ export function useMaatuCall(
   const recordTranscript = useCallback(() => [...rawRef.current], []);
   const recordDisplayTranscript = useCallback(() => [...displayRef.current], []);
 
-  const requestControl = useCallback(async (action: VoiceControl) => {
+  const requestControl = useCallback(async (action: VoiceControl, data:Record<string,unknown>={}) => {
     const room = roomRef.current;
-    if (!room || pendingControl) return;
+    if (!room || pendingControl || controlActive.current) return;
+    controlActive.current=action;
     setPendingControl(action);
     setControlError(null);
     const failed = () => {
       if (roomRef.current !== room) return;
+      controlActive.current=null;
       setPendingControl(null);
       setControlError("No response. Try again or ask out loud.");
     };
-    controlTimer.current = setTimeout(failed, 4500);
+    controlTimer.current = setTimeout(failed, action==="translate"?15500:6500);
     try {
-      const payload = new TextEncoder().encode(JSON.stringify({ action }));
+      const payload = new TextEncoder().encode(JSON.stringify({ ...data, action }));
       await room.localParticipant.publishData(payload, { reliable: true, topic: "maatu.control" });
     } catch {
       if (controlTimer.current) clearTimeout(controlTimer.current);

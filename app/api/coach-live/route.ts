@@ -91,7 +91,8 @@ function pronunciationScore(heard: string, fixed: string): number | null {
   return Math.round(100 * (1 - row[got.length] / Math.max(got.length, want.length)));
 }
 
-function prompt(lang: Lang, text: string, gender: "m" | "f", scene: string | null): string {
+function prompt(lang: Lang, text: string, gender: "m" | "f", scene: string | null, formal: boolean): string {
+  const register = formal ? "formal, professional" : "colloquial";
   const ln = LANG_NAME[lang];
   const city = HOST[lang].place.split(",").pop()?.trim() ?? "the city";
   return `You are the Maatu live coach, listening in on a real spoken ${ln} conversation in ${city}.
@@ -99,14 +100,14 @@ ${scene ? `The learner is in this scene: ${scene}\n` : ""}The learner is ${gende
 
 Your job, in this order:
 1. Work out what they were TRYING to say.
-2. Write the easiest natural colloquial ${ln} way to say it, romanized Latin only.
+2. Write the easiest natural ${register} ${ln} way to say it, romanized Latin only.
 3. Decide whether the person they are talking to would have understood them.
-4. Score the GRAMMAR of what they said out of 100. Be fair, not generous and not harsh: 100 means a native would say it exactly that way; 85 means right but slightly bookish or one ending off; 60 means the meaning lands but the grammar is visibly wrong; 30 means barely holding together; 0 means no ${ln} was attempted.
+4. Score the GRAMMAR of what they said out of 100. Be fair, not generous and not harsh: 100 means a native would say it exactly that way; 85 means right but one ending off; 60 means the meaning lands but the grammar is visibly wrong; 30 means barely holding together; 0 means no ${ln} was attempted.
 5. Name at most 2 slips, the ones that matter for meaning.
 
 Hard rules:
 - Romanized Latin letters ONLY, never one character of native script.
-- Colloquial spoken forms only. Keep English loanwords where natives use them (piano, practice, class, bus, meter, OTP). Never bookish words. Keep singular and plural meaning intact.
+- ${formal ? "Use standard professional speech, complete sentences and respectful forms of address. Adapt casual examples to this register." : "Use spoken local forms with everyday loanwords. Be courteous with strangers."} Keep singular and plural meaning intact. Accept a correct alternative register and explain any style difference briefly.
 - If the attempt communicates the meaning and only the spelling differs, the grammar is CORRECT: ok true, high score, slips empty.
 - If the learner spoke English, heard_as is "english", grammar is 0, ok is false, and the note tells them warmly how to say that same thing in ${ln}.
 - "note" is ONE short sentence: a reusable rule when something was wrong, a specific compliment when it was right. Never generic praise.
@@ -121,7 +122,7 @@ WHAT THE LEARNER SAID: ${JSON.stringify(text)}
 Return STRICT JSON only, no markdown:
 {
   "heard_as": "english" | "target" | "mixed",
-  "fixed": "the best colloquial ${ln} sentence for what they meant, romanized",
+  "fixed": "the best ${register} ${ln} sentence for what they meant, romanized",
   "english": "plain English meaning",
   "ok": true or false,
   "understood": true or false,
@@ -180,7 +181,7 @@ export async function POST(request: Request) {
   if (!text) return NextResponse.json({ error: "Nothing was heard." }, { status: 400 });
   if (!GEMINI_KEY) return NextResponse.json({ error: "The coach is not configured." }, { status: 500 });
 
-  const raw = await callGemini(prompt(lang, text, gender, scene)).catch(() => null);
+  const raw = await callGemini(prompt(lang, text, gender, scene, body.formal === true)).catch(() => null);
   if (!raw) return NextResponse.json({ error: "The coach did not answer." }, { status: 502 });
 
   const code = CODE[lang];

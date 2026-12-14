@@ -3,6 +3,8 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import CallBackdrop from "./CallBackdrop";
 import { BrandMark } from "./BrandMark";
+import {CallTools,SettingsVoice,SceneBuilder,Portrait} from "./ConversationTools";
+import type {Scene} from "@/lib/conversation";
 import { METER_STEPS, useMaatuCall, type Speaker, type Line, type PracticeLine } from "./useMaatuCall";
 import { PERSONAS, personaId, type PersonaMeta } from "@/lib/personas.generated";
 import { ALL_LESSONS, FRENCH_META, teacherMeta, getDone, markDone, lessonWasMastered, LANG_NAME, type Lesson } from "@/lib/curriculum";
@@ -91,9 +93,6 @@ function requirePersona(id: string): PersonaMeta {
   const meta = PERSONAS[id];
   if (!meta) throw new Error(`Unknown Maatu persona: ${id}`);
   return meta;
-}
-function initial(name: string) {
-  return (name || "?").trim().charAt(0).toUpperCase();
 }
 
 // ....................................................... small pieces
@@ -257,7 +256,7 @@ function Onboarding({ lang, setLang, onEnter, rm }: { lang: Lang; setLang: (l: L
                     className="flex h-10 w-10 items-center justify-center rounded-full text-[12px] font-bold"
                     style={{ background: on ? "rgba(255,179,92,0.14)" : C.elevated, color: on ? C.sodium : C.muted }}
                   >
-                    {k.toUpperCase()}
+                    <Portrait name={HOST[k].name} size={40}/>
                   </span>
                   <span className="flex-1">
                     <span className="block text-[16px] font-semibold" style={{ color: C.milk }}>
@@ -336,7 +335,7 @@ function ScenarioCard({
     <button
       onClick={() => live && onOpen(shop)}
       disabled={!live}
-      className={"flex min-h-[64px] items-center rounded-[14px] px-3.5 py-2.5 text-left focus-visible:outline focus-visible:outline-2 disabled:cursor-default" + (rm ? "" : " transition-transform active:scale-[0.98]")}
+      className={"flex min-h-[64px] items-center gap-2 rounded-[14px] px-2.5 py-2.5 text-left focus-visible:outline focus-visible:outline-2 disabled:cursor-default" + (rm ? "" : " transition-transform active:scale-[0.98]")}
       style={{
         background: C.tar,
         border: live ? `1px solid ${ACT.edge}` : `1px solid ${LINE_SOFT}`,
@@ -344,6 +343,7 @@ function ScenarioCard({
         outlineColor: ACT.color,
       }}
     >
+      {p && <Portrait name={p.name} size={38}/>}
       <span className="min-w-0 flex-1">
         <span className="block text-[14px] font-semibold leading-tight" style={{ color: live ? C.milk : C.muted }}>
           {title}
@@ -353,7 +353,7 @@ function ScenarioCard({
         </span>
         {live && (
           <span className="mt-0.5 block text-[11.5px] font-semibold" style={{ color: difficultyColor(diff) }}>
-            {diff}
+            {p?.name} · {diff}
           </span>
         )}
       </span>
@@ -417,6 +417,7 @@ function Hub({
   onScenario,
   onSchool,
   onTutor,
+  onScene,
   onFrench,
   onBuild,
   rm,
@@ -430,6 +431,7 @@ function Hub({
   onScenario: (shop: ShopId) => void;
   onSchool: () => void;
   onTutor: () => void;
+  onScene: (scene:Scene)=>void;
   onFrench: () => void;
   onBuild: () => void;
   rm: boolean;
@@ -459,8 +461,8 @@ function Hub({
   return (
     <div className="absolute inset-0 overflow-y-auto" style={{ background: C.night }}>
       <Lamp rm={rm} />
-      <div className="relative mx-auto max-w-[860px] px-6 pb-28 pt-14">
-        <div className="flex items-start justify-between gap-3">
+      <div className="relative mx-auto max-w-[920px] px-4 pb-28 pt-6 sm:px-6 sm:pt-12">
+        <div className="flex flex-wrap items-start justify-between gap-3">
           <div>
             <h1 style={{ fontFamily: DISPLAY, fontWeight: 500, fontSize: 34, lineHeight: 1.02, color: C.milk }}>{greeting()}</h1>
             <label className="mt-2 inline-flex items-center gap-2 text-sm text-muted">
@@ -515,19 +517,19 @@ function Hub({
           id="talk-panel"
           role="tabpanel"
           aria-labelledby={`talk-tab-${mode}`}
-          className="mt-3 rounded-[20px] p-5 sm:p-6"
+          className="mt-3 rounded-[20px] p-3.5 sm:p-6"
           style={{ background: `linear-gradient(160deg, ${hue.wash}, rgba(22,27,43,0.6))`, border: `1px solid ${hue.edge}`, animation: rm ? undefined : "mtFade 220ms ease both" }}
         >
           {mode === "chat" && (
             <>
               <div className="flex items-center gap-3">
                 <span className="flex h-11 w-11 flex-none items-center justify-center rounded-full" style={{ background: CHAT.soft, color: CHAT.color, fontFamily: DISPLAY, fontSize: 21, fontWeight: 600 }} aria-hidden="true">
-                  {initial(host.name)}
+                  <Portrait name={host.name} size={44}/>
                 </span>
                 <h2 className="text-[20px] font-bold leading-tight" style={{ color: C.milk }}>Chat with {host.name}</h2>
               </div>
               <p className="mt-3 text-[14.5px] leading-relaxed" style={{ color: C.muted, maxWidth: 560 }}>
-                Start in English or {lw}. Try “How do I order a coffee?” Then try your answer out loud. You can interrupt, slow down or replay a reply.
+                Start in English or {lw}. Ask “How do I order a coffee?” or build a scene. During the call, open Voice &amp; scene to choose a speaking style or translate a reply.
               </p>
               <button onClick={onTutor} className={cta + " mt-5"} style={{ background: CHAT.color, color: C.ink, outlineColor: C.milk }}>
                 <svg width="18" height="18" viewBox="0 0 20 20" fill="none" aria-hidden="true">
@@ -535,6 +537,7 @@ function Hub({
                 </svg>
                 Call {host.name}
               </button>
+              <SceneBuilder start={onScene}/>
             </>
           )}
 
@@ -560,7 +563,8 @@ function Hub({
               <p className="mt-2 text-[14.5px] leading-relaxed" style={{ color: C.muted, maxWidth: 560 }}>
                 Pick a scene. The character stays in role, so you practise what you would really say.
               </p>
-              <div className="mt-4 grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-4">
+              <SceneBuilder start={onScene}/>
+              <div className="mt-4 grid grid-cols-1 min-[460px]:grid-cols-2 gap-2 md:grid-cols-3 xl:grid-cols-4">
                 {SCENARIO_ORDER.map((shop) => (
                   <ScenarioCard key={shop} shop={shop} lang={lang} onOpen={onScenario} rm={rm} />
                 ))}
@@ -577,7 +581,7 @@ function Hub({
             className="flex min-h-[56px] items-center gap-3 rounded-[14px] px-3.5 py-2.5 text-left focus-visible:outline focus-visible:outline-2"
             style={{ background: C.base, border: `1px solid ${LINE_SOFT}`, outlineColor: CHAT.color }}
           >
-            <span className="flex h-9 w-9 flex-none items-center justify-center rounded-full text-[12px] font-bold" style={{ background: CHAT.soft, color: CHAT.color }} aria-hidden="true">FR</span>
+            <Portrait name="Camille" size={38}/>
             <span className="min-w-0 flex-1">
               <span className="block text-[14px] font-semibold leading-tight" style={{ color: C.milk }}>Chat in French with Camille</span>
               <span className="block text-[12px]" style={{ color: C.mono }}>Everyday Paris French</span>
@@ -636,7 +640,7 @@ function ScenarioDetail({
             style={{ width: 108, height: 108, background: "radial-gradient(circle at 34% 30%, #FFC888, #E8823C 60%, #B85E24)", boxShadow: "0 0 46px rgba(255,179,92,0.5)", fontFamily: DISPLAY, fontWeight: 600, fontSize: 44, color: "rgba(10,13,22,0.85)" }}
             aria-hidden="true"
           >
-            {initial(meta.name)}
+            <Portrait name={meta.name} size={108}/>
           </div>
         </div>
         <div className="flex flex-1 flex-col px-7 pb-10 pt-6">
@@ -646,6 +650,7 @@ function ScenarioDetail({
           <h1 className="mt-3.5" style={{ fontFamily: DISPLAY, fontWeight: 500, fontSize: 30, lineHeight: 1.1, color: C.milk }}>
             {meta.name}
           </h1>
+          {meta.character && <p className="my-3 text-base" style={{color:C.tube}}>{meta.character}</p>}
           <div className="text-[14px]" style={{ color: C.muted }}>
             {meta.sceneLabel}
           </div>
@@ -794,7 +799,7 @@ function CallScreen({
       <CallBackdrop scenario={meta.scenario} />
       <div className="absolute inset-x-0 top-0 pointer-events-none" style={{ height: 420, background: "radial-gradient(220px 200px at 50% 8%, rgba(255,179,92,0.24), transparent 68%)" }} aria-hidden="true" />
 
-      <div className={"relative mx-auto grid h-full grid-rows-[minmax(0,1fr)] gap-0 lg:gap-6 lg:px-6" + (coachOn ? " max-w-[440px] lg:max-w-[1040px] lg:grid-cols-[minmax(0,440px)_minmax(0,1fr)]" : " max-w-[440px]")}>
+      <div className={"relative mx-auto grid h-full grid-rows-[minmax(0,1fr)] gap-0 lg:gap-6 lg:px-6" + (coachOn ? " max-w-[680px] lg:max-w-[1040px] lg:grid-cols-[minmax(0,440px)_minmax(0,1fr)]" : " max-w-[680px]")}>
       <div className="call-column relative flex h-full min-h-0 min-w-0 flex-col">
         {/* header */}
         <div className="call-header flex shrink-0 items-center justify-between px-4">
@@ -821,7 +826,7 @@ function CallScreen({
         </div>
 
         <div className="call-presence">
-          <div className="call-monogram" aria-hidden="true">{initial(meta.name)}</div>
+          <div className="call-monogram"><Portrait name={meta.name} size={68}/></div>
           <div>
             <h1>{meta.name} <span>{meta.languageName}</span></h1>
             <div role="status" className="flex items-center gap-2 text-sm" style={{ color: active === "character" ? C.sodium : C.tube }}>
@@ -840,7 +845,7 @@ function CallScreen({
             className="call-captions">
             {!recent.length && !problem && (
               <div className="call-starter">
-                {practice ? <><strong>{practice.target}</strong><p>{practice.en}</p></> :
+                {practice?.scene ? <><strong>{practice.scene.role}</strong><p>{practice.scene.goal}</p></> : practice ? <><strong>{practice.target}</strong><p>{practice.en}</p></> :
                   !caps ? "Captions are off. Tap Aa to see the conversation." :
                   meta.scenario === "tutor" ? <>Try asking <strong>“How do I introduce myself in {meta.languageName}?”</strong></> :
                   isClass ? "Listen to the first example, then try it out loud." : "Listen for the first question. You can answer in your own words."}
@@ -911,11 +916,12 @@ function CallScreen({
             <button aria-pressed={call.slowerPace} disabled={!call.characterHeard || !!call.pendingControl}
               onClick={() => void call.requestControl(call.slowerPace ? "normal-pace" : "slow-down")}>
               <svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l4 2"/></svg>
-              {call.pendingControl && call.pendingControl !== "repeat" ? "Changing..." : call.slowerPace ? "Normal pace" : "Slow down"}
+              {(call.pendingControl==="slow-down" || call.pendingControl==="normal-pace") ? "Changing..." : call.slowerPace ? "Normal pace" : "Slow down"}
             </button>
           </div>
         )}
 
+        {call.phase==="live" && <CallTools name={meta.name} profile={meta.character} scene={practice?.scene} companion={meta.id.startsWith("tutor-")} french={meta.id==="tutor-fr"} send={call.requestControl} pending={call.pendingControl} ready={call.characterHeard}/>}
         {/* controls */}
         <div className="call-buttons flex shrink-0 items-center justify-center gap-6">
           <button
@@ -1391,7 +1397,7 @@ function SettingsScreen({
             <div className="mb-3 text-[15px] font-medium" style={{ color: C.milk }}>
               Language
             </div>
-            <div className="flex gap-2">
+            <div className="grid grid-cols-2 gap-2 min-[440px]:grid-cols-3">
               {LANGS.map((k) => {
                 const on = lang === k;
                 return (
@@ -1409,6 +1415,7 @@ function SettingsScreen({
             </div>
           </div>
 
+          <SettingsVoice/>
           <Row label="Captions" sub="Show romanized captions during a call">
             <Toggle on={caps} onClick={() => setCaps(!caps)} label="Captions" />
           </Row>
@@ -1416,6 +1423,13 @@ function SettingsScreen({
             <Toggle on={rm} onClick={() => setRm(!rm)} label="Reduce motion" />
           </Row>
 
+          {!canInstall && <details className="mt-scene">
+            <summary>Install Maatu</summary>
+            <p>On iPhone or iPad, open in Safari and choose Share → Add to Home Screen.</p>
+            <p>On Android, open the browser menu and choose Install app or Add to Home screen.</p>
+            <p>On Windows, open Maatu in Edge and choose Apps → Install this site as an app.</p>
+            <p>Live conversations need an internet connection and microphone access.</p>
+          </details>}
           {canInstall && (
             <button
               onClick={onInstall}
@@ -1636,7 +1650,7 @@ export default function MaatuApp() {
   // where it started and go back there when the call ends.
   const [practiceLine, setPracticeLine] = useState<PracticeLine | null>(null);
   const startTutor = useCallback((line?: PracticeLine, french = false) => {
-    setPracticeLine(line && line.target ? line : null);
+    setPracticeLine(line && (line.target || line.scene) ? line : null);
     setTutorOrigin(screen === "school" ? "school" : screen === "build" ? "build" : "hub");
     setActivePersona(french ? "tutor-fr" : `tutor-${lang}`);
     setScreen("call");
@@ -1717,7 +1731,7 @@ export default function MaatuApp() {
               rm={rm}
             />
           ) : screen === "hub" ? (
-            <Hub lang={lang} onLanguageChange={setLang} stats={stats} nextLesson={nextLesson} completedLessons={completedLessonCount} difficultyStage={difficultyStage} onScenario={openScenario} onSchool={() => setScreen("school")} onTutor={() => startTutor()} onFrench={() => startTutor(undefined, true)} onBuild={() => setScreen("build")} rm={rm} />
+            <Hub lang={lang} onLanguageChange={setLang} stats={stats} nextLesson={nextLesson} completedLessons={completedLessonCount} difficultyStage={difficultyStage} onScenario={openScenario} onSchool={() => setScreen("school")} onTutor={() => startTutor()} onScene={scene=>startTutor({target:"",en:"",scene})} onFrench={() => startTutor(undefined, true)} onBuild={() => setScreen("build")} rm={rm} />
           ) : screen === "lessonPreview" ? (
             <LessonPreviewScreen lang={lang} lesson={pendingLesson} onBack={() => setScreen("school")} onStart={() => startLesson(pendingLesson.id)} />
           ) : screen === "scenario" && pendingShop ? (

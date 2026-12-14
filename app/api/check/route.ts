@@ -27,20 +27,21 @@ export type CheckResult = {
   tip: string;
 };
 
-function prompt(lang: Lang, text: string, gender: "m" | "f", expected: string | null): string {
+function prompt(lang: Lang, text: string, gender: "m" | "f", expected: string | null, formal: boolean): string {
+  const register = formal ? "formal, professional" : "colloquial";
   const ln = LANG_NAME[lang];
   const city = HOST[lang].place.split(",").pop()?.trim() ?? "the city";
   return `You are the Maatu grammar checker for SPOKEN ${ln}, the way people talk in ${city} today.
 The learner wrote or said ONE line. It may be:
-(a) English: give the easiest natural colloquial ${ln} way to say it;
+(a) English: give the easiest natural ${register} ${ln} way to say it;
 (b) romanized ${ln}: correct it;
 (c) mixed, or with a blank like ___ or a bracketed English word the learner is searching for: fill the gap with the right ${ln} word.
 The learner is ${gender === "f" ? "a woman" : "a man"}; apply speaker gender where ${ln} needs it.
 
 Hard rules:
 - Romanized Latin letters ONLY. Never one character of native script.
-- Colloquial spoken forms only. Keep English loanwords where natives use them (piano, practice, class, music, bus). Never bookish words. No plural suffixes; keep nouns singular unless the meaning truly needs plural.
-- Prefer the exact vetted forms in the REFERENCE below. If a needed word is not there, use the most common everyday spoken form.
+- ${formal ? "Use standard professional speech, complete sentences and respectful forms of address. Adapt casual examples to this register." : "Use spoken local forms with everyday loanwords. Be courteous with strangers."} Keep singular and plural meaning intact. Accept a correct alternative register and explain any style difference briefly.
+- Prefer reference forms that match the requested register.
 - Be generous: if the attempt communicates the meaning and only the spelling differs (thini vs tini, ge vs gey), it is CORRECT: ok true, corrections empty or one spelling note.
 - Tag every real fix with exactly one type from: tense, gender, verb, word-order, missing-word, ending, word-choice, politeness, spelling. At most 3 corrections, the ones that matter most for meaning.
 - "why" must be a short plain-English rule the learner can reuse on other sentences, not just this one.
@@ -55,7 +56,7 @@ LEARNER LINE: ${JSON.stringify(text)}
 Return STRICT JSON only, no markdown:
 {
   "heard_as": "english" | "target" | "mixed",
-  "target": "the best colloquial ${ln} sentence, romanized",
+  "target": "the best ${register} ${ln} sentence, romanized",
   "english": "plain English meaning of target",
   "ok": true or false (true when the learner's ${ln} was already right, or the input was English),
   "corrections": [{"type": "tense", "was": "what they said", "now": "the fixed piece", "why": "reusable one-line rule"}],
@@ -107,7 +108,7 @@ export async function POST(request: Request) {
   if (!text) return NextResponse.json({ error: "Type or say one sentence first." }, { status: 400 });
   if (!GEMINI_KEY) return NextResponse.json({ error: "The checker is not configured." }, { status: 500 });
 
-  const raw = await callGemini(prompt(lang, text, gender, expected)).catch(() => null);
+  const raw = await callGemini(prompt(lang, text, gender, expected, body.formal === true)).catch(() => null);
   if (!raw) return NextResponse.json({ error: "The checker did not answer. Try again." }, { status: 502 });
   const code = CODE[lang];
   const correctionsIn = Array.isArray(raw.corrections) ? (raw.corrections as Correction[]).slice(0, 3) : [];
