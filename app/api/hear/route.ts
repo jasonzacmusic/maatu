@@ -10,12 +10,13 @@ const SARVAM_KEY = process.env.SARVAM_API_KEY;
 const GEMINI_KEY = process.env.GEMINI_API_KEY || process.env.GOOGLE_API_KEY;
 const MODEL = process.env.CHECK_MODEL || "gemini-flash-lite-latest";
 const CODE: Record<string, string> = Object.fromEntries(Object.entries(LANGUAGES).filter(([, v]) => v.code.endsWith("-IN")).map(([k, v]) => [k, v.code]));
-const NAME: Record<string, string> = { kn: "Kannada", hi: "Hindi", ta: "Tamil", ml: "Malayalam", te: "Telugu" };
+const NAME: Record<string, string> = { kn: "Kannada", hi: "Hindi", ta: "Tamil", ml: "Malayalam", te: "Telugu", bn: "Bengali" };
 const SAMPLE: Record<string, string> = {
   kn: "naanu, neenu, neevu, avanu, avalu, naavu, avru, nudistini, nudiside, maadtini, hogtini, hesaru, enu, beku, illa, howdu, nenne, naale, swalpa, chennaagide",
   hi: "main, tum, aap, voh, hum, bajaata hoon, bajaayi, karta, jaata, kya, nahin, chaahiye, kal, roz, thoda, achha",
   ta: "naan, nee, neenga, avan, ava, naanga, avanga, vaasikkiren, vaasichen, pannuren, poren, enna, illa, venum, nethu, naalaikku, konjam, nalla irukku",
   ml: "njaan, nee, ningal, avan, aval, njangal, avar, vaayikkunnu, vaayichu, vaayikkum, cheyyunnu, pokunnu, enthu, illa, venam, innale, naale, kurachu, nalla und",
+  bn: "ami, tumi, apni, amra, ora, bajai, bajalam, bajachchhi, korechhi, jabo, kothay, cha, jol, bhalo, achhi, achhen",
   te: "nenu, nuvvu, meeru, athanu, aame, memu, vaallu, chestaanu, chesaanu, chestunnaanu, veltaanu, vellaanu, enti, ledu, kaavaali, vaddu, ninna, repu, konchem, baagundi",
 };
 

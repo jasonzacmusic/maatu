@@ -39,9 +39,9 @@ class VoiceTests(unittest.IsolatedAsyncioTestCase):
         lessons = [lesson["id"] for unit in json.loads((ROOT / "curriculum.json").read_text())["units"]
                    for lesson in unit["lessons"]]
         ids = [f"{file.stem}-d{stage}" for file in (ROOT / "personas").glob("*.json") for stage in (1, 2, 3)]
-        for language in ("kn", "hi", "ta", "ml", "te"):
+        for language in ("kn", "hi", "ta", "ml", "te", "bn"):
             ids += [f"teacher-{language}-{lesson}" for lesson in lessons] + [f"tutor-{language}"]
-        self.assertEqual(len(ids), 295)
+        self.assertEqual(len(ids), 354)
         for identifier in ids:
             p = load_persona(identifier)
             self.assertTrue(p.system_prompt and p.opening)
@@ -53,7 +53,7 @@ class VoiceTests(unittest.IsolatedAsyncioTestCase):
     async def test_entrypoints(self):
         # Use real session, TTS, STT and VAD constructors. Replace the network
         # boundary before startup. Includes all supported teacher voices.
-        for language in ("kn", "hi", "ta", "ml", "te", "fr"):
+        for language in ("kn", "hi", "ta", "ml", "te", "bn", "fr"):
             room = Events()
             room.name = f"tutor-{language}__offline"
             ctx = SimpleNamespace(room=room, connect=AsyncMock(),

@@ -18,13 +18,20 @@ export type Practice = { en: string; target: string };
 export function ScenesRoom({ lang, gender, speaker, anchor, onPractise, onSaved }: { lang: Lang; gender: Gender; speaker: Speaker; anchor: (id: string, el: HTMLElement | null) => void; onPractise: (p: Practice) => void; onSaved: () => void }) {
   const [group, setGroup] = useState<SceneGroup>("music");
   const [playingAll, setPlayingAll] = useState(false);
-  const stopRef = useRef(false);
-  useEffect(() => () => { stopRef.current = true; }, []);
+  const sequence = useRef(0);
   const [sceneId, setSceneId] = useState("majorscale");
   const [testMe, setTestMe] = useState(false);
   const [revealed, setRevealed] = useState<Set<string>>(new Set());
   const scenes = SCENES.filter((s) => s.group === group);
   const scene = SCENES.find((s) => s.id === sceneId) ?? scenes[0];
+  const stop = speaker.stop;
+  useEffect(() => {
+    setPlayingAll(false);
+    return () => {
+      sequence.current++;
+      stop();
+    };
+  }, [lang, gender, sceneId, stop]);
   const pickGroup = (g: SceneGroup) => {
     setGroup(g);
     const first = SCENES.find((s) => s.group === g);
@@ -35,22 +42,22 @@ export function ScenesRoom({ lang, gender, speaker, anchor, onPractise, onSaved 
   const total = scene.beats.reduce((n, b) => n + b.lines.length, 0);
   const playAll = async () => {
     if (playingAll) {
-      stopRef.current = true;
+      sequence.current++;
       speaker.stop();
       setPlayingAll(false);
       return;
     }
-    stopRef.current = false;
+    const run = ++sequence.current;
     setPlayingAll(true);
     for (const beat of scene.beats) {
       for (const line of beat.lines) {
-        if (stopRef.current) break;
+        if (run !== sequence.current) return;
         await speaker.speak(lineText(line, lang, gender));
-        if (stopRef.current) break;
+        if (run !== sequence.current) return;
         await new Promise((r) => setTimeout(r, 450));
       }
     }
-    setPlayingAll(false);
+    if (run === sequence.current) setPlayingAll(false);
   };
   const yours = scene.beats.reduce((n, b) => n + b.lines.filter((l) => l.who === "you").length, 0);
 
@@ -127,7 +134,7 @@ function SceneLine({ lang, line, target, hidden, you, speaker, onReveal, onPract
           ) : (
             <div className="mt-1 text-[16px] font-semibold" style={{ color: active ? color : C.milk, fontFamily: MONO }}>{target}</div>
           )}
-          {line.note && !hidden && (
+          {lang !== "bn" && line.note && !hidden && (
             <div className="mt-1 text-[11.5px]" style={{ color: C.faint }}>{line.note}</div>
           )}
         </div>
@@ -158,7 +165,7 @@ export function ShapesRoom({ lang, gender, speaker, anchor, verbId, onVerb }: { 
       <div className="mt-4 flex flex-wrap gap-2">
         <Chip on={mode === "verb"} onClick={() => setMode("verb")}>verb + ending</Chip>
         <Chip on={mode === "number"} onClick={() => setMode("number")}>tens + units</Chip>
-        <Chip on={mode === "sound"} onClick={() => setMode("sound")}>short + long sounds</Chip>
+        <Chip on={mode === "sound"} onClick={() => setMode("sound")}>sound pairs</Chip>
       </div>
       {mode === "verb" && <VerbShapes lang={lang} gender={gender} speaker={speaker} verbId={verbId} onVerb={onVerb} />}
       {mode === "number" && <NumberShapes lang={lang} speaker={speaker} />}
@@ -250,7 +257,7 @@ function NumberShapes({ lang, speaker }: { lang: Lang; speaker: Speaker }) {
       <div className="rounded-[18px] p-5" style={{ background: "linear-gradient(135deg,rgba(159,211,255,0.12),rgba(245,194,255,0.05))", border: "1px solid rgba(159,211,255,0.3)" }}>
         <div key={word} className="flex flex-wrap items-center gap-4" style={{ animation: "mtFade 260ms ease both" }}>
           <span className="text-[34px] font-semibold" style={{ color: SKY, fontFamily: MONO }}>{n}</span>
-          {lang !== "hi" && unit !== 0 ? (
+          {!b.table && unit !== 0 ? (
             <Dock fixed={lang === "kn" ? tensWord.slice(0, /^[aeiou]/.test(unitWord) ? -1 : -2) : (b.tensJoin ?? b.tens)[tens - 2]} moving={lang === "kn" ? unitWord : ` ${unitWord}`} color={SKY} fixedLabel="TENS" movingLabel="UNIT" size={22} />
           ) : (
             <span className="rounded-[14px] px-3 py-2" style={{ background: C.elevated, color: C.milk, fontFamily: MONO, fontSize: 22, fontWeight: 600 }}>{word}</span>
@@ -285,7 +292,7 @@ function NumberShapes({ lang, speaker }: { lang: Lang; speaker: Speaker }) {
       <div className="mt-4">
         <Label>ONE TO TWENTY, TAP TO HEAR</Label>
         <div className="flex flex-wrap gap-1.5">
-          {[...b.units, ...b.teens].map((w, i) => (
+          {[...b.units, ...b.teens, b.tens[0]].map((w, i) => (
             <button key={w} type="button" onClick={() => void speaker.speak(w)} className="rounded-[9px] px-2.5 py-1.5 text-[12px] focus-visible:outline focus-visible:outline-2" style={{ background: C.base, border: `1px solid ${LINE_SOFT}`, color: speaker.playing === w ? SKY : C.milk, fontFamily: MONO, outlineColor: SKY }}>
               <span style={{ color: C.faint, marginRight: 6 }}>{i + 1}</span>{w}
             </button>
@@ -295,7 +302,7 @@ function NumberShapes({ lang, speaker }: { lang: Lang; speaker: Speaker }) {
           </button>
         </div>
       </div>
-      {lang === "hi" && b.table && (
+      {b.table && (
         <div className="mt-4">
           <Label>TWENTY-ONE TO NINETY-NINE, EACH ITS OWN WORD</Label>
           <div className="grid grid-cols-3 gap-1.5 sm:grid-cols-5">
@@ -326,7 +333,7 @@ function SoundShapes({ lang, speaker }: { lang: Lang; speaker: Speaker }) {
                 <span className="block text-[20px] font-semibold" style={{ color: speaker.playing === p.short ? LILAC : C.milk, fontFamily: MONO }}>{p.short}</span>
                 <span className="block text-[11.5px]" style={{ color: C.muted }}>{p.shortEn}</span>
               </button>
-              <span className="text-[11px] font-bold" style={{ color: C.faint, letterSpacing: 1 }}>SHORT · LONG</span>
+              <span className="text-[11px] font-bold" style={{ color: C.faint, letterSpacing: 1 }}>{lang==="bn" ? "AIR" : "SHORT · LONG"}</span>
               <button type="button" onClick={() => void speaker.speak(p.long)} className="text-right focus-visible:outline focus-visible:outline-2" style={{ outlineColor: LILAC }}>
                 <span className="block text-[20px] font-semibold" style={{ color: speaker.playing === p.long ? LILAC : C.milk, fontFamily: MONO }}>
                   {p.long.replace(/(aa|ee|oo)/, (m) => m)}

@@ -1,11 +1,13 @@
-import { build, OBJECTS, person as personOf, TIMES, verbById, type Gender, type ObjectCat, type ObjectWord, type PersonId, type Tense } from "./grammar";
+import { syllables } from "./syllables";
+export { syllables };
+import { build, OBJECTS, objectById, person as personOf, TIMES, verbById, type Gender, type ObjectCat, type ObjectWord, type PersonId, type Tense } from "./grammar";
 import type { Lang } from "./maatu-design";
 import frenchExtra from "@/data/french-extra.json";
 import { LANGUAGES } from "./languages";
 
 // The Sentence Studio engine: pick who, the action, what and when, and get the
 // English line plus the spoken line in Kannada, Hindi, Tamil, Malayalam, Telugu or
-// French at once. The five Indian languages come from the vetted tables in
+// French at once. The six Indian languages come from the vetted tables in
 // grammar.json through lib/grammar.ts. French lives here as explicit tables in
 // the spoken register: the ne is dropped, on means we, and the near future is
 // aller plus the verb. Romanized only for the Indian languages, never native
@@ -48,6 +50,7 @@ export const PATH_LANGS: { id: PathLang; label: string; flag: string; city: stri
   { id: "hi", label: "Hindi", flag: "🪔", city: "Delhi", accent: accent("hi") },
   { id: "ta", label: "Tamil", flag: "🌺", city: "Chennai", accent: accent("ta") },
   { id: "ml", label: "Malayalam", flag: "🌴", city: "Kochi", accent: accent("ml") },
+  { id: "bn", label: "Bengali", flag: "কল", city: "Kolkata", accent: accent("bn") },
   { id: "te", label: "Telugu", flag: "🌶️", city: "Hyderabad", accent: accent("te") },
   { id: "fr", label: "French", flag: "🥐", city: "Paris", accent: accent("fr") },
 ];
@@ -320,8 +323,8 @@ export function objectsFor(verb: string): string[] {
 }
 
 export function objectEnglish(id: string, lang: PathLang): string {
-  if (id === "language") return lang === "fr" ? "French" : lang === "hi" ? "Hindi" : lang === "ta" ? "Tamil" : lang === "ml" ? "Malayalam" : lang === "te" ? "Telugu" : "Kannada";
-  const o = OBJECTS.find((x) => x.id === id);
+  if (id === "language") return lang === "bn" ? "Bengali" : lang === "fr" ? "French" : lang === "hi" ? "Hindi" : lang === "ta" ? "Tamil" : lang === "ml" ? "Malayalam" : lang === "te" ? "Telugu" : "Kannada";
+  const o = objectById(id);
   return o ? o.en : id;
 }
 
@@ -409,6 +412,7 @@ function nameForms(lang: Lang, name: string): { sub: string; dat: string; ne: st
   if (lang === "kn") return { sub: name, dat: vowel ? `${name}ge` : `${name}-ge`, ne: name };
   if (lang === "hi") return { sub: name, dat: `${name} ko`, ne: `${name} ne` };
   if (lang === "ml") return { sub: name, dat: vowel ? `${name}kku` : `${name}inu`, ne: name };
+  if (lang === "bn") return { sub: name, dat: name + "ke", ne: name };
   if (lang === "te") return { sub: name, dat: /[ui]$/i.test(name) ? `${name}ki` : vowel ? `${name}ku` : `${name}ki`, ne: name };
   return { sub: name, dat: vowel ? `${name}kku` : `${name}ukku`, ne: name };
 }
@@ -450,7 +454,7 @@ function indian(lang: Lang, c: PathChoice): PathResult | null {
   const verbNote = verbById(c.verb)?.note;
   let note = built.note === verbNote ? PATH_NOTES[c.verb]?.[lang] : built.note;
   if (p !== "i" && note?.startsWith("Gender is yours")) note = undefined;
-  if (c.verb === "do") note = lang === "kn" ? "The Bangalore trick: any English word plus maadu. Shopping maadu, order maadu, homework maadu." : lang === "hi" ? "The Hinglish trick: any English word plus karna. Shopping karna, order karna, download karna." : lang === "ml" ? "The Kochi trick: any English word plus cheyyuka. Shopping cheyyum, order cheyyum, download cheythu." : lang === "te" ? "The Hyderabad trick: any English word plus cheyyi. Shopping chestaanu, order chesaanu, download cheyyandi." : "The Chennai trick: any English word plus pannu. Shopping pannu, order pannu, download pannu.";
+  if (c.verb === "do") note = lang === "bn" ? trick("kora") : lang === "kn" ? "The Bangalore trick: any English word plus maadu. Shopping maadu, order maadu, homework maadu." : lang === "hi" ? "The Hinglish trick: any English word plus karna. Shopping karna, order karna, download karna." : lang === "ml" ? "The Kochi trick: any English word plus cheyyuka. Shopping cheyyum, order cheyyum, download cheythu." : lang === "te" ? "The Hyderabad trick: any English word plus cheyyi. Shopping chestaanu, order chesaanu, download cheyyandi." : "The Chennai trick: any English word plus pannu. Shopping pannu, order pannu, download pannu.";
   return { english: "", enParts: [], sentence, parts, say: parts.map((x) => syllables(x.word)).join("  "), note };
 }
 
@@ -472,53 +476,6 @@ const PATH_NOTES: Record<string, Partial<Record<Lang, string>>> = {
   pay: { kn: trick("maadu"), hi: trick("karna"), ta: trick("pannu"), ml: trick("cheyyuka"), te: trick("cheyyi") },
   stand: { ml: "Nilkkuka is to stand and also to stop. Nirthuka is to stop something else." },
 };
-
-// ............................................................ syllables
-// Split a romanized word into spoken beats so a beginner can read it aloud:
-// nudistini becomes nu·dis·ti·ni. English loanwords are left whole.
-const LOAN = new Set(
-  "piano guitar violin drums music english coffee tea phone time football cricket shopping exercise cooking cleaning homework order download ticket book practice dance travel wait help call class concert school film key bangalore kannada hindi tamil telugu malayalam hyderabad".split(" "),
-);
-const VOWELS = ["aa", "ae", "ee", "ii", "oo", "uu", "ai", "au", "a", "e", "i", "o", "u"];
-const DIGRAPHS = ["kh", "gh", "ch", "jh", "th", "dh", "ph", "bh", "sh", "zh"];
-
-export function syllables(word: string): string {
-  return word
-    .split(" ")
-    .map((w) => {
-      if (!w || w.includes("-") || LOAN.has(w.toLowerCase().replace(/[?.,]/g, "")) || /^[A-Z]/.test(w)) return w;
-      const units: { t: string; v: boolean }[] = [];
-      let i = 0;
-      const lw = w.toLowerCase();
-      while (i < lw.length) {
-        const v = VOWELS.find((x) => lw.startsWith(x, i));
-        if (v) {
-          units.push({ t: w.slice(i, i + v.length), v: true });
-          i += v.length;
-          continue;
-        }
-        const d = DIGRAPHS.find((x) => lw.startsWith(x, i));
-        const len = d ? d.length : 1;
-        units.push({ t: w.slice(i, i + len), v: false });
-        i += len;
-      }
-      const nuclei = units.map((u, idx) => (u.v ? idx : -1)).filter((x) => x >= 0);
-      if (nuclei.length < 2) return w;
-      const out: string[] = [];
-      let start = 0;
-      for (let n = 0; n < nuclei.length - 1; n += 1) {
-        const a = nuclei[n];
-        const b = nuclei[n + 1];
-        const between = b - a - 1;
-        const cut = between <= 1 ? a + 1 : a + 2;
-        out.push(units.slice(start, cut).map((u) => u.t).join(""));
-        start = cut;
-      }
-      out.push(units.slice(start).map((u) => u.t).join(""));
-      return out.join("·");
-    })
-    .join(" ");
-}
 
 // ............................................................ French
 type FrVerb = { inf: string; infSay: string; pres: string[]; presSay: string[]; pp: string; ppSay: string; aux: "a" | "e"; refl?: boolean };
@@ -982,7 +939,7 @@ function french(c: PathChoice): PathResult {
   if (c.object && !obj) {
     return {
       english, enParts: [], sentence: "", parts: [], say: "",
-      unsupported: `${objectEnglish(c.object, "fr").replace(/^(the|a|an|to the|to) /, "")} is not in the French word set yet. Pick another word, or switch to Kannada, Hindi, Tamil, Malayalam or Telugu where every word in the bank works.`,
+      unsupported: `${objectEnglish(c.object, "fr").replace(/^(the|a|an|to the|to) /, "")} is not in the French word set yet. Pick another word, or switch to Kannada, Hindi, Tamil, Malayalam, Telugu or Bengali where every word in the bank works.`,
     };
   }
   // Reflexive verbs with a thing after them (s'inscrire la plainte) are not French.
@@ -1160,6 +1117,12 @@ export const HOW_TO_SAY: Record<PathLang, { k: string; v: string }[]> = {
     { k: "zh", v: "curl the tongue far back: between an r and an l" },
     { k: "kk, tt, ll, nn", v: "a double letter is held for a beat: vaa·yik·ku·nnu" },
     { k: "·", v: "a dot is a beat. Say every beat evenly, no stress" },
+  ],
+  bn: [
+    { k: "ch, chh", v: "ch as in chair. Add a puff of air for chh in achhi" },
+    { k: "sh", v: "as in shop, for shokal and shondhe" },
+    { k: "kh, bh", v: "let a little air out after the consonant, as in khabar and bhalo" },
+    { k: "o", v: "round your lips gently in bolo" },
   ],
   te: [
     { k: "aa, ee, oo", v: "hold it long: father, see, moon" },

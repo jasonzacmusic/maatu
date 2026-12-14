@@ -113,7 +113,7 @@ async function ensureRoman(text: string, languageCode: string): Promise<string> 
     return out.replace(/\u2014/gu, ",");
   }
   return brandSafe
-    .replace(/[\u0900-\u097f\u0b80-\u0bff\u0c00-\u0d7f]+/gu, "")
+    .replace(/[\u0900-\u09ff\u0b80-\u0bff\u0c00-\u0d7f]+/gu, "")
     .replace(/\s+/g, " ")
     .trim();
 }

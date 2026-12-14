@@ -7,11 +7,14 @@ import { METER_STEPS, useMaatuCall, type Speaker, type Line, type PracticeLine }
 import { PERSONAS, personaId, type PersonaMeta } from "@/lib/personas.generated";
 import { ALL_LESSONS, FRENCH_META, teacherMeta, getDone, markDone, lessonWasMastered, LANG_NAME, type Lesson } from "@/lib/curriculum";
 import { ClassroomScreen } from "./ClassroomScreen";
-import { BuildScreen } from "./BuildScreen";
-import { SaveButton } from "./studio-bits";
+import dynamic from "next/dynamic";
+const BuildScreen = dynamic(()=>import("./BuildScreen").then(m=>m.BuildScreen), {
+  loading:()=> <div className="p-8" role="status">Opening the sentence builder…</div>,
+});
+import { SaveButton } from "./SaveButton";
 import { countFor } from "@/lib/review";
-import { OBJECTS, type Gender } from "@/lib/grammar";
-import { VERB_TILES } from "@/lib/sentence-path";
+import type { Gender } from "@/lib/grammar";
+
 import { CourseProgressCard } from "./CourseProgressCard";
 import { LessonPreviewScreen } from "./LessonPreviewScreen";
 import { LessonResultScreen } from "./LessonResultScreen";
@@ -71,7 +74,7 @@ type StreetStats = {
 };
 
 const EMPTY_STATS: StreetStats = { totalSeconds: 0, thisWeekSeconds: 0, sessionCount: 0, nights: 0, scenarios: [] };
-const LANGS: Lang[] = ["kn", "hi", "ta", "ml", "te"];
+const LANGS: Lang[] = ["kn", "hi", "ta", "ml", "te", "bn"];
 
 function greeting() {
   const hour = new Date().getHours();
@@ -542,7 +545,7 @@ function Hub({
                 One sentence sits on screen and you change any part of it: the action, the word, the time, yes or no, telling or asking.
               </p>
               <p className="mt-2 text-[13px]" style={{ color: C.mono }}>
-                {VERB_TILES.length} actions and {OBJECTS.length} words, in Kannada, Hindi, Tamil, Malayalam, Telugu and French.
+                Change a word, hear the sentence, then try it with your teacher.
               </p>
               <button onClick={onBuild} className={cta + " mt-5"} style={{ background: BUILD.color, color: C.ink, outlineColor: C.milk }}>
                 Start building
@@ -1488,7 +1491,7 @@ function BottomNav({ active, go }: { active: Tab; go: (t: Tab) => void }) {
       {TABS.map(({ tab, label }) => {
         const on = active === tab;
         return (
-          <button key={tab} onClick={() => go(tab)} className="flex flex-col items-center gap-1 focus-visible:outline focus-visible:outline-2" style={{ color: on ? C.sodium : C.faint, outlineColor: C.sodium }}>
+          <button key={tab} onClick={() => go(tab)} className="flex min-h-11 min-w-11 flex-col items-center justify-center gap-1 focus-visible:outline focus-visible:outline-2" style={{ color: on ? C.sodium : C.faint, outlineColor: C.sodium }}>
             <NavIcon tab={tab} active={on} />
             <span className="text-[10.5px]" style={{ fontWeight: on ? 600 : 400 }}>
               {label}
@@ -1583,15 +1586,17 @@ export default function MaatuApp() {
     window.localStorage.setItem("maatu-reduce-motion", String(value));
   }, []);
 
-  const loadStats = useCallback(async () => {
-    if (!userId) return;
+  const statsAt = useRef(0);
+  const loadStats = useCallback(async (refresh = false) => {
+    if (!userId || (!refresh && Date.now() - statsAt.current < 30 * 60_000)) return;
+    statsAt.current = Date.now();
     setStatsLoading(true);
     try {
       const response = await fetch(`/api/stats?userId=${encodeURIComponent(userId)}`, { cache: "no-store" });
       if (!response.ok) throw new Error("stats unavailable");
       setStats(await response.json());
     } catch {
-      setStats(EMPTY_STATS);
+      statsAt.current = 0;
     } finally {
       setStatsLoading(false);
     }
@@ -1602,7 +1607,7 @@ export default function MaatuApp() {
   }, [screen, loadStats]);
 
   const handleReportReady = useCallback(() => {
-    void loadStats();
+    void loadStats(true);
   }, [loadStats]);
 
   const openScenario = useCallback(

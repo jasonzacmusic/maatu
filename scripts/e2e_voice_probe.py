@@ -37,6 +37,9 @@ PHRASES = {
     "tutor-ta": "What does eppadi irukkeenga mean?",
     "tutor-ml": "What does sukhamano mean?",
     "ml-auto": "Chetta, Fort Kochi pokumo? Meter idu.",
+    "tutor-bn": "What does kemon achhen mean?",
+    "teacher-bn-l1": "Nomoshkar, kemon achhen?",
+    "bn-auto": "Dada, Gariahat jaben?",
     "te-auto": "Anna, Koti ki vastaaraa? Meter veyyandi.",
     "teacher-te-l1": "Namaskaaram. Ela unnaaru?",
     "tutor-te": "What does ela unnaaru mean?",
@@ -51,6 +54,7 @@ LANGUAGE = {
     "hi": "hi-IN",
     "ta": "ta-IN",
     "ml": "ml-IN",
+    "bn": "bn-IN",
     "te": "te-IN",
 }
 

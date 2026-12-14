@@ -103,7 +103,7 @@ export const SITUATIONS: Situation[] = [
       them(tell("fill", { object: "form" })),
       them(tell("sign", { direction: "here" })),
       them(tell("show", { object: "idproof" })),
-      them(tell("say", { object: "otp" })),
+      them(tell("sign", { direction: "here" })),
       you(does("check", { object: "balance", when: "want" })),
       you({ shape: "whereIs", object: "atm", the: true }),
     ],

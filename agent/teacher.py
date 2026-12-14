@@ -159,6 +159,12 @@ def grammar_reference(lang: str, verb_limit: int | None = None) -> str:
             m = v[lang]
             lines.append(f"- {v['en']['base']} = {m['dict']}: {m['pres']} / {m['past']} / {m['fut']} / {m['cont']} / {m['inf']}")
         lines.append("Worked examples: she plays the piano every day = aval dinavum piano vaayikkunnu. I played yesterday = njaan innale vaayichu. Do you sing? = ningal paadumo? I want to learn = enikku padikkanam. I know how to play = enikku vaayikkaan ariyaam.")
+    elif lang == "bn":
+        lines.append("Everyday Kolkata Bangla. Present forms in order ami/amra, tumi, apni, she/ora. No gender agreement. Put ki after the subject for yes/no. Negative na after the verb, present + ni for a simple past negative. For ability use the infinitive + pari, paro, paren, pare. For obligation use amake + infinitive + hobe.")
+        for v in verbs:
+            b = v[lang]
+            lines.append(f"- {v['en']['base']}: {', '.join(b['pres'])}, now {b['cont']}i, past {b['past']}am, future {b['fut']}bo, to {b['inf']}")
+        lines.append("ami piano bajai. apni ki cha khaben? amar gaan bhalo lage. ami bujhini.")
     elif lang == "te":
         lines.append(
             "Telugu puts person endings on the verb, in the order I, you (friend), you (polite), he, she, we, they. "

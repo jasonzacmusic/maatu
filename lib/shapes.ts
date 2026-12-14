@@ -1,6 +1,6 @@
 import {
   build,
-  teQuestion,
+  teQuestion, bnIndex, verbForm,
   adjById,
   DIRECTIONS,
   objectById,
@@ -24,9 +24,7 @@ import { frenchTell, type Part, type PathChoice, type PathLang, type PathResult,
 // shapes too: this is hot, I have no change, where is the bus, please give me
 // a little water, I am going to the market to buy vegetables.
 //
-// Each shape below is a vetted template per language, not a guess. The four
-// Indian languages are covered; French keeps the does-shape only, and says so
-// rather than inventing a line. No em dashes anywhere.
+// Six Indian languages cover all patterns. French supports actions and commands.
 
 export type ShapeId =
   | "does" | "isAdj" | "isNoun" | "have" | "want" | "like"
@@ -118,7 +116,7 @@ export const SHAPES: Shape[] = [
   {
     id: "goingTo", label: "Going somewhere to do something", emoji: "🛺",
     example: "I am going to the market to buy vegetables", blurb: "Two ideas in one line: where, and what for.",
-    slots: ["who", "place", "verb2", "object"], toggles: ["tense"],
+    slots: ["who", "place", "verb2", "object"], toggles: [],
   },
   {
     id: "lets", label: "Let's ___", emoji: "🤝",
@@ -152,8 +150,9 @@ export type ShapeChoice = PathChoice & {
 // ............................................................ negation
 // Each language negates a predicate its own way. These rules were written
 // against the exact predicate forms stored in grammar.json and every one of
-// the 43 adjectives was read back in all five Indian languages before shipping.
+// the 43 adjectives was read back in all six Indian languages before shipping.
 function negPred(lang: Lang, adj: Adjective): string {
+  if (lang === "bn") return adj.id === "crowded" ? "bhir nei" : adj.id === "angry" ? "rege nei" : adj.bn.pred + " noy";
   if (lang === "hi") return `${adj.hi.m} nahin`;
   const { attr, pred } = adjForms(lang, adj);
   if (lang === "te") {
@@ -177,7 +176,7 @@ function negPred(lang: Lang, adj: Adjective): string {
 }
 
 function adjForms(lang: Lang, adj: Adjective) {
-  return lang === "kn" ? adj.kn : lang === "ta" ? adj.ta : lang === "te" ? adj.te : adj.ml;
+  return lang === "kn" ? adj.kn : lang === "ta" ? adj.ta : lang === "te" ? adj.te : lang === "bn" ? adj.bn : adj.ml;
 }
 
 function predOf(lang: Lang, adj: Adjective, negative: boolean): string {
@@ -218,7 +217,8 @@ function nounPhrase(lang: Lang, c: ShapeChoice, obj: ObjectWord | null, useQuant
     const a = adjById(c.adj);
     if (a) out.push(part(attrOf(lang, a, obj), "what"));
   }
-  if (obj) out.push(part(obj[lang], "what"));
+  if (lang === "bn" && obj?.id === "rice" && c.quant === "onekilo") out.push(part("chal", "what"));
+  else if (obj) out.push(part(lang === "bn" && c.shape !== "lets" && c.shape !== "goingTo" && c.shape !== "tell" ? obj.bnPlain ?? obj.bn : obj[lang], "what"));
   return out;
 }
 
@@ -229,6 +229,7 @@ const PLACE_PLAIN_TA: Record<string, string> = { home: "veedu" };
 // Telugu stores the plain word next to the destination when ki does not simply drop off (intiki, illu).
 const PLACE_PLAIN_TE: Record<string, string> = { home: "illu" };
 function placePlain(lang: Lang, o: ObjectWord): string {
+  if (lang === "bn") return o.bnPlain ?? o.bn;
   const w = o[lang];
   if (lang === "kn") return w.replace(/-?ge$/, "");
   if (lang === "ta") return PLACE_PLAIN_TA[o.id] ?? w.replace(/-?k?ku$/, "");
@@ -265,39 +266,41 @@ const IS: Record<Lang, { exist: string; notExist: string; identity: string; notI
   hi: { exist: "hai", notExist: "nahin hai", identity: "hai", notIdentity: "nahin hai" },
   ta: { exist: "irukku", notExist: "illa", identity: "", notIdentity: "illa" },
   ml: { exist: "und", notExist: "illa", identity: "aanu", notIdentity: "alla" },
+  bn: { exist: "achhe", notExist: "nei", identity: "", notIdentity: "noy" },
   te: { exist: "undi", notExist: "ledu", identity: "", notIdentity: "kaadu" },
 };
 
 const WANT: Record<Lang, [string, string]> = {
   kn: ["beku", "beda"], hi: ["chaahiye", "nahin chaahiye"],
-  ta: ["venum", "vendaam"], ml: ["venam", "venda"], te: ["kaavaali", "vaddu"],
+  ta: ["venum", "vendaam"], ml: ["venam", "venda"], bn: ["chai", "chai na"], te: ["kaavaali", "vaddu"],
 };
 const LIKE: Record<Lang, [string, string]> = {
   kn: ["ishta", "ishta illa"], hi: ["pasand hai", "pasand nahin"],
-  ta: ["pudikkum", "pudikkaadhu"], ml: ["ishtamaanu", "ishtamalla"], te: ["ishtam", "ishtam ledu"],
+  ta: ["pudikkum", "pudikkaadhu"], ml: ["ishtamaanu", "ishtamalla"], bn: ["bhalo lage", "bhalo lage na"], te: ["ishtam", "ishtam ledu"],
 };
-const WHERE: Record<Lang, string> = { kn: "elli ide", hi: "kahaan hai", ta: "enga irukku", ml: "evideyaanu", te: "ekkada undi" };
+const WHERE: Record<Lang, string> = { kn: "elli ide", hi: "kahaan hai", ta: "enga irukku", ml: "evideyaanu", bn: "kothay", te: "ekkada undi" };
 // A person is never "where is it": Kannada and Tamil use the respectful they-form.
-const WHERE_PERSON: Record<Lang, string> = { kn: "elli iddaare", hi: "kahaan hain", ta: "enga irukkaanga", ml: "evideyaanu", te: "ekkada unnaaru" };
+const WHERE_PERSON: Record<Lang, string> = { kn: "elli iddaare", hi: "kahaan hain", ta: "enga irukkaanga", ml: "evideyaanu", bn: "kothay", te: "ekkada unnaaru" };
 const HI_RESPECT = new Set(["doctor", "officer", "landlord", "father", "mother", "husband", "manager"]);
 // Your own son, daughter, wife or child takes the plain he, she or it form.
 const WHERE_FAMILY: Record<string, Partial<Record<Lang, string>>> = {
   son: { kn: "elli iddaane", hi: "kahaan hai", ta: "enga irukkaan", te: "ekkada unnaadu" },
-  daughter: { kn: "elli iddaale", hi: "kahaan hai", ta: "enga irukkaa", te: "ekkada undi" },
-  wife: { kn: "elli iddaale", hi: "kahaan hai", ta: "enga irukkaa", te: "ekkada undi" },
-  child: { kn: "elli ide", hi: "kahaan hai", ta: "enga irukku", te: "ekkada undi" },
+  daughter: { kn: "elli iddaale", hi: "kahaan hai", ta: "enga irukkaa", bn: "kothay", te: "ekkada undi" },
+  wife: { kn: "elli iddaale", hi: "kahaan hai", ta: "enga irukkaa", bn: "kothay", te: "ekkada undi" },
+  child: { kn: "elli ide", hi: "kahaan hai", ta: "enga irukku", bn: "kothay", te: "ekkada undi" },
 };
-const HOWMUCH: Record<Lang, string> = { kn: "eshtu", hi: "kitne ka hai", ta: "evlo", ml: "ethrayaanu", te: "entha" };
+const HOWMUCH: Record<Lang, string> = { kn: "eshtu", hi: "kitne ka hai", ta: "evlo", ml: "ethrayaanu", bn: "koto", te: "entha" };
 // Please give me, polite then to a friend.
 const GIVE: Record<Lang, [string, string]> = {
-  kn: ["kodi", "kodu"], hi: ["dijiye", "do"], ta: ["kudunga", "kudu"], ml: ["tharoo", "thaa"], te: ["ivvandi", "ivvu"],
+  kn: ["kodi", "kodu"], hi: ["dijiye", "do"], ta: ["kudunga", "kudu"], ml: ["tharoo", "thaa"], bn: ["din", "dao"], te: ["ivvandi", "ivvu"],
 };
-const QMARK: Record<Lang, string> = { kn: "aa", hi: "kya", ta: "aa", ml: "o", te: "aa" };
+const QMARK: Record<Lang, string> = { kn: "aa", hi: "kya", ta: "aa", ml: "o", bn: "ki", te: "aa" };
 
 // Turn a finished statement into a yes or no question, the way each language
 // does it: Hindi puts kya at the front, the other three lean on the last word.
 function askIt(lang: Lang, parts: Part[]): Part[] {
   if (lang === "hi") return [part("kya", "helper"), ...parts];
+  if (lang === "bn") return [...parts.slice(0, 1), part("ki", "helper"), ...parts.slice(1)];
   const last = parts[parts.length - 1];
   if (!last) return parts;
   const w = last.word;
@@ -332,7 +335,7 @@ export function buildShape(lang: PathLang, c: ShapeChoice): PathResult | null {
   if (lang === "fr") {
     return {
       english: "", enParts: [], sentence: "", parts: [], say: "",
-      unsupported: "French only has the first shape, someone does something. The other shapes are built from vetted Kannada, Hindi, Tamil, Malayalam and Telugu tables that French does not have yet.",
+      unsupported: "French supports the everyday action and command patterns.",
     };
   }
   const L = lang as Lang;
@@ -340,6 +343,10 @@ export function buildShape(lang: PathLang, c: ShapeChoice): PathResult | null {
   const obj = c.object ? objectById(c.object) ?? null : null;
   const pr = personOf(L, c.who === "name" ? (c.nameG === "f" ? "she" : "he") : c.who);
   const who = c.who === "name" ? (c.name?.trim() || (c.nameG === "f" ? "Meera" : "Ravi")) : pr.sub;
+  const named = c.who === "name";
+  const owned = named ? who + (/[aeiou]$/i.test(who) ? "r" : "er") : pr.poss!;
+  const namedAt = { kn: who + " hatra", ta: who + " kitta", ml: who + "yude kayyil", hi: who + " ke paas", te: who + " daggara", bn: owned + " kachhe" };
+  const dat = named ? { kn: who + "ge", ta: who + "kku", ml: who + "kku", hi: who + " ko", te: who + "ki", bn: owned }[L] : L === "bn" ? owned : pr.dat;
   const is = IS[L];
   let parts: Part[] = [];
   let note: string | undefined;
@@ -355,7 +362,7 @@ export function buildShape(lang: PathLang, c: ShapeChoice): PathResult | null {
       const hiCrowd = s.obj?.kind === "place" && a.id === "crowded";
       const hiPred = L === "hi" ? (hiCrowd ? `bheed ${neg ? "nahin hai" : "hai"}` : `${hiForm(a.hi.m, a.hi.f, undefined, s.obj)} ${neg ? "nahin hai" : "hai"}`) : pred;
       parts = [part(s.word, "who"), part(L === "hi" ? hiPred : pred, "action")];
-      note = L === "hi"
+      note = L === "bn" ? "A description can end with the adjective." : L === "hi"
         ? "The describing word follows the thing: bada aam, badi kitaab."
         : "Notice the shape change: the word before a noun is not the word at the end of a sentence.";
       break;
@@ -372,25 +379,36 @@ export function buildShape(lang: PathLang, c: ShapeChoice): PathResult | null {
       break;
     }
     case "have": {
-      // A fever or a pain is to-me there is, never at-me.
-      if (obj?.ill) {
-        parts = [part(pr.dat, "who"), ...nounPhrase(L, c, obj, false, false), part(illTail(L, obj, neg, is), "action")];
+      if (L === "bn" && obj?.id === "puncture") {
+        parts = [part(owned, "who"), part("tyre", "what"), part(neg ? "puncture hoyni" : "puncture hoyechhe", "action")];
         break;
       }
-      parts = [part(c.who === "name" ? `${who} hatra` : pr.at, "who"), ...nounPhrase(L, c, obj, true, true), part(neg ? is.notExist : is.exist, "action")];
+      // A fever or a pain is to-me there is, never at-me.
+      if (obj?.ill) {
+        parts = [part(dat, "who"), ...nounPhrase(L, c, obj, false, false), part(illTail(L, obj, neg, is), "action")];
+        break;
+      }
+      parts = [part(named ? namedAt[L] : pr.at, "who"), ...nounPhrase(L, c, obj, true, true), part(neg ? is.notExist : is.exist, "action")];
       note = "Having something is not I-have: it is at-me. That is why the person changes shape.";
       break;
     }
     case "want": {
-      parts = [part(c.who === "name" ? who : pr.dat, "who"), ...nounPhrase(L, c, obj, true, true), part(WANT[L][neg ? 1 : 0], "action")];
+      if (L === "bn") {
+        const want = ["chai", "chao", "chan", "chay"][bnIndex(pr.id)];
+        parts = [part(c.need ? owned : who, "who"), ...nounPhrase(L, c, obj, true, true),
+          part(c.need ? neg ? "dorkar nei" : "dorkar" : want + (neg ? " na" : ""), "action")];
+        note = "Ami chai expresses a wish. Amar dorkar expresses a need.";
+        break;
+      }
+      parts = [part(dat, "who"), ...nounPhrase(L, c, obj, true, true), part(WANT[L][neg ? 1 : 0], "action")];
       note = "A wish sits with the person in the to-form, never as a plain subject.";
       break;
     }
     case "feel": {
       // Mujhe bukhaar hai, nanage jvara ide: the person in the to-form, then
       // the fever, then the word for there is.
-      parts = [part(pr.dat, "who"), ...nounPhrase(L, c, obj, false, false), part(illTail(L, obj, neg, is), "action")];
-      note = "A fever or a pain is never I-have: it is to-me there is. Mujhe, nanage, enakku, enikku.";
+      parts = [part(dat, "who"), ...nounPhrase(L, c, obj, false, false), part(illTail(L, obj, neg, is), "action")];
+      note = L === "bn" ? "Start with amar, as in amar jor achhe." : "A fever or a pain is never I-have: it is to-me there is. Mujhe, nanage, enakku, enikku.";
       break;
     }
     case "tell": {
@@ -412,7 +430,7 @@ export function buildShape(lang: PathLang, c: ShapeChoice): PathResult | null {
       break;
     }
     case "like": {
-      parts = [part(c.who === "name" ? who : pr.dat, "who"), ...nounPhrase(L, c, obj, false, true), part(LIKE[L][neg ? 1 : 0], "action")];
+      parts = [part(dat, "who"), ...nounPhrase(L, c, obj, false, true), part(LIKE[L][neg ? 1 : 0], "action")];
       break;
     }
     case "thereIs": {
@@ -455,9 +473,10 @@ export function buildShape(lang: PathLang, c: ShapeChoice): PathResult | null {
       if (L === "kn") word = v.kn.inf.replace(/akke$/, "") + "ona";
       else if (L === "ta") word = v.ta.inf + "laam";
       else if (L === "ml") word = v.ml.fut.replace(/um$/, "") + "aam";
+      else if (L === "bn") word = v.bn.pres[0];
       else if (L === "te") word = v.te.hort;
       else word = `${v.hi.stem}te hain`;
-      parts = [...(L === "hi" ? [part("chalo", "helper")] : []), ...nounPhrase(L, c, obj, false, true), part(word, "action")];
+      parts = [...(L === "hi" ? [part("chalo", "helper")] : L === "bn" ? [part("cholo", "helper")] : []), ...nounPhrase(L, c, obj, false, true), part(word, "action")];
       break;
     }
     case "goingTo": {
@@ -465,7 +484,7 @@ export function buildShape(lang: PathLang, c: ShapeChoice): PathResult | null {
       const go = verbById("go");
       if (!v2 || !go) return null;
       const place = c.place ? objectById(c.place) : null;
-      const inf = L === "hi" ? `${v2.hi.stem}ne` : L === "kn" ? v2.kn.inf : L === "ta" ? v2.ta.inf : L === "te" ? v2.te.purp : v2.ml.inf;
+      const inf = L === "bn" ? v2.bn.inf : L === "hi" ? `${v2.hi.stem}ne` : L === "kn" ? v2.kn.inf : L === "ta" ? v2.ta.inf : L === "te" ? v2.te.purp : v2.ml.inf;
       const goForm = goVerb(L, c);
       parts = [
         part(who, "who"),
@@ -479,7 +498,7 @@ export function buildShape(lang: PathLang, c: ShapeChoice): PathResult | null {
     }
     case "whQuestion": {
       // Where are you going? The question word sits between the person and
-      // the verb in all five Indian languages, and the verb keeps its plain form.
+      // the verb in all six Indian languages, and the verb keeps its plain form.
       const q = QUESTION_WORDS.find((x) => x.id === c.qword) ?? QUESTION_WORDS[0];
       // Malayalam cannot put a question word on -unnund: evide pokunnu, not evide pokunnund.
       const built = build(L, { person: c.who === "name" ? (c.nameG === "f" ? "she" : "he") : c.who, verb: c.verb, tense: L === "ml" && c.when === "cont" ? "present" : c.when, object: null, gender: c.gender });
@@ -509,6 +528,7 @@ function goVerb(lang: Lang, c: ShapeChoice): string {
   const p: PersonId = c.who === "name" ? (c.nameG === "f" ? "she" : "he") : c.who;
   if (lang === "kn") return go.kn.pres + ["tini", "tiya", "tira", "tane", "tale", "tivi", "tare"][IDX[p]];
   if (lang === "ta") return go.ta.pres + ["ren", "re", "reenga", "raan", "raa", "rom", "raanga"][IDX[p]];
+  if (lang === "bn") return verbForm(lang, go, p, "cont").word;
   if (lang === "ml") return go.ml.pres;
   // Telugu: going right now, veltunnaanu, veltunnadi.
   if (lang === "te") return go.te.pres + ["unnaanu", "unnaavu", "unnaaru", "unnaadu", "unnadi", "unnaamu", "unnaaru"][IDX[p]];
@@ -533,13 +553,15 @@ export function shapeEnglish(c: ShapeChoice, lang: PathLang): string {
   const who = c.who === "name" ? (c.name?.trim() || (c.nameG === "f" ? "Meera" : "Ravi")) : personOf("kn", c.who).en;
   const poss: Record<PersonId, string> = { i: "my", you: "your", youp: "your", he: "his", she: "her", we: "our", they: "their" };
   const cap = (t: string) => t.charAt(0).toUpperCase() + t.slice(1);
-  const bare = (o: ObjectWord | null) => (o ? o.en.replace(/^(the|a|an|to the|to) /, "") : "something");
+  const bare = (o: ObjectWord | null) => (o ? (o.enByLang?.[lang as Lang] ?? o.en).replace(/^(the|a|an|to the|to) /, "") : "something");
 
   // With no quantity and no adjective the noun keeps the article it was
   // written with: "a mango", "the piano", "money". With either of them in
   // front, the article gets out of the way: "a little hot water".
   const thing = (o: ObjectWord | null): string => {
     if (!o) return "something";
+    if (!qn && !a && o.id === "exam") return "an exam";
+    if (!qn && !a && o.id === "advance") return "an advance";
     // Keep "a mango", drop "the" from "the change": you have change, not the change.
     if (!qn && !a) return /^an? /.test(o.en) ? o.en : bare(o);
     // "a little" turns into "a few" in front of things you count: a few chillies.
@@ -547,9 +569,9 @@ export function shapeEnglish(c: ShapeChoice, lang: PathLang): string {
     return [q, a?.en, bare(o)].filter(Boolean).join(" ");
   };
   // Asking about or handing over one particular thing keeps its "the": the fare, the form.
-  const kept = (o: ObjectWord | null): string => (o && !qn && !a ? o.en.replace(/^an? /, "the ") : thing(o));
+  const kept = (o: ObjectWord | null): string => (o && !qn && !a ? (o.enByLang?.[lang as Lang] ?? o.en).replace(/^an? /, "the ") : thing(o));
   // Asking for something keeps the article it was written with: the menu, a tablet.
-  const asWritten = (o: ObjectWord | null): string => (o && !qn && !a ? o.en : thing(o));
+  const asWritten = (o: ObjectWord | null): string => (o && !qn && !a ? o.enByLang?.[lang as Lang] ?? o.en : thing(o));
   // Papers are always someone's own: do you have your Aadhaar card?
   const owned = (o: ObjectWord | null): string =>
     o?.cat === "documents" && !qn && !a && c.who !== "name" ? `${poss[c.who as PersonId]} ${bare(o)}` : o?.cat === "health" && !o.ill ? asWritten(o) : thing(o);
@@ -584,7 +606,7 @@ export function shapeEnglish(c: ShapeChoice, lang: PathLang): string {
     case "like":
       return cap(q ? `${doDoes} ${who} ${not ? "not " : ""}like ${thing(obj)}?` : `${who} ${not ? doDoes + " not like" : third ? "likes" : "like"} ${thing(obj)}.`);
     case "thereIs":
-      return cap(q ? `is there ${thing(obj)}${at ? " " + at : ""}?` : `there is ${not ? "no " + thing(obj).replace(/^an? /, "") : thing(obj)}${at ? " " + at : ""}.`);
+      return cap(q ? `is there ${not ? "no " + thing(obj).replace(/^an? /, "") : thing(obj)}${at ? " " + at : ""}?` : `there is ${not ? "no " + thing(obj).replace(/^an? /, "") : thing(obj)}${at ? " " + at : ""}.`);
     case "whereIs":
       if (obj?.kind === "place" && c.the) return cap(`where is ${obj.en.replace(/^to /, "")}?`);
       return cap(`where ${!a && obj && /s$/.test(bare(obj)) && !/ss$/.test(bare(obj)) ? "are" : "is"} ${c.the ? "the" : c.who === "name" ? who + "'s" : poss[c.who as PersonId]} ${[a?.en, bare(obj)].filter(Boolean).join(" ")}?`);
@@ -606,7 +628,7 @@ export function shapeEnglish(c: ShapeChoice, lang: PathLang): string {
       return cap(`${qw} ${doDoes} ${who} ${v?.base}?`);
     }
     case "goingTo":
-      return cap(`${who} ${third ? "is" : c.who === "i" ? "am" : "are"} going ${place ? place.en.replace(/^to the /, "to the ").replace(/^to /, "to ") : "out"} to ${verbById(c.verb2)?.en.base ?? "buy"} ${thing(obj)}.`);
+      return cap(`${who} ${third ? "is" : c.who === "i" ? "am" : "are"} going ${place ? place.en.replace(/^to the /, "to the ").replace(/^to /, "to ") : "out"} to ${verbById(c.verb2)?.en.base ?? "buy"}${obj ? " " + asWritten(obj) : ""}.`);
     default:
       return "";
   }

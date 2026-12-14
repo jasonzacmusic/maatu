@@ -7,7 +7,7 @@ import { romanizeDisplay } from "../lib/romanize-client";
 import { countFor, dueNow, grade, toggleSaved } from "../lib/review";
 
 const greetings: Record<Lang, string> = {
-  kn: "ನಮಸ್ಕಾರ", hi: "नमस्ते", ta: "வணக்கம்", te: "నమస్కారం", ml: "നമസ്കാരം",
+  bn: "নমস্কার", kn: "ನಮಸ್ಕಾರ", hi: "नमस्ते", ta: "வணக்கம்", te: "నమస్కారం", ml: "നമസ്കാരം",
 };
 
 function finalCheck(lines: string[]) {
@@ -57,9 +57,9 @@ for (const lang of INDIC as Lang[]) {
   assert.equal(countFor(lang).due, 0);
   assert.equal(toggleSaved(lang, "Hello", target), false);
 }
-assert.equal(total, 80);
-assert.equal(Object.keys(PERSONAS).length, 70);
+assert.equal(total, 96);
+assert.equal(Object.keys(PERSONAS).length, 84);
 for (const scene of Object.values(PERSONAS)) {
   assert.equal(personaMeta(scene.id)?.languageCode, LANG_CODE[scene.language]);
 }
-console.log(total, "lesson routes and speaking gates, 70 scenes and five review queues passed");
+console.log(total, "lesson routes and speaking gates, 84 scenes and six review queues passed");

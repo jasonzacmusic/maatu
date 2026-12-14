@@ -16,6 +16,7 @@ const SCRIPT: Record<string, RegExp> = {
   hi: /[ऀ-ॿ]/u,
   ta: /[஀-௿]/u,
   ml: /[ഀ-ൿ]/u,
+  bn: /[ঀ-৿]/u,
   te: /[ఀ-౿]/u,
 };
 

@@ -27,24 +27,25 @@ export type VerbMl = Imp & { dict: string; pres: string; past: string; fut: stri
 // Telugu: stems plus person endings (chest + aanu = chestaanu). neg is the
 // base every "not" form hangs on: cheyya + nu, cheyya + ledu, cheyya + ku.
 export type VerbTe = Imp & { dict: string; pres: string; past: string; pastShe?: string; neg: string; noun: string; purp: string; want: string; contNeg: string; hort: string; must?: string; mustNot?: string };
-export type Verb = { id: string; group: "music" | "core"; en: VerbEn; note?: string; kn: VerbKn; hi: VerbHi; ta: VerbTa; ml: VerbMl; te: VerbTe };
+export type VerbBn = Imp & { dict: string; pres: string[]; cont: string; past: string; fut: string; inf: string };
+export type Verb = { id: string; group: "music" | "core"; en: VerbEn; note?: string; kn: VerbKn; hi: VerbHi; ta: VerbTa; ml: VerbMl; te: VerbTe; bn: VerbBn };
 export type ObjectCat =
   | "instrument" | "music" | "language" | "study" | "food" | "drink" | "place"
   | "thing" | "clothes" | "transport" | "tech" | "media" | "money" | "sport" | "chore"
   | "health" | "people" | "documents" | "home";
 export type PlaceAt = Record<Lang, string>;
-export type ObjectWord = { id: string; at?: PlaceAt; en: string; kn: string; hi: string; hiG: Gender; hiPl?: boolean; ta: string; ml: string; te: string; kind: "thing" | "place" | "language"; cat: ObjectCat; ill?: boolean; acc?: Partial<Record<Lang, string>>; hiTail?: string; tePlain?: string; enByLang?: Record<Lang, string> };
-export type TimeWord = { id: string; en: string; kn: string; hi: string; ta: string; ml: string; te: string; tense?: Tense };
-export type DeckEntry = { en: string; kn: string; hi: string; ta: string; ml: string; te: string; trick?: string };
+export type ObjectWord = { id: string; at?: PlaceAt; en: string; kn: string; hi: string; hiG: Gender; hiPl?: boolean; ta: string; ml: string; te: string; bn: string; kind: "thing" | "place" | "language"; cat: ObjectCat; ill?: boolean; acc?: Partial<Record<Lang, string>>; hiTail?: string; tePlain?: string; bnPlain?: string; enByLang?: Record<Lang, string> };
+export type TimeWord = { id: string; en: string; kn: string; hi: string; ta: string; ml: string; te: string; bn: string; tense?: Tense };
+export type DeckEntry = { en: string; kn: string; hi: string; ta: string; ml: string; te: string; bn: string; trick?: string };
 export type Rule = { title: string; body: string; example: string };
-export type Frame = { id: string; en: string; kn: string; hi: string; hiF?: string; ta: string; ml: string; te: string; slot: "thing" | "place"; why: string };
-export type Command = { en: string; kn: [string, string]; hi: [string, string]; ta: [string, string]; ml: [string, string]; te: [string, string] };
+export type Frame = { id: string; en: string; kn: string; hi: string; hiF?: string; ta: string; ml: string; te: string; bn: string; slot: "thing" | "place"; why: string };
+export type Command = { en: string; kn: [string, string]; hi: [string, string]; ta: [string, string]; ml: [string, string]; te: [string, string]; bn: [string, string] };
 export type AdjForms = { attr: string; pred: string };
 export type Adjective = {
   id: string; en: string; cat: string;
-  kn: AdjForms; hi: { m: string; f: string }; ta: AdjForms; ml: AdjForms; te: AdjForms;
+  kn: AdjForms; hi: { m: string; f: string }; ta: AdjForms; ml: AdjForms; te: AdjForms; bn: AdjForms;
 };
-export type SmallWord = { id: string; en: string; kn: string; hi: string; ta: string; ml: string; te: string };
+export type SmallWord = { id: string; en: string; kn: string; hi: string; ta: string; ml: string; te: string; bn: string };
 
 export type DeckId = "music" | "numbers" | "fruits" | "vegetables" | "countries" | "questions" | "little" | "describe" | "time";
 
@@ -76,6 +77,8 @@ const DATA = grammar as unknown as Data;
 export const PERSONS = DATA.persons;
 export const VERBS: Verb[] = DATA.verbs;
 export const OBJECTS: ObjectWord[] = DATA.objects;
+const verbsById = new Map(VERBS.map(v => [v.id, v]));
+const objectsById = new Map(OBJECTS.map(o => [o.id, o]));
 export const TIMES: TimeWord[] = DATA.times;
 export const FRAMES: Frame[] = DATA.frames;
 export const COMMANDS: Command[] = DATA.commands;
@@ -93,7 +96,7 @@ export function adjById(id: string): Adjective | undefined {
   return ADJECTIVES.find((a) => a.id === id);
 }
 export function objectById(id: string): ObjectWord | undefined {
-  return OBJECTS.find((o) => o.id === id);
+  return objectsById.get(id);
 }
 export const DECK_ORDER: { id: DeckId; label: string; blurb: string }[] = [
   { id: "music", label: "Music", blurb: "The words you use every day in a music room." },
@@ -125,7 +128,7 @@ export function person(lang: Lang, id: PersonId): Person {
 }
 
 export function verbById(id: string): Verb | undefined {
-  return VERBS.find((v) => v.id === id);
+  return verbsById.get(id);
 }
 
 export function objectLabel(o: ObjectWord, lang: Lang): string {
@@ -378,10 +381,31 @@ function teVerb(v: VerbTe, p: PersonId, t: Tense, neg: boolean): Form {
   return neg ? { word: `${v.noun} raadu`, parts: `${v.noun} + raadu`, stem: v.noun } : { word: `${v.noun} vachchu`, parts: `${v.noun} + vachchu`, stem: v.noun };
 }
 
+// Kolkata Bangla distinguishes register, not the gender of the speaker.
+// First person plural shares ami, third person plural shares she.
+export function bnIndex(p: PersonId) {
+  return p === "i" || p === "we" ? 0 : p === "you" ? 1 : p === "youp" ? 2 : 3;
+}
+function bnVerb(v: VerbBn, p: PersonId, t: Tense, neg: boolean): Form {
+  const i = bnIndex(p);
+  const na = neg ? " na" : "";
+  if (t === "must") return { word: v.inf + " hobe" + na, parts: "obligation" };
+  if (t === "can" || t === "want") {
+    const aux = t === "can" ? ["pari", "paro", "paren", "pare"] : ["chai", "chao", "chan", "chay"];
+    return { word: v.inf + " " + aux[i] + na, parts: v.inf + " + " + aux[i], stem: v.inf };
+  }
+  if (t === "past" && neg) return { word: v.pres[i] + "ni", parts: v.pres[i] + " + ni", stem: v.pres[i] };
+  if (t === "present") return { word: v.pres[i] + na, parts: v.dict };
+  const ending = (t === "cont" ? ["i", "o", "en", "e"] : t === "past" ? ["am", "e", "en", "o"] : ["bo", "be", "ben", "be"])[i];
+  const stem = t === "future" ? v.fut : v[t];
+  return { word: stem + ending + na, stem, parts: stem + " + " + ending };
+}
+
 export function verbForm(lang: Lang, verb: Verb, p: PersonId, t: Tense, neg = false, gender: Gender = "m", objG: Gender | "pl" | null = null): Form {
   if (lang === "kn") return knVerb(verb.kn, p, t, neg);
   if (lang === "hi") return hiVerb(verb.hi, p, t, neg, gender, objG);
   if (lang === "ml") return mlVerb(verb.ml, t, neg);
+  if (lang === "bn") return bnVerb(verb.bn, p, t, neg);
   if (lang === "te") return teVerb(verb.te, p, t, neg);
   return taVerb(verb.ta, p, t, neg);
 }
@@ -421,7 +445,7 @@ function englishFor(c: Choice, verb: Verb, obj: ObjectWord | null, time: TimeWor
 export function build(lang: Lang, c: Choice): Built | null {
   const verb = verbById(c.verb);
   if (!verb) return null;
-  const obj = c.object ? OBJECTS.find((o) => o.id === c.object) ?? null : null;
+  const obj = c.object ? objectById(c.object) ?? null : null;
   const time = c.time ? TIMES.find((t) => t.id === c.time) ?? null : null;
   const neg = Boolean(c.negative);
   const q = Boolean(c.question);
@@ -433,6 +457,25 @@ export function build(lang: Lang, c: Choice): Built | null {
   const objEn = obj ? objectLabel(obj, lang) : "";
   const english = englishFor(c, verb, obj, time, lang);
   let note = verb.note;
+
+  if (lang === "bn") {
+    const v = bnVerb(verb.bn, c.person, c.tense, neg);
+    pieces.push({ word: c.tense === "must" ? pr.dat : pr.sub, meaning: pr.en, role: "subject" });
+    if (q) pieces.push({ word: "ki", meaning: "yes or no question", role: "helper" });
+    if (time) pieces.push({ word: time.bn, meaning: time.en, role: "time" });
+    if (obj) {
+      const word = c.verb === "meet" ? objWord + (/[aeiou]$/i.test(objWord) ? "r" : "er") + " shonge"
+        : c.verb === "join" ? obj.at?.bn ?? objWord + "-e" : obj.acc?.bn ?? objWord;
+      pieces.push({ word, meaning: objEn, role: "object" });
+    }
+    pieces.push({ word: v.word, meaning: v.parts, role: "verb", stem: v.stem });
+    note = q ? "Ki after the person makes this a yes or no question."
+      : c.tense === "must" ? "Use the to-me form with hobe. Hobe na means there is no need."
+      : c.tense === "past" && neg ? "A negative past uses the present form with ni attached."
+      : c.verb === "drink" ? "In everyday Bangla, khawa works for both food and drinks."
+      : "The ending changes with the person and level of respect. He and she share one form.";
+    return { sentence: pieces.map(p => p.word).join(" "), pieces, english, note };
+  }
 
   if (time) pieces.push({ word: time[lang], meaning: time.en, role: "time" });
 
@@ -503,12 +546,7 @@ export function build(lang: Lang, c: Choice): Built | null {
   return { sentence: pieces.map((p) => p.word).join(" "), english, pieces, note };
 }
 
-// Split a verb word into the stem and the ending for display. Returns null when
-// the form is irregular (no clean stem).
-export function splitEnding(word: string, stem?: string): { stem: string; ending: string } | null {
-  if (!stem || !word.startsWith(stem) || word.length === stem.length) return null;
-  return { stem, ending: word.slice(stem.length) };
-}
+export { splitEnding } from "./syllables";
 
 // Full person table for one verb, used by the flip card and by the checker
 // prompt so the model corrects against the exact vetted forms.
@@ -624,6 +662,12 @@ const ASKED: Record<Lang, string[]> = {
     "do you know Malayalam = ningalkku Malayalam ariyaamo",
     "what did you say = ningal enthu paranju",
     "what time is it = ethra mani aayi",
+  ],
+  bn: [
+    "where are you going = apni kothay jachchhen", "what is this = eta ki",
+    "how much is this = eta koto", "what is your name = apnar naam ki",
+    "do you know Bengali = apni ki Bangla janen", "what did you say = apni ki bollen",
+    "what time is it = kota baje",
   ],
   te: [
     "where are you going = meeru ekkadiki veltunnaaru",

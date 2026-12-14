@@ -1,4 +1,4 @@
-"""Generate the full launch persona set: 14 scenarios x 5 languages = 70 personas,
+"""Generate the full launch persona set: 14 scenarios x 6 languages = 84 personas,
 plus a TypeScript manifest the frontend uses to route shopfronts and label the
 Call and Debrief screens. Run: python build_personas.py
 
@@ -15,9 +15,9 @@ ROOT = Path(__file__).resolve().parent.parent
 PERSONA_DIR = ROOT / "personas"
 TS_OUT = ROOT / "lib" / "personas.generated.ts"
 
-LANGS = {"kn": "kn-IN", "hi": "hi-IN", "ta": "ta-IN", "ml": "ml-IN", "te": "te-IN"}
-LANG_NAME = {"kn": "Kannada", "hi": "Hindi", "ta": "Tamil", "ml": "Malayalam", "te": "Telugu"}
-CITY = {"kn": "Bengaluru", "hi": "Dilli", "ta": "Chennai", "ml": "Kochi", "te": "Hyderabad"}
+LANGS = {"kn": "kn-IN", "hi": "hi-IN", "ta": "ta-IN", "ml": "ml-IN", "te": "te-IN", "bn": "bn-IN"}
+LANG_NAME = {"kn": "Kannada", "hi": "Hindi", "ta": "Tamil", "ml": "Malayalam", "te": "Telugu", "bn": "Bengali"}
+CITY = {"kn": "Bengaluru", "hi": "Dilli", "ta": "Chennai", "ml": "Kochi", "te": "Hyderabad", "bn": "Kolkata"}
 
 # Malayalam was added after the first three languages, so its per-scenario
 # dressing lives in one table here and is merged into SCENARIOS below. Spoken
@@ -362,9 +362,31 @@ SCENARIOS = {
 }
 
 
+BN = {
+    key: {"scene_label": label, "voice": voice, "name": name,
+          "style": f"Everyday spoken Kolkata Bengali. {style} Use natural English loanwords. Use apni with adults unless invited to use tumi."}
+    for key, label, voice, name, style in [
+        ("auto", "Gariahat auto stand", "rohan", "Bappa", "Brisk and direct. Discuss routes, stops and shared fares."),
+        ("care", "Broadband helpline", "kavya", "Mitali", "Patient and professional. Explain one step at a time."),
+        ("chai", "College Street tea stall", "kabir", "Anup", "Relaxed adda over a clay cup of tea. Ask about music."),
+        ("delivery", "Apartment gate", "dev", "Raju", "Quick questions about the block, gate and lift."),
+        ("airport", "Kolkata airport", "ishita", "Diya", "Clear, courteous check-in announcements and baggage questions."),
+        ("doctor", "Local clinic", "tanya", "Dr Sen", "Calm, short questions about symptoms in plain words."),
+        ("kirana", "Mudikhana", "varun", "Pradip", "Friendly local grocer, ask about weights and packet sizes."),
+        ("landlord", "Flat in Salt Lake", "manan", "Subrata", "Matter of fact about rent, maintenance and repairs."),
+        ("market", "Gariahat market", "ritu", "Malati", "Lively vegetable seller. Quote rates in taka per kilo."),
+        ("neighbour", "Next door", "kavitha", "Moumita", "Warm, curious about the family and neighbourhood."),
+        ("pharmacy", "Oshudher dokan", "sumit", "Bikash", "Efficient and clear. Ask for the prescription."),
+        ("restaurant", "Pice hotel", "amit", "Abir", "Quick and friendly. Offer rice, dal and fish."),
+        ("salon", "Neighbourhood salon", "ashutosh", "Shibu", "Chatty. Talk about football while checking the length."),
+        ("teach", "Music class", "aayan", "Ritwik", "Curious young student. Ask about shur, taal and the next note."),
+    ]
+}
+
+
 def merge_extra_languages():
     """Fold the later language tables (ML, TE) into SCENARIOS so every language is handled identically."""
-    for lang, table, label in (("ml", ML, "Malayalam"), ("te", TE, "Telugu")):
+    for lang, table, label in (("ml", ML, "Malayalam"), ("te", TE, "Telugu"), ("bn", BN, "Bengali")):
         for skey, extra in table.items():
             s = SCENARIOS[skey]
             s["scene_label"][lang] = extra["scene_label"]
@@ -445,7 +467,7 @@ def write_ts(manifest: dict):
         "",
         "export type PersonaMeta = {",
         "  id: string;",
-        "  language: \"kn\" | \"hi\" | \"ta\" | \"ml\" | \"te\";",
+        "  language: \"kn\" | \"hi\" | \"ta\" | \"ml\" | \"te\" | \"bn\";",
         "  languageCode: string;",
         "  languageName: string;",
         "  scenario: string;",

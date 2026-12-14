@@ -1,10 +1,10 @@
 # Maatu
 
-Learn to speak Kannada, Hindi, Tamil, Malayalam and Telugu (and everyday French). Two halves that feed each other:
+Learn to speak Kannada, Hindi, Tamil, Malayalam, Telugu and Bengali (and everyday French). Two halves that feed each other:
 
 **Talk.** Live voice calls with AI characters in real Indian situations (auto stand, delivery gate, chai stall, kirana, market, clinic, landlord, salon, airport, customer care, music classroom), plus a 16 lesson beginner course and an open companion who will chat, teach any topic on request, or act out any scene you invent. Sarvam Saarika hears you, Sarvam Bulbul V3 answers, over LiveKit.
 
-**Build.** The Sentence Path: tap who, action, what, when with emoji tiles and get the spoken line in Kannada, Hindi, Tamil, Malayalam, Telugu or French, in beats you can read aloud, then flip the tense or the person. Below it, one practice tool at a time:
+**Build.** The Sentence Path: tap who, action, what, when with illustrated word tiles and get the spoken line in Kannada, Hindi, Tamil, Malayalam, Telugu, Bengali or French, in beats you can read aloud, then flip the tense or the person. Below it, one practice tool at a time:
 
 - **Review** saved lines on a spaced schedule (0, 1, 3, 7, 14 days)
 - **Check** any line you type or speak; every fix is tagged (tense, gender, verb, word order, missing word) with the reusable rule
@@ -17,7 +17,7 @@ Learn to speak Kannada, Hindi, Tamil, Malayalam and Telugu (and everyday French)
 - **Rules** eight per language
 - **Decks** 167 words with memory tricks, music first
 
-Everything is romanized Latin, colloquial spoken register (Bangalore, Delhi, Chennai, Kochi, Hyderabad), never native script and no plural endings for beginners. Every studio form comes from vetted tables in `grammar.json` and `playbooks.json`, which the voice teacher reads too, so the class and the studio can never disagree.
+Everything is romanized Latin, colloquial spoken register (Bangalore, Delhi, Chennai, Kochi, Hyderabad, Kolkata), never native script and no plural endings for beginners. Studio forms come from shared tables in `grammar.json` and `playbooks.json`, which the voice teacher reads too, so the class and the studio can never disagree.
 
 ## Where things live
 

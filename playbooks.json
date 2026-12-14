@@ -18,7 +18,8 @@
               "hi": "Jayanagar chaloge?",
               "ta": "Jayanagar vareengalaa?",
               "ml": "Jayanagar varumo?",
-              "te": "Jayanagar vastaaraa?"
+              "te": "Jayanagar vastaaraa?",
+              "bn": "Jayanagar jaben?"
             },
             {
               "who": "them",
@@ -27,7 +28,8 @@
               "hi": "kahaan jaana hai?",
               "ta": "enga poganum?",
               "ml": "evideyaanu pokendathu?",
-              "te": "ekkadiki vellaali?"
+              "te": "ekkadiki vellaali?",
+              "bn": "Kothay jaben?"
             },
             {
               "who": "you",
@@ -36,7 +38,8 @@
               "hi": "meter se chaliye.",
               "ta": "meter podunga.",
               "ml": "meter ittaalum.",
-              "te": "meter veyyandi."
+              "te": "meter veyyandi.",
+              "bn": "Meter-e cholun."
             },
             {
               "who": "them",
@@ -45,7 +48,8 @@
               "hi": "meter se bees zyada.",
               "ta": "meter mela irubadhu.",
               "ml": "meterinu purame irupathu.",
-              "te": "meter meeda iravai."
+              "te": "meter meeda iravai.",
+              "bn": "Meter-er theke kuri taka beshi."
             },
             {
               "who": "you",
@@ -54,7 +58,8 @@
               "hi": "nahin, meter se hi.",
               "ta": "illa, meter mattum.",
               "ml": "venda, meter mathram.",
-              "te": "vaddu, meter maatrame."
+              "te": "vaddu, meter maatrame.",
+              "bn": "Na, shudhu meter-e."
             },
             {
               "who": "you",
@@ -63,7 +68,8 @@
               "hi": "Indiranagar ka kitna?",
               "ta": "Indiranagar-ku evlo?",
               "ml": "Indiranagar-ilekku ethrayaanu?",
-              "te": "Indiranagar-ki entha?"
+              "te": "Indiranagar-ki entha?",
+              "bn": "Indiranagar jete koto lagbe?"
             },
             {
               "who": "them",
@@ -72,7 +78,8 @@
               "hi": "dedh sau.",
               "ta": "nooti ambadhu.",
               "ml": "nooru anpathu.",
-              "te": "noota yaabhai."
+              "te": "noota yaabhai.",
+              "bn": "Dersho taka."
             },
             {
               "who": "you",
@@ -81,7 +88,8 @@
               "hi": "bahut zyada hai. sau kar do.",
               "ta": "romba jaasti. nooru pannunga.",
               "ml": "kooduthalaanu. nooru aakkam.",
-              "te": "chaala ekkuva. vanda teeskondi."
+              "te": "chaala ekkuva. vanda teeskondi.",
+              "bn": "Boddo beshi. Eksho korun."
             },
             {
               "who": "them",
@@ -90,7 +98,8 @@
               "hi": "theek hai, baitho.",
               "ta": "sari, ukkaarunga.",
               "ml": "shari, kayaroo.",
-              "te": "sare, ekkandi."
+              "te": "sare, ekkandi.",
+              "bn": "Achchha, uthun."
             }
           ]
         },
@@ -104,7 +113,8 @@
               "hi": "seedha chaliye.",
               "ta": "neraa ponga.",
               "ml": "neere pokoo.",
-              "te": "sootiga vellandi."
+              "te": "sootiga vellandi.",
+              "bn": "Shoja jan."
             },
             {
               "who": "you",
@@ -113,7 +123,8 @@
               "hi": "baayein mudiye.",
               "ta": "idadhu pakkam thirumbunga.",
               "ml": "idathottu thirikkoo.",
-              "te": "edama vaipu tirugandi."
+              "te": "edama vaipu tirugandi.",
+              "bn": "Bandike ghurun."
             },
             {
               "who": "you",
@@ -122,7 +133,8 @@
               "hi": "daayein mudiye.",
               "ta": "valadhu pakkam thirumbunga.",
               "ml": "valathottu thirikkoo.",
-              "te": "kudi vaipu tirugandi."
+              "te": "kudi vaipu tirugandi.",
+              "bn": "Dandike ghurun."
             },
             {
               "who": "you",
@@ -131,7 +143,8 @@
               "hi": "thoda dheere.",
               "ta": "konjam medhuva.",
               "ml": "kurachu pathukke.",
-              "te": "konchem nemmadiga vellandi."
+              "te": "konchem nemmadiga vellandi.",
+              "bn": "Ektu dhire chalaben."
             },
             {
               "who": "them",
@@ -140,7 +153,8 @@
               "hi": "kaun si taraf?",
               "ta": "endha pakkam?",
               "ml": "ethu vashathekku?",
-              "te": "ye vaipu?"
+              "te": "ye vaipu?",
+              "bn": "Kon dike?"
             },
             {
               "who": "you",
@@ -149,7 +163,8 @@
               "hi": "signal ke paas.",
               "ta": "signal pakkathula.",
               "ml": "signal-inu aduthu.",
-              "te": "signal daggara."
+              "te": "signal daggara.",
+              "bn": "Signal-er kachhe."
             },
             {
               "who": "them",
@@ -158,7 +173,8 @@
               "hi": "yahin hai?",
               "ta": "ingayaa?",
               "ml": "ivide aano?",
-              "te": "ikkadenaa?"
+              "te": "ikkadenaa?",
+              "bn": "Ekhanei ki?"
             },
             {
               "who": "you",
@@ -167,7 +183,8 @@
               "hi": "yahaan rok dijiye.",
               "ta": "inga niruthunga.",
               "ml": "ivide nirthoo.",
-              "te": "ikkada aapandi."
+              "te": "ikkada aapandi.",
+              "bn": "Ekhane thamun."
             }
           ]
         },
@@ -181,7 +198,8 @@
               "hi": "kitna hua?",
               "ta": "evlo?",
               "ml": "ethrayaanu?",
-              "te": "entha ayyindi?"
+              "te": "entha ayyindi?",
+              "bn": "Koto holo?"
             },
             {
               "who": "them",
@@ -190,7 +208,8 @@
               "hi": "assi rupaye.",
               "ta": "embadhu roobaa.",
               "ml": "enpathu roopa.",
-              "te": "enabhai roopaayalu."
+              "te": "enabhai roopaayalu.",
+              "bn": "Ashi taka."
             },
             {
               "who": "you",
@@ -199,7 +218,8 @@
               "hi": "khulla hai?",
               "ta": "change irukkaa?",
               "ml": "chillare undo?",
-              "te": "chillara undaa?"
+              "te": "chillara undaa?",
+              "bn": "Khuchro achhe?"
             },
             {
               "who": "you",
@@ -208,7 +228,8 @@
               "hi": "Google Pay hai?",
               "ta": "Google Pay irukkaa?",
               "ml": "Google Pay undo?",
-              "te": "Google Pay undaa?"
+              "te": "Google Pay undaa?",
+              "bn": "Google Pay neben?"
             },
             {
               "who": "you",
@@ -217,7 +238,8 @@
               "hi": "khulla rakh lo.",
               "ta": "change vechukkonga.",
               "ml": "baaki vechukkoo.",
-              "te": "chillara unchukondi."
+              "te": "chillara unchukondi.",
+              "bn": "Khuchrota rekhe din."
             },
             {
               "who": "you",
@@ -226,7 +248,8 @@
               "hi": "shukriya bhaiya.",
               "ta": "thanks anna.",
               "ml": "thanks chetta.",
-              "te": "thanks anna."
+              "te": "thanks anna.",
+              "bn": "Dhonnobad, dada."
             }
           ]
         }
@@ -249,7 +272,8 @@
               "hi": "aap Jason ho?",
               "ta": "neenga Jason-aa?",
               "ml": "ningal Jason aano?",
-              "te": "meeru Jason-aa?"
+              "te": "meeru Jason-aa?",
+              "bn": "Apni ki Jason?"
             },
             {
               "who": "you",
@@ -258,7 +282,8 @@
               "hi": "haan, main hi hoon.",
               "ta": "aama, naan dhaan.",
               "ml": "athe, njaan thanne.",
-              "te": "avunu, nene."
+              "te": "avunu, nene.",
+              "bn": "Haan, ami."
             },
             {
               "who": "them",
@@ -267,7 +292,8 @@
               "hi": "OTP bataiye.",
               "ta": "OTP sollunga.",
               "ml": "OTP parayoo.",
-              "te": "OTP cheppandi."
+              "te": "OTP cheppandi.",
+              "bn": "OTP-ta bolun."
             },
             {
               "who": "you",
@@ -276,7 +302,8 @@
               "hi": "chaar paanch chhe saat.",
               "ta": "naalu anju aaru ezhu.",
               "ml": "naalu anchu aaru ezhu.",
-              "te": "naalugu aidu aaru edu."
+              "te": "naalugu aidu aaru edu.",
+              "bn": "Char panch chhoy shaat."
             },
             {
               "who": "them",
@@ -285,7 +312,8 @@
               "hi": "aap kahaan ho? main gate pe hoon.",
               "ta": "enga irukkeenga? naan gate-la irukken.",
               "ml": "ningal evideyaanu? njaan gate-il und.",
-              "te": "meeru ekkada unnaaru? nenu gate daggara unnaanu."
+              "te": "meeru ekkada unnaaru? nenu gate daggara unnaanu.",
+              "bn": "Kothay apni? Ami gate-e."
             },
             {
               "who": "you",
@@ -295,7 +323,8 @@
               "ta": "varen, rendu nimisham.",
               "hiF": "aa rahi hoon, do minute.",
               "ml": "njaan varunnu, randu nimisham.",
-              "te": "vastunnaanu, rendu nimishaalu."
+              "te": "vastunnaanu, rendu nimishaalu.",
+              "bn": "Ashchhi, du minute."
             },
             {
               "who": "you",
@@ -304,7 +333,8 @@
               "hi": "dicky kholiye.",
               "ta": "dicky thorangunga.",
               "ml": "dicky thurakkoo.",
-              "te": "dicky open cheyyandi."
+              "te": "dicky open cheyyandi.",
+              "bn": "Dickey-ta ektu khulun."
             }
           ]
         },
@@ -318,7 +348,8 @@
               "hi": "aap kahaan se ho sir?",
               "ta": "neenga endha ooru sir?",
               "ml": "ningal evideyaanu sir?",
-              "te": "meedi ye ooru sir?"
+              "te": "meedi ye ooru sir?",
+              "bn": "Apnar bari kothay, sir?"
             },
             {
               "who": "you",
@@ -328,7 +359,8 @@
               "ta": "naan Bangalore. naan music teacher.",
               "hiF": "main Bangalore se hoon. main music sikhaati hoon.",
               "ml": "njaan Bangalore-il ninnu. njaan music padippikkunnu.",
-              "te": "maadi Bangalore. nenu music nerpistaanu."
+              "te": "maadi Bangalore. nenu music nerpistaanu.",
+              "bn": "Ami Bangalore-er lok. Gaan shekhai."
             },
             {
               "who": "them",
@@ -337,7 +369,8 @@
               "hi": "Bangalore mein kitne saal?",
               "ta": "Bangalore-la ethana varusham?",
               "ml": "Bangalore-il ethra varsham aayi?",
-              "te": "Bangalore-lo enni samvatsaraalu?"
+              "te": "Bangalore-lo enni samvatsaraalu?",
+              "bn": "Bangalore-e koto bochhor?"
             },
             {
               "who": "you",
@@ -346,7 +379,8 @@
               "hi": "das saal.",
               "ta": "patthu varusham.",
               "ml": "patthu varsham.",
-              "te": "padi samvatsaraalu."
+              "te": "padi samvatsaraalu.",
+              "bn": "Dosh bochhor."
             },
             {
               "who": "them",
@@ -356,7 +390,8 @@
               "ta": "Kannada theriyumaa?",
               "note": "Swap the language name; the shape stays.",
               "ml": "ningalkku Malayalam ariyaamo?",
-              "te": "meeku Telugu vachaa?"
+              "te": "meeku Telugu vachaa?",
+              "bn": "Kannada janen?"
             },
             {
               "who": "you",
@@ -366,7 +401,8 @@
               "ta": "konjam. kathukittu irukken.",
               "hiF": "thodi. seekh rahi hoon.",
               "ml": "kurachu. njaan padikkunnund.",
-              "te": "konchem. nerchukuntunnaanu."
+              "te": "konchem. nerchukuntunnaanu.",
+              "bn": "Ektu ektu. Shikhchhi."
             },
             {
               "who": "you",
@@ -375,7 +411,8 @@
               "hi": "AC chala dijiye.",
               "ta": "AC podunga.",
               "ml": "AC ittaalum.",
-              "te": "AC veyyandi."
+              "te": "AC veyyandi.",
+              "bn": "AC-ta ektu chaliye din."
             },
             {
               "who": "you",
@@ -384,7 +421,8 @@
               "hi": "music thoda kam kijiye.",
               "ta": "music konjam kammi pannunga.",
               "ml": "music kurachu kurakkoo.",
-              "te": "music konchem tagginchandi."
+              "te": "music konchem tagginchandi.",
+              "bn": "Gaan-ta ektu komaben?"
             }
           ]
         },
@@ -398,7 +436,8 @@
               "hi": "flyover se chaliye.",
               "ta": "flyover mela ponga.",
               "ml": "flyover-il kayaroo.",
-              "te": "flyover meeda vellandi."
+              "te": "flyover meeda vellandi.",
+              "bn": "Flyover diye jan."
             },
             {
               "who": "you",
@@ -407,7 +446,8 @@
               "hi": "traffic hai. doosre raaste se chaliye.",
               "ta": "traffic irukku. vera road-la ponga.",
               "ml": "traffic und. vere road-il pokoo.",
-              "te": "traffic undi. vere road-lo vellandi."
+              "te": "traffic undi. vere road-lo vellandi.",
+              "bn": "Jam achhe. Onno rasta diye jan."
             },
             {
               "who": "you",
@@ -416,7 +456,8 @@
               "hi": "agle left pe chhod dijiye.",
               "ta": "adutha left-la vidunga.",
               "ml": "adutha left-il irakkoo.",
-              "te": "next left daggara dimpandi."
+              "te": "next left daggara dimpandi.",
+              "bn": "Porer bandiker more namiye din."
             },
             {
               "who": "you",
@@ -425,7 +466,8 @@
               "hi": "maine app pe pay kiya.",
               "ta": "app-la pay pannitten.",
               "ml": "njaan app-il pay cheythu.",
-              "te": "nenu app-lo pay chesaanu."
+              "te": "nenu app-lo pay chesaanu.",
+              "bn": "App-e taka diyechhi."
             },
             {
               "who": "them",
@@ -434,7 +476,8 @@
               "hi": "rating de dijiye sir.",
               "ta": "rating kudunga sir.",
               "ml": "oru rating thannaalum sir.",
-              "te": "rating ivvandi sir."
+              "te": "rating ivvandi sir.",
+              "bn": "Sir, ekta rating deben."
             },
             {
               "who": "you",
@@ -443,7 +486,8 @@
               "hi": "zaroor. dhyaan se chalaana.",
               "ta": "kandippa. paathu ponga.",
               "ml": "theerchayaayum. sookshichu pokoo.",
-              "te": "tappakunda. jaagrattaga vellandi."
+              "te": "tappakunda. jaagrattaga vellandi.",
+              "bn": "Nishchoy. Shabdhane chalaben."
             }
           ]
         }
@@ -466,7 +510,8 @@
               "hi": "kya loge?",
               "ta": "enna venum?",
               "ml": "enthu venam?",
-              "te": "em kaavaali?"
+              "te": "em kaavaali?",
+              "bn": "Ki neben?"
             },
             {
               "who": "you",
@@ -475,7 +520,8 @@
               "hi": "ek masala dosa aur ek filter coffee.",
               "ta": "oru masala dosai, oru filter coffee.",
               "ml": "oru masala dosa, oru filter coffee.",
-              "te": "oka masala dosa, oka filter coffee."
+              "te": "oka masala dosa, oka filter coffee.",
+              "bn": "Ekta masala dosa ar ekta filter coffee."
             },
             {
               "who": "you",
@@ -484,7 +530,8 @@
               "hi": "aaj ka special kya hai?",
               "ta": "innikki special enna?",
               "ml": "innu special enthaanu?",
-              "te": "eeroju special enti?"
+              "te": "eeroju special enti?",
+              "bn": "Aaj special ki achhe?"
             },
             {
               "who": "them",
@@ -493,7 +540,8 @@
               "hi": "aaj bisi bele bath achha hai.",
               "ta": "innikki bisi bele bath nalla irukku.",
               "ml": "innu bisi bele bath nalla und.",
-              "te": "eeroju bisi bele bath baagundi."
+              "te": "eeroju bisi bele bath baagundi.",
+              "bn": "Aaj bisi bele bath bhalo achhe."
             },
             {
               "who": "you",
@@ -502,7 +550,8 @@
               "hi": "teekha hai?",
               "ta": "kaaram-aa?",
               "ml": "ithinu erivu undo?",
-              "te": "kaaram untundaa?"
+              "te": "kaaram untundaa?",
+              "bn": "Jhal ki?"
             },
             {
               "who": "you",
@@ -511,7 +560,8 @@
               "hi": "kam teekha.",
               "ta": "kaaram kammi.",
               "ml": "erivu kuravu mathi.",
-              "te": "kaaram takkuva veyyandi."
+              "te": "kaaram takkuva veyyandi.",
+              "bn": "Jhal ektu kom deben."
             },
             {
               "who": "you",
@@ -520,7 +570,8 @@
               "hi": "bina pyaaz.",
               "ta": "vengaayam vendaam.",
               "ml": "savaala venda.",
-              "te": "ullipaaya vaddu."
+              "te": "ullipaaya vaddu.",
+              "bn": "Peyaj chhara."
             },
             {
               "who": "you",
@@ -529,7 +580,8 @@
               "hi": "yeh veg hai?",
               "ta": "idhu veg-aa?",
               "ml": "ithu veg aano?",
-              "te": "idi veg-aa?"
+              "te": "idi veg-aa?",
+              "bn": "Eta ki niramish?"
             }
           ]
         },
@@ -543,7 +595,8 @@
               "hi": "thoda aur sambar dijiye.",
               "ta": "innum konjam sambar kudunga.",
               "ml": "kurachu koodi saambaar thaaroo.",
-              "te": "inkonchem saambaar veyyandi."
+              "te": "inkonchem saambaar veyyandi.",
+              "bn": "Aro ektu sambar deben?"
             },
             {
               "who": "you",
@@ -552,7 +605,8 @@
               "hi": "paani dijiye.",
               "ta": "thanni kudunga.",
               "ml": "vellam thaaroo.",
-              "te": "neellu ivvandi."
+              "te": "neellu ivvandi.",
+              "bn": "Ektu jol deben?"
             },
             {
               "who": "them",
@@ -561,7 +615,8 @@
               "hi": "aur kuchh?",
               "ta": "vera edhaavadhu venumaa?",
               "ml": "vere enthenkilum venam?",
-              "te": "inkaa emanna kaavaalaa?"
+              "te": "inkaa emanna kaavaalaa?",
+              "bn": "Ar kichhu?"
             },
             {
               "who": "you",
@@ -570,7 +625,8 @@
               "hi": "ek aur coffee.",
               "ta": "innoru coffee.",
               "ml": "oru coffee koodi.",
-              "te": "inko coffee."
+              "te": "inko coffee.",
+              "bn": "Aro ekta coffee."
             },
             {
               "who": "you",
@@ -579,7 +635,8 @@
               "hi": "bahut tasty tha.",
               "ta": "romba tasty-aa irundhuchu.",
               "ml": "valare ruchiyaayirunnu.",
-              "te": "chaala ruchiga undi."
+              "te": "chaala ruchiga undi.",
+              "bn": "Khub bhalo khete chhilo."
             }
           ]
         },
@@ -593,7 +650,8 @@
               "hi": "bill dijiye.",
               "ta": "bill kudunga.",
               "ml": "bill thaaroo.",
-              "te": "bill ivvandi."
+              "te": "bill ivvandi.",
+              "bn": "Bill-ta din."
             },
             {
               "who": "them",
@@ -602,7 +660,8 @@
               "hi": "cash ya card?",
               "ta": "cash-aa card-aa?",
               "ml": "cash aano card aano?",
-              "te": "cash-aa, card-aa?"
+              "te": "cash-aa, card-aa?",
+              "bn": "Cash na card?"
             },
             {
               "who": "you",
@@ -611,7 +670,8 @@
               "hi": "UPI.",
               "ta": "UPI.",
               "ml": "UPI.",
-              "te": "UPI."
+              "te": "UPI.",
+              "bn": "UPI."
             },
             {
               "who": "you",
@@ -620,7 +680,8 @@
               "hi": "ek dosa parcel kar dijiye.",
               "ta": "oru dosai parcel pannunga.",
               "ml": "oru dosa parcel cheyyoo.",
-              "te": "oka dosa parcel cheyyandi."
+              "te": "oka dosa parcel cheyyandi.",
+              "bn": "Ekta dosa parcel kore deben."
             }
           ]
         }
@@ -643,7 +704,8 @@
               "hi": "ek chicken biryani, ek mutton biryani.",
               "ta": "oru chicken biryani, oru mutton biryani.",
               "ml": "oru chicken biryani, oru mutton biryani.",
-              "te": "oka chicken biryani, oka mutton biryani."
+              "te": "oka chicken biryani, oka mutton biryani.",
+              "bn": "Ekta chicken biryani, ekta mutton biryani."
             },
             {
               "who": "them",
@@ -652,7 +714,8 @@
               "hi": "half ya full?",
               "ta": "half-aa full-aa?",
               "ml": "half aano full aano?",
-              "te": "half-aa, full-aa?"
+              "te": "half-aa, full-aa?",
+              "bn": "Half na full?"
             },
             {
               "who": "you",
@@ -661,7 +724,8 @@
               "hi": "full, extra raita ke saath.",
               "ta": "full, extra raita kooda.",
               "ml": "full, extra raitha koode.",
-              "te": "full, extra raita kooda."
+              "te": "full, extra raita kooda.",
+              "bn": "Full, shonge ektu beshi raita."
             },
             {
               "who": "you",
@@ -670,7 +734,8 @@
               "hi": "ek plate kitne ka?",
               "ta": "oru plate evlo?",
               "ml": "oru plate ethrayaanu?",
-              "te": "oka plate entha?"
+              "te": "oka plate entha?",
+              "bn": "Ek plate koto?"
             },
             {
               "who": "them",
@@ -679,7 +744,8 @@
               "hi": "do sau bees.",
               "ta": "irunooru irubadhu.",
               "ml": "irunooru irupathu.",
-              "te": "rendu vandala iravai."
+              "te": "rendu vandala iravai.",
+              "bn": "Dusho kuri taka."
             },
             {
               "who": "you",
@@ -688,7 +754,8 @@
               "hi": "bahut teekha hai?",
               "ta": "romba kaaram-aa?",
               "ml": "nalla erivu undo?",
-              "te": "chaala kaaramgaa untundaa?"
+              "te": "chaala kaaramgaa untundaa?",
+              "bn": "Khub jhal?"
             },
             {
               "who": "them",
@@ -697,7 +764,8 @@
               "hi": "medium teekha.",
               "ta": "medium kaaram.",
               "ml": "medium erivu.",
-              "te": "medium kaaram."
+              "te": "medium kaaram.",
+              "bn": "Majhari jhal."
             },
             {
               "who": "you",
@@ -706,7 +774,8 @@
               "hi": "boneless dijiye.",
               "ta": "boneless kudunga.",
               "ml": "boneless thaaroo.",
-              "te": "boneless ivvandi."
+              "te": "boneless ivvandi.",
+              "bn": "Boneless deben."
             },
             {
               "who": "you",
@@ -715,7 +784,8 @@
               "hi": "ek Coke bhi daal do.",
               "ta": "oru Coke-um podunga.",
               "ml": "oru Coke koodi edukkoo.",
-              "te": "oka Coke kooda veyyandi."
+              "te": "oka Coke kooda veyyandi.",
+              "bn": "Ekta Coke-o din."
             }
           ]
         },
@@ -729,7 +799,8 @@
               "hi": "parcel, do logon ke liye.",
               "ta": "parcel, rendu peruku.",
               "ml": "parcel, randu perkku.",
-              "te": "parcel, iddariki."
+              "te": "parcel, iddariki.",
+              "bn": "Dujoner jonno parcel."
             },
             {
               "who": "you",
@@ -738,7 +809,8 @@
               "hi": "kitna time lagega?",
               "ta": "evlo neram aagum?",
               "ml": "ethra samayam edukkum?",
-              "te": "entha sepu padutundi?"
+              "te": "entha sepu padutundi?",
+              "bn": "Kotokkhon lagbe?"
             },
             {
               "who": "them",
@@ -747,7 +819,8 @@
               "hi": "das minute. baithiye.",
               "ta": "patthu nimisham. ukkaarunga.",
               "ml": "patthu nimisham. irikkoo.",
-              "te": "padi nimishaalu. koorchondi."
+              "te": "padi nimishaalu. koorchondi.",
+              "bn": "Dosh minute. Boshun."
             },
             {
               "who": "you",
@@ -756,7 +829,8 @@
               "hi": "payment kahaan karna hai?",
               "ta": "enga pay pannanum?",
               "ml": "njaan evide pay cheyyanam?",
-              "te": "ekkada pay cheyyaali?"
+              "te": "ekkada pay cheyyaali?",
+              "bn": "Taka kothay debo?"
             },
             {
               "who": "them",
@@ -765,7 +839,8 @@
               "hi": "counter pe.",
               "ta": "counter-la.",
               "ml": "counter-il.",
-              "te": "counter daggara."
+              "te": "counter daggara.",
+              "bn": "Counter-e."
             },
             {
               "who": "you",
@@ -774,7 +849,8 @@
               "hi": "shukriya, khushboo bahut achhi hai.",
               "ta": "thanks, vaasanai nalla irukku.",
               "ml": "thanks, nalla manam und.",
-              "te": "thanks, vaasana chaala baagundi."
+              "te": "thanks, vaasana chaala baagundi.",
+              "bn": "Dhonnobad, darun gondho!"
             }
           ]
         }
@@ -797,7 +873,8 @@
               "hi": "doodh hai?",
               "ta": "paal irukkaa?",
               "ml": "paal undo?",
-              "te": "paalu unnaayaa?"
+              "te": "paalu unnaayaa?",
+              "bn": "Dudh achhe?"
             },
             {
               "who": "you",
@@ -806,7 +883,8 @@
               "hi": "ek kilo chaawal, aadha kilo cheeni.",
               "ta": "oru kilo arisi, arai kilo sakkarai.",
               "ml": "oru kilo ari, ara kilo panchasaara.",
-              "te": "oka kilo biyyam, ara kilo chakkera."
+              "te": "oka kilo biyyam, ara kilo chakkera.",
+              "bn": "Ek kilo chal, adha kilo chini."
             },
             {
               "who": "you",
@@ -815,7 +893,8 @@
               "hi": "yeh kitne ka hai?",
               "ta": "idhu evlo?",
               "ml": "ithu ethrayaanu?",
-              "te": "idi entha?"
+              "te": "idi entha?",
+              "bn": "Eta koto?"
             },
             {
               "who": "them",
@@ -824,7 +903,8 @@
               "hi": "aur kuchh?",
               "ta": "vera edhaavadhu venumaa?",
               "ml": "vere enthenkilum venam?",
-              "te": "inkaa emanna kaavaalaa?"
+              "te": "inkaa emanna kaavaalaa?",
+              "bn": "Ar kichhu?"
             },
             {
               "who": "you",
@@ -833,7 +913,8 @@
               "hi": "bas itna hi.",
               "ta": "avlodhaan.",
               "ml": "athu mathi.",
-              "te": "anthe."
+              "te": "anthe.",
+              "bn": "Ei porjontoi."
             },
             {
               "who": "you",
@@ -842,7 +923,8 @@
               "hi": "thaili dijiye.",
               "ta": "cover kudunga.",
               "ml": "oru cover thaaroo.",
-              "te": "oka cover ivvandi."
+              "te": "oka cover ivvandi.",
+              "bn": "Ekta bag deben?"
             },
             {
               "who": "you",
@@ -852,7 +934,8 @@
               "ta": "UPI-la kudukkuren.",
               "hiF": "UPI se de doongi.",
               "ml": "njaan UPI-il tharaam.",
-              "te": "UPI-lo istaanu."
+              "te": "UPI-lo istaanu.",
+              "bn": "UPI-te debo."
             }
           ]
         }
@@ -875,7 +958,8 @@
               "hi": "tamaatar kilo kitna?",
               "ta": "thakkaali kilo evlo?",
               "ml": "thakkaali kilo ethrayaanu?",
-              "te": "tamaata kilo entha?"
+              "te": "tamaata kilo entha?",
+              "bn": "Tomato koto kore kilo?"
             },
             {
               "who": "them",
@@ -884,7 +968,8 @@
               "hi": "chaalees.",
               "ta": "naapadhu.",
               "ml": "naalpathu roopa.",
-              "te": "nalabhai roopaayalu."
+              "te": "nalabhai roopaayalu.",
+              "bn": "Chollish taka."
             },
             {
               "who": "you",
@@ -893,7 +978,8 @@
               "hi": "taaze hain?",
               "ta": "fresh-aa?",
               "ml": "ithu fresh aano?",
-              "te": "ivi fresh-aa?"
+              "te": "ivi fresh-aa?",
+              "bn": "Egulo taja to?"
             },
             {
               "who": "them",
@@ -902,7 +988,8 @@
               "hi": "aaj subah aaye.",
               "ta": "innikki kaalaila vandhuchu.",
               "ml": "innu raavile vannathaanu.",
-              "te": "eeroju podduna vachaayi."
+              "te": "eeroju podduna vachaayi.",
+              "bn": "Aaj shokale eshechhe."
             },
             {
               "who": "you",
@@ -911,7 +998,8 @@
               "hi": "aadha kilo dijiye.",
               "ta": "arai kilo kudunga.",
               "ml": "ara kilo thaaroo.",
-              "te": "ara kilo ivvandi."
+              "te": "ara kilo ivvandi.",
+              "bn": "Adha kilo din."
             },
             {
               "who": "you",
@@ -920,7 +1008,8 @@
               "hi": "thoda kam kijiye.",
               "ta": "konjam kammi pannunga.",
               "ml": "kurachu kurakkoo.",
-              "te": "konchem tagginchandi."
+              "te": "konchem tagginchandi.",
+              "bn": "Ektu koman."
             },
             {
               "who": "them",
@@ -929,7 +1018,8 @@
               "hi": "fixed rate hai sir.",
               "ta": "fixed rate sir.",
               "ml": "fixed rate aanu sir.",
-              "te": "fixed rate sir."
+              "te": "fixed rate sir.",
+              "bn": "Dam bandha, sir."
             },
             {
               "who": "you",
@@ -938,7 +1028,8 @@
               "hi": "theek hai, ek kilo dijiye.",
               "ta": "sari, oru kilo kudunga.",
               "ml": "shari, ennal oru kilo thaaroo.",
-              "te": "sare, aithe oka kilo ivvandi."
+              "te": "sare, aithe oka kilo ivvandi.",
+              "bn": "Achchha, tahole ek kilo din."
             }
           ]
         }
@@ -961,7 +1052,8 @@
               "hi": "sir, order aaya hai. ghar kahaan hai?",
               "ta": "sir, order vandhuchu. veedu enga?",
               "ml": "sir, ningalude order vannu. veedu evideyaanu?",
-              "te": "sir, mee order vachindi. illu ekkada?"
+              "te": "sir, mee order vachindi. illu ekkada?",
+              "bn": "Sir, apnar order. Barita kothay?"
             },
             {
               "who": "you",
@@ -970,7 +1062,8 @@
               "hi": "doosri manzil. upar aa jaaiye.",
               "ta": "rendaavadhu floor. mela vaanga.",
               "ml": "randaam floor. mukalilekku varoo.",
-              "te": "second floor. paiki raandi."
+              "te": "second floor. paiki raandi.",
+              "bn": "Dotolay. Opore ashun."
             },
             {
               "who": "you",
@@ -979,7 +1072,8 @@
               "hi": "gate pe rakh dijiye.",
               "ta": "gate-la vechudunga.",
               "ml": "gate-il vechittu pokoo.",
-              "te": "gate daggara pettandi."
+              "te": "gate daggara pettandi.",
+              "bn": "Gate-e rekhe din."
             },
             {
               "who": "them",
@@ -988,7 +1082,8 @@
               "hi": "OTP bataiye.",
               "ta": "OTP sollunga.",
               "ml": "OTP parayoo.",
-              "te": "OTP cheppandi."
+              "te": "OTP cheppandi.",
+              "bn": "OTP-ta ektu bolben?"
             },
             {
               "who": "you",
@@ -998,7 +1093,8 @@
               "ta": "oru nimisham, keezha varen.",
               "hiF": "ek minute, neeche aa rahi hoon.",
               "ml": "oru nimisham, njaan thaazhottu varunnu.",
-              "te": "oka nimisham, kindiki vastunnaanu."
+              "te": "oka nimisham, kindiki vastunnaanu.",
+              "bn": "Ek minute, niche namchhi."
             },
             {
               "who": "you",
@@ -1007,7 +1103,8 @@
               "hi": "shukriya. dhyaan se jaana.",
               "ta": "thanks. paathu ponga.",
               "ml": "thanks. sookshikkoo.",
-              "te": "thanks. jaagratta."
+              "te": "thanks. jaagratta.",
+              "bn": "Dhonnobad. Bhalo thakben."
             }
           ]
         }
@@ -1030,7 +1127,8 @@
               "hi": "kal se sar dard hai.",
               "ta": "nethula irundhu thala vali.",
               "ml": "innale muthal thala vedana und.",
-              "te": "ninna nunchi tala noppi undi."
+              "te": "ninna nunchi tala noppi undi.",
+              "bn": "Gotokal theke matha byatha korchhe."
             },
             {
               "who": "you",
@@ -1039,7 +1137,8 @@
               "hi": "bukhaar hai.",
               "ta": "kaaichal irukku.",
               "ml": "enikku pani und.",
-              "te": "naaku jwaram undi."
+              "te": "naaku jwaram undi.",
+              "bn": "Amar jor hoyechhe."
             },
             {
               "who": "them",
@@ -1048,7 +1147,8 @@
               "hi": "kab se?",
               "ta": "eppo irundhu?",
               "ml": "eppo muthal?",
-              "te": "eppati nunchi?"
+              "te": "eppati nunchi?",
+              "bn": "Kobe theke?"
             },
             {
               "who": "them",
@@ -1057,7 +1157,8 @@
               "hi": "koi allergy hai?",
               "ta": "allergy irukkaa?",
               "ml": "enthenkilum allergy undo?",
-              "te": "emanna allergy undaa?"
+              "te": "emanna allergy undaa?",
+              "bn": "Kono allergy achhe?"
             },
             {
               "who": "you",
@@ -1066,7 +1167,8 @@
               "hi": "koi allergy nahin.",
               "ta": "allergy illa.",
               "ml": "allergy illa.",
-              "te": "allergy ledu."
+              "te": "allergy ledu.",
+              "bn": "Allergy nei."
             },
             {
               "who": "them",
@@ -1075,7 +1177,8 @@
               "hi": "khaane ke baad ek goli, din mein do baar.",
               "ta": "saapaadu aprom oru tablet, oru naalaikku rendu thadava.",
               "ml": "bhakshanam kazhinju oru tablet, divasam randu nerram.",
-              "te": "tinnaaka oka tablet, rojuki rendu saarlu."
+              "te": "tinnaaka oka tablet, rojuki rendu saarlu.",
+              "bn": "Khabar por ekta tablet, dine dubar."
             }
           ]
         },
@@ -1089,7 +1192,8 @@
               "hi": "yeh dawa dijiye.",
               "ta": "indha maruntha kudunga.",
               "ml": "ee marunnu thaaroo.",
-              "te": "ee mandu ivvandi."
+              "te": "ee mandu ivvandi.",
+              "bn": "Ei oshudh-ta din."
             },
             {
               "who": "you",
@@ -1098,7 +1202,8 @@
               "hi": "khaansi ka syrup hai?",
               "ta": "irumal syrup irukkaa?",
               "ml": "chuma syrup undo?",
-              "te": "daggu syrup undaa?"
+              "te": "daggu syrup undaa?",
+              "bn": "Kashir syrup achhe?"
             },
             {
               "who": "you",
@@ -1107,7 +1212,8 @@
               "hi": "din mein kitni baar?",
               "ta": "oru naalaikku ethana thadava?",
               "ml": "divasam ethra nerram?",
-              "te": "rojuki enni saarlu?"
+              "te": "rojuki enni saarlu?",
+              "bn": "Dine kotobar?"
             }
           ]
         }
@@ -1130,7 +1236,8 @@
               "hi": "nal leak ho raha hai.",
               "ta": "tap leak aagudhu.",
               "ml": "tap leak aakunnund.",
-              "te": "tap leak avutondi."
+              "te": "tap leak avutondi.",
+              "bn": "Kol theke jol porchhe."
             },
             {
               "who": "you",
@@ -1139,7 +1246,8 @@
               "hi": "subah se paani nahin hai.",
               "ta": "kaalaila irundhu thanni illa.",
               "ml": "raavile muthal vellam illa.",
-              "te": "podduna nunchi neellu levu."
+              "te": "podduna nunchi neellu levu.",
+              "bn": "Shokal theke jol nei."
             },
             {
               "who": "you",
@@ -1148,7 +1256,8 @@
               "hi": "koi bhej dijiye theek karne ke liye.",
               "ta": "yaaraavadhu anuppunga repair panna.",
               "ml": "aarenkilum vittu repair cheyyikkoo.",
-              "te": "evarinaina pampinchi repair cheyyinchandi."
+              "te": "evarinaina pampinchi repair cheyyinchandi.",
+              "bn": "Sharate kauke pathan."
             },
             {
               "who": "them",
@@ -1157,7 +1266,8 @@
               "hi": "room theek hai?",
               "ta": "room sari irukkaa?",
               "ml": "room vere kuzhappam illalle?",
-              "te": "room-lo inkem problem ledu kadaa?"
+              "te": "room-lo inkem problem ledu kadaa?",
+              "bn": "Baki shob thik achhe ghore?"
             },
             {
               "who": "you",
@@ -1167,7 +1277,8 @@
               "ta": "naalaikku rent kudukkuren.",
               "hiF": "kal rent de doongi.",
               "ml": "njaan naale vaadaka tharaam.",
-              "te": "repu rent istaanu."
+              "te": "repu rent istaanu.",
+              "bn": "Kal bhara debo."
             }
           ]
         },
@@ -1181,7 +1292,8 @@
               "hi": "namaste. ghar mein sab kaise hain?",
               "ta": "vanakkam. veetula ellaarum eppadi irukkaanga?",
               "ml": "namaskaram. veettil ellaavarkkum sukham aano?",
-              "te": "namaskaaram. intlo andaru baagunnaaraa?"
+              "te": "namaskaaram. intlo andaru baagunnaaraa?",
+              "bn": "Shuprobhat. Barite shobai kemon achhen?"
             },
             {
               "who": "you",
@@ -1190,7 +1302,8 @@
               "hi": "sab theek hain. aap kaise hain?",
               "ta": "ellaarum nalla irukkaanga. neenga eppadi irukkeenga?",
               "ml": "ellaavarkkum sukham, thanks. ningalkko?",
-              "te": "andaru baagunnaaru, thanks. meeru?"
+              "te": "andaru baagunnaaru, thanks. meeru?",
+              "bn": "Shobai bhalo, dhonnobad. Apni?"
             },
             {
               "who": "you",
@@ -1199,7 +1312,8 @@
               "hi": "sorry, music zyada tez tha kya?",
               "ta": "sorry, music romba saththama irundhuchaa?",
               "ml": "sorry, music kooduthal urakke aayirunno?",
-              "te": "sorry, music chaala gattigaa vinipinchindaa?"
+              "te": "sorry, music chaala gattigaa vinipinchindaa?",
+              "bn": "Dukhkhito, gaan-ta ki khub jore bajchhilo?"
             },
             {
               "who": "them",
@@ -1208,7 +1322,8 @@
               "hi": "koi baat nahin.",
               "ta": "onnum problem illa.",
               "ml": "oru kuzhappavum illa.",
-              "te": "em problem ledu."
+              "te": "em problem ledu.",
+              "bn": "Kono oshubidha nei."
             }
           ]
         }
@@ -1231,7 +1346,8 @@
               "hi": "check-in counter kahaan hai?",
               "ta": "check-in counter enga?",
               "ml": "check-in counter evideyaanu?",
-              "te": "check-in counter ekkada undi?"
+              "te": "check-in counter ekkada undi?",
+              "bn": "Check-in counter kothay?"
             },
             {
               "who": "them",
@@ -1240,7 +1356,8 @@
               "hi": "passport aur ticket dijiye.",
               "ta": "passport, ticket kudunga.",
               "ml": "passport-um ticket-um thaaroo.",
-              "te": "passport, ticket ivvandi."
+              "te": "passport, ticket ivvandi.",
+              "bn": "Passport ar ticket din."
             },
             {
               "who": "you",
@@ -1249,7 +1366,8 @@
               "hi": "window seat dijiye.",
               "ta": "window seat kudunga.",
               "ml": "window seat thaaroo.",
-              "te": "window seat ivvandi."
+              "te": "window seat ivvandi.",
+              "bn": "Janlar dhare seat deben?"
             },
             {
               "who": "them",
@@ -1258,7 +1376,8 @@
               "hi": "check-in ka bag hai?",
               "ta": "check-in bag irukkaa?",
               "ml": "check-in cheyyaan bag undo?",
-              "te": "check-in cheyyadaaniki bag undaa?"
+              "te": "check-in cheyyadaaniki bag undaa?",
+              "bn": "Check-in korar bag achhe?"
             },
             {
               "who": "you",
@@ -1267,7 +1386,8 @@
               "hi": "ek bag.",
               "ta": "oru bag.",
               "ml": "oru bag.",
-              "te": "oka bag."
+              "te": "oka bag.",
+              "bn": "Ekta bag."
             },
             {
               "who": "you",
@@ -1276,7 +1396,8 @@
               "hi": "kaun sa gate?",
               "ta": "endha gate?",
               "ml": "ethu gate?",
-              "te": "ye gate?"
+              "te": "ye gate?",
+              "bn": "Kon gate?"
             },
             {
               "who": "you",
@@ -1285,7 +1406,8 @@
               "hi": "flight time pe hai?",
               "ta": "flight time-ku irukkaa?",
               "ml": "flight samayathinu undo?",
-              "te": "flight on time-aa?"
+              "te": "flight on time-aa?",
+              "bn": "Flight ki shomoymoto chharbe?"
             }
           ]
         }
@@ -1308,7 +1430,8 @@
               "hi": "main kaise madad karoon?",
               "ta": "enna help venum?",
               "ml": "enthu help venam?",
-              "te": "cheppandi, em help kaavaali?"
+              "te": "cheppandi, em help kaavaali?",
+              "bn": "Kibhabe shahajjo korte pari?"
             },
             {
               "who": "you",
@@ -1317,7 +1440,8 @@
               "hi": "mera internet kaam nahin kar raha.",
               "ta": "internet velai seiyala.",
               "ml": "ente internet work cheyyunnilla.",
-              "te": "naa internet pani cheyyatledu."
+              "te": "naa internet pani cheyyatledu.",
+              "bn": "Amar internet cholchhe na."
             },
             {
               "who": "them",
@@ -1326,7 +1450,8 @@
               "hi": "kab se?",
               "ta": "eppo irundhu?",
               "ml": "eppo muthal?",
-              "te": "eppati nunchi?"
+              "te": "eppati nunchi?",
+              "bn": "Kobe theke?"
             },
             {
               "who": "you",
@@ -1335,7 +1460,8 @@
               "hi": "aaj subah se.",
               "ta": "innikki kaalaila irundhu.",
               "ml": "innu raavile muthal.",
-              "te": "eeroju podduna nunchi."
+              "te": "eeroju podduna nunchi.",
+              "bn": "Aaj shokal theke."
             },
             {
               "who": "them",
@@ -1344,7 +1470,8 @@
               "hi": "apna number bataiye.",
               "ta": "unga number sollunga.",
               "ml": "ningalude number parayoo.",
-              "te": "mee number cheppandi."
+              "te": "mee number cheppandi.",
+              "bn": "Apnar number-ta bolun."
             },
             {
               "who": "you",
@@ -1353,7 +1480,8 @@
               "hi": "aaj hi kisi ko bhej dijiye.",
               "ta": "innikke yaaraavadhu anuppunga.",
               "ml": "innu thanne aarenkilum vidoo.",
-              "te": "eeroje evarinaina pampandi."
+              "te": "eeroje evarinaina pampandi.",
+              "bn": "Aaj-i kauke pathan."
             },
             {
               "who": "you",
@@ -1362,7 +1490,8 @@
               "hi": "dheere boliye.",
               "ta": "medhuva pesunga.",
               "ml": "kurachu pathukke parayoo.",
-              "te": "konchem nemmadiga cheppandi."
+              "te": "konchem nemmadiga cheppandi.",
+              "bn": "Ektu dhire bolun."
             }
           ]
         }
@@ -1385,7 +1514,8 @@
               "hi": "haircut. side chhote.",
               "ta": "haircut. side-la short.",
               "ml": "haircut venam. side pathukke cheriyathaakkoo.",
-              "te": "haircut kaavaali. side-lo short cheyyandi."
+              "te": "haircut kaavaali. side-lo short cheyyandi.",
+              "bn": "Chul katbo. Duto pash chhoto kore din."
             },
             {
               "who": "them",
@@ -1394,7 +1524,8 @@
               "hi": "kitna kaatun?",
               "ta": "evlo cut pannanum?",
               "ml": "ethra murikkanam?",
-              "te": "entha cut cheyyaali?"
+              "te": "entha cut cheyyaali?",
+              "bn": "Kotota katbo?"
             },
             {
               "who": "you",
@@ -1403,7 +1534,8 @@
               "hi": "thoda sa.",
               "ta": "konjam mattum.",
               "ml": "kurachu mathram.",
-              "te": "konchem maatrame."
+              "te": "konchem maatrame.",
+              "bn": "Ektukhani."
             },
             {
               "who": "you",
@@ -1412,7 +1544,8 @@
               "hi": "shave bhi.",
               "ta": "shave-um.",
               "ml": "shave-um venam.",
-              "te": "shave kooda."
+              "te": "shave kooda.",
+              "bn": "Dari-o kamiye din."
             },
             {
               "who": "them",
@@ -1421,7 +1554,8 @@
               "hi": "ho gaya sir. dekh lijiye.",
               "ta": "aachu sir. paarunga.",
               "ml": "kazhinju sir. onnu nokkoo.",
-              "te": "ayipoyindi sir. okasaari choodandi."
+              "te": "ayipoyindi sir. okasaari choodandi.",
+              "bn": "Hoye gechhe, sir. Dekhe nin."
             },
             {
               "who": "you",
@@ -1430,7 +1564,8 @@
               "hi": "bahut achha. kitna hua?",
               "ta": "romba nalla irukku. evlo?",
               "ml": "valare nalla und. ethrayaanu?",
-              "te": "chaala baagundi. entha?"
+              "te": "chaala baagundi. entha?",
+              "bn": "Khub bhalo. Koto holo?"
             }
           ]
         }
@@ -1453,7 +1588,8 @@
               "hi": "aaj hum major scale seekhenge.",
               "ta": "innikki naama major scale kathukkalaam.",
               "ml": "innu namukku major scale padikkaam.",
-              "te": "eeroju manam major scale nerchukundaam."
+              "te": "eeroju manam major scale nerchukundaam.",
+              "bn": "Aaj amra major scale shikhbo."
             },
             {
               "who": "you",
@@ -1462,7 +1598,8 @@
               "hi": "major scale mein saat sur hote hain.",
               "ta": "major scale-la ezhu swaram irukku.",
               "ml": "oru major scale-il ezhu swaram und.",
-              "te": "major scale-lo edu swaraalu untaayi."
+              "te": "major scale-lo edu swaraalu untaayi.",
+              "bn": "Major scale-e shaat-ta shwor achhe."
             },
             {
               "who": "you",
@@ -1471,7 +1608,8 @@
               "hi": "Sa Re Ga Ma Pa Dha Ni, phir se Sa.",
               "ta": "Sa Re Ga Ma Pa Dha Ni, apram thirumba Sa.",
               "ml": "Sa Re Ga Ma Pa Dha Ni, pinne veendum Sa.",
-              "te": "Sa Re Ga Ma Pa Dha Ni, tarvaata malli Sa."
+              "te": "Sa Re Ga Ma Pa Dha Ni, tarvaata malli Sa.",
+              "bn": "Sa Re Ga Ma Pa Dha Ni, tarpor abar Sa."
             },
             {
               "who": "you",
@@ -1481,7 +1619,8 @@
               "ta": "pattern: full, full, half, full, full, full, half.",
               "note": "Musicians in all three cities say full step and half step in English.",
               "ml": "pattern ithaanu: full, full, half, full, full, full, half.",
-              "te": "pattern idi: full, full, half, full, full, full, half."
+              "te": "pattern idi: full, full, half, full, full, full, half.",
+              "bn": "Dhapgulo holo whole, whole, half, whole, whole, whole, half."
             },
             {
               "who": "you",
@@ -1490,7 +1629,8 @@
               "hi": "fark suno.",
               "ta": "difference kelunga.",
               "ml": "vyathyaasam kelkkoo.",
-              "te": "teda vinandi."
+              "te": "teda vinandi.",
+              "bn": "Tophat-ta shono."
             }
           ]
         },
@@ -1504,7 +1644,8 @@
               "hi": "C se bajaiye.",
               "ta": "C-la irundhu vaasinga.",
               "ml": "C-yil ninnu vaayikkoo.",
-              "te": "C nunchi vaayinchandi."
+              "te": "C nunchi vaayinchandi.",
+              "bn": "C theke bajao."
             },
             {
               "who": "you",
@@ -1513,7 +1654,8 @@
               "hi": "ab gaao. Sa.",
               "ta": "ippo paadunga. Sa.",
               "ml": "ippo athu paadoo. Sa.",
-              "te": "ippudu paadandi. Sa."
+              "te": "ippudu paadandi. Sa.",
+              "bn": "Ebar gao. Sa."
             },
             {
               "who": "you",
@@ -1522,7 +1664,8 @@
               "hi": "thoda neeche hai. thoda upar gaao.",
               "ta": "konjam keezha irukku. konjam mela paadunga.",
               "ml": "ningalude pitch kurachu thaazhe aanu. kurachu mukalilekku pokoo.",
-              "te": "mee pitch konchem kinda undi. konchem paiki vellandi."
+              "te": "mee pitch konchem kinda undi. konchem paiki vellandi.",
+              "bn": "Tomar shur ektu niche. Ektu opore jao."
             },
             {
               "who": "you",
@@ -1531,7 +1674,8 @@
               "hi": "achha. ab poora scale.",
               "ta": "nalla irukku. ippo full scale.",
               "ml": "nalla und. ippo full scale.",
-              "te": "baagundi. ippudu motham scale."
+              "te": "baagundi. ippudu motham scale.",
+              "bn": "Besh. Ebar puro scale-ta."
             },
             {
               "who": "you",
@@ -1540,7 +1684,8 @@
               "hi": "major khush lagta hai, minor udaas lagta hai.",
               "ta": "major santhoshama irukku, minor sad-aa irukku.",
               "ml": "major santhosham pole, minor sangham pole kelkkum.",
-              "te": "major santoshamgaa, minor baadhagaa vinipistundi."
+              "te": "major santoshamgaa, minor baadhagaa vinipistundi.",
+              "bn": "Major shunle anondo lage, minor shunle mon kharap lage."
             },
             {
               "who": "you",
@@ -1549,7 +1694,8 @@
               "hi": "ek baar aur, thoda dheere.",
               "ta": "innoru thadava, konjam medhuva.",
               "ml": "onnu koodi, kurachu pathukke.",
-              "te": "inkosaari, konchem nemmadiga."
+              "te": "inkosaari, konchem nemmadiga.",
+              "bn": "Arekbar, ektu dhire."
             }
           ]
         },
@@ -1563,7 +1709,8 @@
               "hi": "ise major kyun kehte hain?",
               "ta": "major-nu aen solraanga?",
               "ml": "ithinu major ennu enthinaanu parayunnathu?",
-              "te": "deenni major ani enduku antaaru?"
+              "te": "deenni major ani enduku antaaru?",
+              "bn": "Major bole keno?"
             },
             {
               "who": "them",
@@ -1572,7 +1719,8 @@
               "hi": "yeh kaun sa sur hai?",
               "ta": "idhu endha swaram?",
               "ml": "ithu ethu swaram aanu?",
-              "te": "idi ye swaram?"
+              "te": "idi ye swaram?",
+              "bn": "Eta kon shwor?"
             },
             {
               "who": "them",
@@ -1581,7 +1729,8 @@
               "hi": "kya main guitar pe baja sakta hoon?",
               "ta": "guitar-la vaasikkalaamaa?",
               "ml": "ithu guitar-il vaayikkaamo?",
-              "te": "deenni guitar meeda vaayinchachaa?"
+              "te": "deenni guitar meeda vaayinchachaa?",
+              "bn": "Ami ki guitar-e bajate pari?"
             },
             {
               "who": "them",
@@ -1590,7 +1739,8 @@
               "hi": "ek baar aur bajaaenge?",
               "ta": "innoru thadava vaasippeengalaa?",
               "ml": "onnu koodi vaayikkaamo?",
-              "te": "inkosaari vaayistaaraa?"
+              "te": "inkosaari vaayistaaraa?",
+              "bn": "Arekbar bajaben?"
             },
             {
               "who": "you",
@@ -1599,7 +1749,8 @@
               "hi": "haan, zaroor. suno.",
               "ta": "aama, kandippa. kelunga.",
               "ml": "athe, theerchayaayum. kelkkoo.",
-              "te": "avunu, tappakunda. vinandi."
+              "te": "avunu, tappakunda. vinandi.",
+              "bn": "Haan, nishchoy. Shono."
             }
           ]
         }
@@ -1622,7 +1773,8 @@
               "hi": "fifth ka matlab paanch sur upar.",
               "ta": "fifth-na anju swaram mela.",
               "ml": "oru fifth ennathu anchu swaram mukalil aanu.",
-              "te": "fifth ante aidu swaraalu paiki."
+              "te": "fifth ante aidu swaraalu paiki.",
+              "bn": "Panchta shwor gunle fifth pabe."
             },
             {
               "who": "you",
@@ -1631,7 +1783,8 @@
               "hi": "C se paanch sur upar jaao. voh G hai.",
               "ta": "C-la irundhu anju swaram mela ponga. adhu G.",
               "ml": "C-yil ninnu oru fifth mukalilekku pokoo. athu G aanu.",
-              "te": "C nunchi oka fifth paiki vellandi. adi G."
+              "te": "C nunchi oka fifth paiki vellandi. adi G.",
+              "bn": "C theke ekta fifth opore jao. Ota G."
             },
             {
               "who": "you",
@@ -1640,7 +1793,8 @@
               "hi": "har step pe ek sharp add hota hai.",
               "ta": "ovvoru step-kum oru sharp add aagum.",
               "ml": "oro step-inum oru sharp koodunnu.",
-              "te": "prati step-ki oka sharp perugutundi."
+              "te": "prati step-ki oka sharp perugutundi.",
+              "bn": "Proti dhape ekta kore sharp bare."
             },
             {
               "who": "you",
@@ -1649,7 +1803,8 @@
               "hi": "G mein ek sharp, D mein do.",
               "ta": "G-la oru sharp, D-la rendu.",
               "ml": "G-yil oru sharp, D-yil randu.",
-              "te": "G-lo oka sharp, D-lo rendu."
+              "te": "G-lo oka sharp, D-lo rendu.",
+              "bn": "G-te ekta sharp, D-te duto."
             },
             {
               "who": "you",
@@ -1658,7 +1813,8 @@
               "hi": "baarah step ke baad waapas C pe.",
               "ta": "pannendu step aprom, thirumba C-ku.",
               "ml": "pathirandu step kazhinju veendum C-yil thirichu varum.",
-              "te": "pannendu steps tarvaata malli C-ki tirigi vastaam."
+              "te": "pannendu steps tarvaata malli C-ki tirigi vastaam.",
+              "bn": "Barota dhap pore abar C-te phire ashbe."
             },
             {
               "who": "you",
@@ -1667,7 +1823,8 @@
               "hi": "isliye yeh circle hai.",
               "ta": "adhaan idhu circle.",
               "ml": "athukondaanu ithu oru circle.",
-              "te": "anduke idi oka circle."
+              "te": "anduke idi oka circle.",
+              "bn": "Tai eta ekta britto."
             }
           ]
         },
@@ -1681,7 +1838,8 @@
               "hi": "C bajaao, phir G, phir D.",
               "ta": "C vaasinga, apram G, apram D.",
               "ml": "C vaayikkoo, pinne G, pinne D.",
-              "te": "C vaayinchandi, tarvaata G, tarvaata D."
+              "te": "C vaayinchandi, tarvaata G, tarvaata D.",
+              "bn": "C bajao, tarpor G, tarpor D."
             },
             {
               "who": "you",
@@ -1690,7 +1848,8 @@
               "hi": "kaun si key mein teen sharp hain?",
               "ta": "endha key-la moonu sharp irukku?",
               "ml": "ethu key-il moonu sharp und?",
-              "te": "ye key-lo moodu sharps untaayi?"
+              "te": "ye key-lo moodu sharps untaayi?",
+              "bn": "Kon key-te tinte sharp achhe?"
             },
             {
               "who": "them",
@@ -1699,7 +1858,8 @@
               "hi": "A?",
               "ta": "A-aa?",
               "ml": "A aano?",
-              "te": "A-naa?"
+              "te": "A-naa?",
+              "bn": "A?"
             },
             {
               "who": "you",
@@ -1708,7 +1868,8 @@
               "hi": "sahi. bahut achhe.",
               "ta": "sari. nalla panneenga.",
               "ml": "shari. nannaayi cheythu.",
-              "te": "correct. baaga chesaaru."
+              "te": "correct. baaga chesaaru.",
+              "bn": "Thik. Shabash."
             },
             {
               "who": "them",
@@ -1717,7 +1878,8 @@
               "hi": "flats ka kya?",
               "ta": "flats eppadi?",
               "ml": "flats engane?",
-              "te": "mari flats sangati enti?"
+              "te": "mari flats sangati enti?",
+              "bn": "Ar flat?"
             },
             {
               "who": "you",
@@ -1726,7 +1888,8 @@
               "hi": "doosri taraf jaao, har step pe ek flat.",
               "ta": "vera pakkam ponga, ovvoru step-kum oru flat.",
               "ml": "mattethu vashathekku pokoo, oro step-inum oru flat.",
-              "te": "vere vaipu vellandi, prati step-ki oka flat."
+              "te": "vere vaipu vellandi, prati step-ki oka flat.",
+              "bn": "Ulto dike jao, proti dhape ekta kore flat."
             }
           ]
         }
@@ -1749,7 +1912,8 @@
               "hi": "mere saath gino. ek do teen chaar.",
               "ta": "en kooda count pannunga. onnu rendu moonu naalu.",
               "ml": "ente koode ennoo. onnu randu moonu naalu.",
-              "te": "naatho kalisi lekka pettandi. okati rendu moodu naalugu."
+              "te": "naatho kalisi lekka pettandi. okati rendu moodu naalugu.",
+              "bn": "Amar shonge gono. Ek dui tin char."
             },
             {
               "who": "you",
@@ -1758,7 +1922,8 @@
               "hi": "ek pe taali bajaao.",
               "ta": "onnu-la kai thattunga.",
               "ml": "onnil kai kottoo.",
-              "te": "okati-ki chappatlu kottandi."
+              "te": "okati-ki chappatlu kottandi.",
+              "bn": "Ek-e tali dao."
             },
             {
               "who": "you",
@@ -1767,7 +1932,8 @@
               "hi": "taal mat chhodo.",
               "ta": "thaalam vidaadheenga.",
               "ml": "beat steady aayi nirthoo. thaalam vidaruthu.",
-              "te": "beat steady-gaa unchandi. taalam vadalakandi."
+              "te": "beat steady-gaa unchandi. taalam vadalakandi.",
+              "bn": "Loy thik rakho. Taal hariyo na."
             },
             {
               "who": "you",
@@ -1776,7 +1942,8 @@
               "hi": "pehle dheere, phir tez.",
               "ta": "modhalla medhuva, apram vegama.",
               "ml": "aadyam pathukke, pinne vegam.",
-              "te": "mundu nemmadiga, tarvaata fast-gaa."
+              "te": "mundu nemmadiga, tarvaata fast-gaa.",
+              "bn": "Prothome dhire, tarpor jore."
             },
             {
               "who": "you",
@@ -1785,7 +1952,8 @@
               "hi": "phir se shuru se.",
               "ta": "thirumba modhalla irundhu.",
               "ml": "veendum thudakkam muthal.",
-              "te": "malli modati nunchi."
+              "te": "malli modati nunchi.",
+              "bn": "Abar prothom theke."
             },
             {
               "who": "them",
@@ -1794,7 +1962,8 @@
               "hi": "kya yeh bahut tez hai?",
               "ta": "idhu romba fast-aa?",
               "ml": "ithu kooduthal vegam aano?",
-              "te": "idi chaala fast-aa?"
+              "te": "idi chaala fast-aa?",
+              "bn": "Eta ki khub taratari hochchhe?"
             },
             {
               "who": "you",
@@ -1803,7 +1972,8 @@
               "hi": "nahin, yeh perfect hai.",
               "ta": "illa, adhu perfect.",
               "ml": "alla, athu perfect aanu.",
-              "te": "kaadu, adi perfect."
+              "te": "kaadu, adi perfect.",
+              "bn": "Na, ekdom thik."
             }
           ]
         }
@@ -1826,7 +1996,8 @@
               "hi": "sur pakdo.",
               "ta": "swaram pidinga.",
               "ml": "swaram pidichu nilkkoo.",
-              "te": "swaram alaage pattukondi."
+              "te": "swaram alaage pattukondi.",
+              "bn": "Shwor-ta dhore rakho."
             },
             {
               "who": "you",
@@ -1835,7 +2006,8 @@
               "hi": "voh thoda upar hai.",
               "ta": "adhu konjam mela irukku.",
               "ml": "athu kurachu mukalil aanu.",
-              "te": "adi konchem paina undi."
+              "te": "adi konchem paina undi.",
+              "bn": "Ektu unchute hochchhe."
             },
             {
               "who": "you",
@@ -1844,7 +2016,8 @@
               "hi": "voh thoda neeche hai.",
               "ta": "adhu konjam keezha irukku.",
               "ml": "athu kurachu thaazhe aanu.",
-              "te": "adi konchem kinda undi."
+              "te": "adi konchem kinda undi.",
+              "bn": "Ektu niche hochchhe."
             },
             {
               "who": "you",
@@ -1853,7 +2026,8 @@
               "hi": "ab sur mein hai.",
               "ta": "ippo sari-aa irukku.",
               "ml": "ippo athu tune-il aanu.",
-              "te": "ippudu tune-lo undi."
+              "te": "ippudu tune-lo undi.",
+              "bn": "Ebar shur thik achhe."
             },
             {
               "who": "you",
@@ -1862,7 +2036,8 @@
               "hi": "pehle suno, phir gaao.",
               "ta": "modhalla kelunga, apram paadunga.",
               "ml": "aadyam kelkkoo, pinne paadoo.",
-              "te": "mundu vinandi, tarvaata paadandi."
+              "te": "mundu vinandi, tarvaata paadandi.",
+              "bn": "Age shono, tarpor gao."
             },
             {
               "who": "them",
@@ -1871,7 +2046,8 @@
               "hi": "kya voh sahi tha?",
               "ta": "adhu sari-yaa?",
               "ml": "athu shari aayirunno?",
-              "te": "adi sarigga undaa?"
+              "te": "adi sarigga undaa?",
+              "bn": "Thik holo?"
             },
             {
               "who": "you",
@@ -1880,7 +2056,8 @@
               "hi": "lagbhag. ek baar aur.",
               "ta": "kitta. innoru thadava.",
               "ml": "ethaandu. onnu koodi.",
-              "te": "daadaapu. inkosaari."
+              "te": "daadaapu. inkosaari.",
+              "bn": "Pray. Arekbar."
             }
           ]
         }
@@ -2173,6 +2350,124 @@
       ],
       "hundred": "vanda",
       "rule": "Telugu just puts the ten in front of the unit, nothing changes: iravai okati is twenty one, muppai aidu is thirty five. Before another number, vanda becomes noota: noota yaabhai is a hundred and fifty."
+    },
+    "bn": {
+      "units": [
+        "ek",
+        "dui",
+        "tin",
+        "char",
+        "panch",
+        "chhoy",
+        "shaat",
+        "aat",
+        "noy"
+      ],
+      "teens": [
+        "dosh",
+        "egaro",
+        "baro",
+        "tero",
+        "choddo",
+        "ponero",
+        "sholo",
+        "shotero",
+        "atharo",
+        "unish"
+      ],
+      "tens": [
+        "kuri",
+        "tirish",
+        "chollish",
+        "ponchash",
+        "shat",
+        "shottor",
+        "ashi",
+        "nobboi"
+      ],
+      "table": [
+        "ekush",
+        "baish",
+        "teish",
+        "chobbish",
+        "pochish",
+        "chhabbish",
+        "shatash",
+        "athash",
+        "unotrish",
+        "tirish",
+        "ekotrish",
+        "botrish",
+        "tetrish",
+        "choutrish",
+        "poytrish",
+        "chhotrish",
+        "shaytrish",
+        "attrish",
+        "unochollish",
+        "chollish",
+        "ektallish",
+        "biyallish",
+        "tetallish",
+        "chuyallish",
+        "poytallish",
+        "chhechollish",
+        "shatchollish",
+        "atchollish",
+        "unoponchash",
+        "ponchash",
+        "ekanno",
+        "bahanno",
+        "teppanno",
+        "chuyanno",
+        "ponchanno",
+        "chhappanno",
+        "shatanno",
+        "atanno",
+        "unoshat",
+        "shat",
+        "ekshotti",
+        "bashotti",
+        "teshotti",
+        "choushotti",
+        "poyshotti",
+        "chheshotti",
+        "shatshotti",
+        "atshotti",
+        "unoshottor",
+        "shottor",
+        "ekattor",
+        "bahattor",
+        "tiattor",
+        "chuyattor",
+        "pochattor",
+        "chhiyattor",
+        "shatattor",
+        "atattor",
+        "unoashi",
+        "ashi",
+        "ekashi",
+        "birashi",
+        "tirashi",
+        "churashi",
+        "pochashi",
+        "chhiyashi",
+        "shatashi",
+        "atashi",
+        "unonobboi",
+        "nobboi",
+        "ekanobboi",
+        "biranobboi",
+        "tiranobboi",
+        "churanobboi",
+        "pochanobboi",
+        "chhiyanobboi",
+        "shatanobboi",
+        "atanobboi",
+        "niranobboi"
+      ],
+      "hundred": "eksho",
+      "rule": "Learn these in groups of ten. For 21 say ekush, for 22 say baish. The words change with each group."
     }
   },
   "sounds": {
@@ -2305,6 +2600,32 @@
         "long": "maata",
         "longEn": "word"
       }
+    ],
+    "bn": [
+      {
+        "short": "kal",
+        "shortEn": "tomorrow",
+        "long": "khal",
+        "longEn": "canal"
+      },
+      {
+        "short": "dal",
+        "shortEn": "lentils",
+        "long": "dhal",
+        "longEn": "slope"
+      },
+      {
+        "short": "bol",
+        "shortEn": "say",
+        "long": "bhol",
+        "longEn": "forget"
+      },
+      {
+        "short": "taan",
+        "shortEn": "pull",
+        "long": "thaan",
+        "longEn": "bolt of cloth"
+      }
     ]
   },
   "soundNote": {
@@ -2312,6 +2633,7 @@
     "hi": "A doubled vowel is held longer: kal versus kaal. Hindi also has a soft breath after some consonants (bh, dh, kh): bhaai, not baai.",
     "ta": "A doubled vowel is held longer: pal versus paal. zh (as in Tamizh, vaazhai) is a soft rolled sound between l and r; most learners start with l and are understood.",
     "ml": "Malayalam hears a long vowel as a different word, and it hears double consonants too: kali and kaali, ari and aari. Hold the long one for two beats and the single consonant light.",
-    "te": "Telugu hears a long vowel as a different word: palu and paalu, ela and eela. Hold aa, ee, oo for two beats. Almost every Telugu word ends in a vowel, so let each word finish open, never clipped: illu, not ill."
+    "te": "Telugu hears a long vowel as a different word: palu and paalu, ela and eela. Hold aa, ee, oo for two beats. Almost every Telugu word ends in a vowel, so let each word finish open, never clipped: illu, not ill.",
+    "bn": "Listen for a puff of air. Hold your hand near your lips as you switch from k to kh, then try d and dh."
   }
 }

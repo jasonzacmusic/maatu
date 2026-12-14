@@ -22,7 +22,7 @@ export const UNITS: Unit[] = curriculum.units as Unit[];
 export const ALL_LESSONS: Lesson[] = UNITS.flatMap((u) => u.lessons);
 
 // Names, codes and teachers come from languages.json, shared with the agent.
-const INDIAN = ["kn", "hi", "ta", "ml", "te"] as const satisfies readonly Lang[];
+const INDIAN = ["kn", "hi", "ta", "ml", "te", "bn"] as const satisfies readonly Lang[];
 export const LANG_NAME = Object.fromEntries(INDIAN.map((l) => [l, LANGUAGES[l].name])) as Record<Lang, string>;
 export const LANG_CODE = Object.fromEntries(INDIAN.map((l) => [l, LANGUAGES[l].code])) as Record<Lang, string>;
 const TEACHER_NAME = Object.fromEntries(INDIAN.map((l) => [l, LANGUAGES[l].teacher.name])) as Record<Lang, string>;
@@ -68,9 +68,9 @@ export function teacherMeta(lang: Lang, lessonId: string | null): PersonaMeta {
 
 export function personaMeta(personaId: string): PersonaMeta | null {
   if (Object.hasOwn(PERSONAS, personaId)) return PERSONAS[personaId];
-  const tutor = /^tutor-(kn|hi|ta|ml|te)$/.exec(personaId);
+  const tutor = /^tutor-(kn|hi|ta|ml|te|bn)$/.exec(personaId);
   if (tutor) return teacherMeta(tutor[1] as Lang, null);
-  const teacher = /^teacher-(kn|hi|ta|ml|te)-(.+)$/.exec(personaId);
+  const teacher = /^teacher-(kn|hi|ta|ml|te|bn)-(.+)$/.exec(personaId);
   if (!teacher || !ALL_LESSONS.some((lesson) => lesson.id === teacher[2])) return null;
   return teacherMeta(teacher[1] as Lang, teacher[2]);
 }
@@ -122,7 +122,7 @@ export function courseStatus(lang: Lang) {
 
 const lessonScript: Record<Lang, RegExp> = {
   kn: /\p{Script=Kannada}/u, hi: /\p{Script=Devanagari}/u, ta: /\p{Script=Tamil}/u,
-  ml: /\p{Script=Malayalam}/u, te: /\p{Script=Telugu}/u,
+  ml: /\p{Script=Malayalam}/u, te: /\p{Script=Telugu}/u, bn: /\p{Script=Bengali}/u,
 };
 
 export function lessonWasMastered(

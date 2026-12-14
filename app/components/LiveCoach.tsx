@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import type { Gender } from "@/lib/grammar";
 import { C, LINE, LINE_SOFT, MONO, type Lang } from "@/lib/maatu-design";
-import { syllables } from "@/lib/sentence-path";
+import { syllables } from "@/lib/syllables";
 import { LILAC, SKY, SaveButton, useSpeaker } from "./studio-bits";
 
 // The live coach that sits beside a scene call. The character keeps talking; a

@@ -2,6 +2,10 @@
 import { romanizeDisplay } from "../lib/romanize-client";
 
 const GOLDEN: Record<string, string> = {
+  "আপনি কোথায় যাচ্ছেন?": "apni kothay jachchhen?", "কবে হবে?": "kobe hobe?", "আবার বলেন": "abar bolen",
+  "নমস্কার, কেমন আছেন?": "nomoshkar, kemon achhen?", "আমি ভালো আছি": "ami bhalo achhi",
+  "আমি বাংলা বলি": "ami bangla boli", "আমি piano বাজাচ্ছি": "ami piano bajachchhi",
+  "আপনি কি চা খাবেন?": "apni ki cha khaben?", "জল": "jol", "বাড়ি": "bari",
   "Try నమస్కారం please": "Try namaskaaram please", "Bonjour, ça va ?": "Bonjour, ça va ?",
   "சூப்பர்": "sooppar", "இசை": "isai", "சாப்பாடு": "saappaadu", "சரி": "sari", "கொஞ்சம்": "konjam",
   "பச்சை": "pachchai", "வணக்கம்": "vanakkam", "எப்படி இருக்கீங்க": "eppadi irukkeenga",

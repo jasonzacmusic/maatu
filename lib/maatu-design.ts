@@ -26,7 +26,7 @@ export const DISPLAY = "var(--font-newsreader), Georgia, serif";
 export const BODY = "var(--font-hanken), system-ui, sans-serif";
 export const MONO = "var(--font-jetbrains), ui-monospace, monospace";
 
-export type Lang = "kn" | "hi" | "ta" | "ml" | "te";
+export type Lang = "kn" | "hi" | "ta" | "ml" | "te" | "bn";
 export type ShopId =
   | "auto"
   | "chai"
@@ -94,6 +94,7 @@ export const SLOW: Record<Lang, string> = {
   hi: "Dheere dheere",
   ta: "Medhuvaa",
   ml: "Pathukke",
+  bn: "Dhire",
   te: "Nemmadigaa",
 };
 
@@ -191,6 +192,11 @@ export const STREET_LANG: Record<
       soon: "soon",
     },
   },
+  bn: {
+    city: "Gariahat, Kolkata", sky1: "#0D1829", sky2: "#173345",
+    bulb: "#FFDC99", glow: "#70D7F4", shopFont: BODY, busFont: BODY,
+    s: { auto: "Auto", chai: "Cha", gate: "Gate", phone: "Phone", music: "Gaan", airport: "Bimanbondor", salon: "Salon", market: "Bajar", soon: "soon" },
+  },
   te: {
     city: "Koti, Hyderabad",
     sky1: "#140C17",
@@ -218,7 +224,7 @@ export const LANG_PERSONA_PREFIX: Record<Lang, string> = {
   hi: "hi",
   ta: "ta",
   ml: "ml",
-  te: "te",
+  te: "te", bn: "bn",
 };
 
 // Hub / scenario-card dressing. Order is the display order of the grid; each
@@ -299,5 +305,6 @@ export const HOST: Record<Lang, { name: string; place: string }> = {
   hi: { name: "Anjali", place: "Purani Sadak, Delhi" },
   ta: { name: "Kavya", place: "Mylapore, Chennai" },
   ml: { name: "Devika", place: "Fort Kochi, Kochi" },
+  bn: { name: "Riya", place: "Gariahat, Kolkata" },
   te: { name: "Sravani", place: "Koti, Hyderabad" },
 };

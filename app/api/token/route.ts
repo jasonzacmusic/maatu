@@ -21,8 +21,8 @@ function randomSuffix() {
 function isValidPersona(personaId: string) {
   const base = personaId.replace(/-d[123]$/, "");
   if (Object.hasOwn(PERSONAS, base)) return personaId === base || /^.+-d[123]$/.test(personaId);
-  if (/^tutor-(kn|hi|ta|ml|te|fr)$/.test(personaId)) return true;
-  const teacher = /^teacher-(kn|hi|ta|ml|te)-(.+)$/.exec(personaId);
+  if (/^tutor-(kn|hi|ta|ml|te|bn|fr)$/.test(personaId)) return true;
+  const teacher = /^teacher-(kn|hi|ta|ml|te|bn)-(.+)$/.exec(personaId);
   return Boolean(teacher && ALL_LESSONS.some((lesson) => lesson.id === teacher[2]));
 }
 

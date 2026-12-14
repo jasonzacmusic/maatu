@@ -18,7 +18,7 @@ import { hasNativeScript, romanizeText } from "@/lib/romanize";
 
 const GEMINI_KEY = process.env.GEMINI_API_KEY || process.env.GOOGLE_API_KEY;
 const MODEL = process.env.COACH_MODEL || "gemini-flash-lite-latest";
-const LANGS: Lang[] = ["kn", "hi", "ta", "ml", "te"];
+const LANGS: Lang[] = ["kn", "hi", "ta", "ml", "te", "bn"];
 const CODE: Record<Lang, string> = LANG_CODE;
 const TYPES = new Set(["tense", "gender", "verb", "word-order", "missing-word", "ending", "word-choice", "politeness", "sound"]);
 
@@ -160,7 +160,7 @@ async function roman(value: unknown, code: string): Promise<string> {
   if (!hasNativeScript(s)) return s;
   const out = await romanizeText(s, code);
   if (out && out !== "Romanization unavailable" && !hasNativeScript(out)) return out;
-  return s.replace(/[ऀ-ॿ஀-௿ಀ-೿ഀ-ൿఀ-౿]+/gu, "").replace(/\s+/g, " ").trim();
+  return s.replace(/[ऀ-৿஀-௿ಀ-೿ഀ-ൿఀ-౿]+/gu, "").replace(/\s+/g, " ").trim();
 }
 
 function clampScore(value: unknown): number {

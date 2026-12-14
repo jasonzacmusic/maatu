@@ -15,7 +15,8 @@ import {
 } from "@/lib/grammar";
 import { SHAPES, type Shape, type ShapeId, type Slot } from "@/lib/shapes";
 import { C, LINE, LINE_SOFT, MONO, type Lang } from "@/lib/maatu-design";
-import { OBJECT_EMOJI, type PathLang } from "@/lib/sentence-path";
+import { type PathLang } from "@/lib/sentence-path";
+import { MaatuArt } from "./MaatuArt";
 import { LILAC, SKY } from "./studio-bits";
 
 // The palettes the builder picks words from, and the rail that picks the shape
@@ -31,84 +32,6 @@ const SWATCH: Record<string, string> = {
   green: "#7FE3A8", blue: "#6FA8FF", yellow: "#FFCF5C",
 };
 
-// ............................................................ the shape rail
-// Each shape is drawn as its own skeleton: coloured blocks in the order the
-// sentence will come out, so the pattern is visible before a word is chosen.
-const SKELETON: Record<ShapeId, { w: number; role: keyof typeof ROLE_COLOR }[]> = {
-  does: [{ w: 22, role: "who" }, { w: 30, role: "what" }, { w: 34, role: "action" }],
-  whQuestion: [{ w: 22, role: "who" }, { w: 24, role: "when" }, { w: 34, role: "action" }],
-  isAdj: [{ w: 24, role: "who" }, { w: 42, role: "action" }],
-  isNoun: [{ w: 24, role: "who" }, { w: 34, role: "what" }, { w: 16, role: "action" }],
-  have: [{ w: 30, role: "who" }, { w: 32, role: "what" }, { w: 18, role: "action" }],
-  want: [{ w: 28, role: "who" }, { w: 32, role: "what" }, { w: 22, role: "action" }],
-  like: [{ w: 28, role: "who" }, { w: 34, role: "what" }, { w: 22, role: "action" }],
-  thereIs: [{ w: 26, role: "when" }, { w: 34, role: "what" }, { w: 18, role: "action" }],
-  whereIs: [{ w: 20, role: "who" }, { w: 32, role: "what" }, { w: 28, role: "action" }],
-  howMuch: [{ w: 24, role: "when" }, { w: 32, role: "what" }, { w: 22, role: "action" }],
-  request: [{ w: 22, role: "when" }, { w: 36, role: "what" }, { w: 22, role: "action" }],
-  goingTo: [{ w: 18, role: "who" }, { w: 26, role: "what" }, { w: 22, role: "action" }, { w: 24, role: "when" }],
-  lets: [{ w: 34, role: "what" }, { w: 32, role: "action" }],
-  tell: [{ w: 30, role: "what" }, { w: 20, role: "when" }, { w: 30, role: "action" }],
-  feel: [{ w: 28, role: "who" }, { w: 34, role: "what" }, { w: 18, role: "action" }],
-};
-
-export function ShapeRail({ shape, onPick, rm }: { shape: ShapeId; onPick: (s: ShapeId) => void; rm: boolean }) {
-  // One row of picture cards, the first decision: what do you want to say?
-  // A card shows its picture, what it is for, and a real example line.
-  return (
-    <div>
-      <div className="mb-2 flex items-baseline justify-between gap-2">
-        <span className="text-[9.5px] font-bold" style={{ color: C.mono, letterSpacing: 1.2 }}>WHAT DO YOU WANT TO SAY?</span>
-        <span className="text-[11.5px]" style={{ color: C.faint }}>{SHAPES.length} kinds of sentence</span>
-      </div>
-      <div
-        className="-mx-5 flex snap-x gap-2 overflow-x-auto px-5 pb-2 sm:mx-0 sm:px-0"
-        style={{ scrollbarWidth: "thin" }}
-        role="tablist"
-        aria-label="Sentence shape"
-      >
-        {SHAPES.map((s) => {
-          const on = shape === s.id;
-          return (
-            <button
-              key={s.id}
-              type="button"
-              role="tab"
-              aria-selected={on}
-              onClick={() => onPick(s.id)}
-              className="flex w-[148px] flex-none snap-start flex-col gap-1.5 rounded-[16px] px-3 pb-2.5 pt-3 text-left focus-visible:outline focus-visible:outline-2"
-              style={{
-                background: on ? "rgba(255,179,92,0.14)" : C.base,
-                border: `1px solid ${on ? "rgba(255,179,92,0.6)" : LINE}`,
-                outlineColor: C.sodium,
-                transform: on && !rm ? "translateY(-1px)" : undefined,
-                transition: rm ? undefined : "background 160ms ease, border-color 160ms ease, transform 160ms ease",
-              }}
-            >
-              <span className="flex items-center justify-between">
-                <span className="text-[26px] leading-none" aria-hidden="true">{s.emoji}</span>
-                {/* the shape of the sentence this makes */}
-                <span className="flex items-center gap-[2px]" aria-hidden="true">
-                  {SKELETON[s.id].map((b, i) => (
-                    <span key={i} style={{ width: Math.max(5, b.w / 2), height: 5, borderRadius: 3, background: ROLE_COLOR[b.role], opacity: on ? 0.95 : 0.4 }} />
-                  ))}
-                </span>
-              </span>
-              <span className="block text-[12.5px] font-bold leading-tight" style={{ color: on ? C.milk : C.muted }}>
-                {s.label}
-              </span>
-              <span className="block text-[11px] leading-snug" style={{ color: on ? C.sodium : C.faint }}>
-                {s.example}
-              </span>
-            </button>
-          );
-        })}
-      </div>
-    </div>
-  );
-}
-
-// ............................................................ shared chrome
 function PaletteFrame({ label, title, children, right }: { label: string; title: string; children: React.ReactNode; right?: React.ReactNode }) {
   return (
     <section className="rounded-[16px] p-3.5" style={{ background: C.tar, border: `1px solid ${LINE}` }}>
@@ -144,11 +67,11 @@ function WordChip({ on, onClick, label, sub, swatch, emoji, tone = "what" }: {
       {swatch ? (
         <span className="flex-none rounded-full" style={{ width: 14, height: 14, background: swatch, border: "1px solid rgba(242,237,226,0.25)" }} aria-hidden="true" />
       ) : emoji ? (
-        <span className="flex-none text-[15px] leading-none" aria-hidden="true">{emoji}</span>
+        <span className="flex-none text-[15px] leading-none" aria-hidden="true"><MaatuArt id={emoji} size={24}/></span>
       ) : null}
       <span className="min-w-0">
-        <span className="block truncate text-[12.5px] font-semibold leading-tight" style={{ color: on ? C.milk : C.muted }}>{label}</span>
-        {sub && <span className="block truncate text-[10.5px] leading-tight" style={{ color: on ? c : C.faint, fontFamily: MONO }}>{sub}</span>}
+        <span className="block text-[12.5px] font-semibold leading-tight" style={{ color: on ? C.milk : C.muted }}>{label}</span>
+        {sub && <span className="block text-[10.5px] leading-tight" style={{ color: on ? c : C.faint, fontFamily: MONO }}>{sub}</span>}
       </span>
     </button>
   );
@@ -174,10 +97,10 @@ export function AdjectivePalette({ value, onPick, lang, allowNone }: {
             key={c.id} type="button" onClick={() => setCat(c.id)} aria-pressed={cat === c.id}
             className="flex-none rounded-full px-2.5 py-1 text-[11px] font-semibold"
             style={{ background: cat === c.id ? `${LILAC}26` : C.base, color: cat === c.id ? LILAC : C.muted, border: `1px solid ${cat === c.id ? LILAC : LINE}` }}
-          >{c.emoji} {c.label}</button>
+          >{c.label}</button>
         ))}
       </div>
-      <div className="flex max-h-[188px] flex-wrap gap-1.5 overflow-y-auto pr-0.5" style={{ scrollbarWidth: "thin" }}>
+      <div className="flex flex-wrap gap-1.5 overflow-y-auto pr-0.5" style={{ scrollbarWidth: "thin" }}>
         {allowNone && <WordChip on={value === null} onClick={() => onPick(null)} label="no describing word" />}
         {shown.map((a) => (
           <WordChip
@@ -263,11 +186,11 @@ export function SubjectPalette({ value, onPick, lang }: { value: string; onPick:
         className="mb-2 w-full rounded-full px-3.5 py-1.5 text-[12.5px] focus-visible:outline focus-visible:outline-2"
         style={{ background: C.base, color: C.milk, border: `1px solid ${LINE}`, outlineColor: C.tube }}
       />
-      <div className="flex max-h-[120px] flex-wrap gap-1.5 overflow-y-auto pr-0.5" style={{ scrollbarWidth: "thin" }}>
+      <div className="flex  flex-wrap gap-1.5 overflow-y-auto pr-0.5" style={{ scrollbarWidth: "thin" }}>
         {nouns.map((o) => (
           <WordChip
             key={o.id} on={value === o.id} onClick={() => onPick(o.id)} tone="who"
-            label={(lang === "fr" ? o.en : objectLabel(o, lang as Lang)).replace(/^(the|a|an) /, "")} sub={word(o)} emoji={OBJECT_EMOJI[o.id]}
+            label={(lang === "fr" ? o.en : objectLabel(o, lang as Lang)).replace(/^(the|a|an) /, "")} sub={word(o)} emoji={o.id}
           />
         ))}
       </div>
@@ -287,12 +210,12 @@ export function PlacePalette({ value, onPick, lang, mode }: {
   };
   return (
     <PaletteFrame label={mode === "at" ? "WHERE IT IS" : "WHERE TO"} title={mode === "at" ? "At home, in the shop" : "To the market, to class"}>
-      <div className="flex max-h-[150px] flex-wrap gap-1.5 overflow-y-auto pr-0.5" style={{ scrollbarWidth: "thin" }}>
+      <div className="flex  flex-wrap gap-1.5 overflow-y-auto pr-0.5" style={{ scrollbarWidth: "thin" }}>
         <WordChip on={value === null} onClick={() => onPick(null)} label="anywhere" tone="when" />
         {places.map((o) => (
           <WordChip
             key={o.id} on={value === o.id} onClick={() => onPick(o.id)} tone="when"
-            label={o.en.replace(/^to (the )?/, "")} sub={word(o)} emoji={OBJECT_EMOJI[o.id]}
+            label={o.en.replace(/^to (the )?/, "")} sub={word(o)} emoji={o.id}
           />
         ))}
       </div>

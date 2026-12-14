@@ -4,7 +4,7 @@ import { buildShape, shapeEnglish, type ShapeChoice } from "./shapes";
 import { SITUATIONS, type Line, type LineSpec, type Situation } from "./situations";
 
 // The sentences around the one you just made. Built from the choice, never from
-// one language's text, so Kannada, Hindi, Tamil, Malayalam, Telugu and French all get
+// one language's text, so Kannada, Hindi, Tamil, Malayalam, Telugu, Bengali and French all get
 // the same neighbours. No em dashes anywhere.
 
 export type Related = { label: string; c: LineSpec };
@@ -47,9 +47,10 @@ function siblingObjects(c: ShapeChoice, situation: Situation | null, n: number):
   if (situation) for (const l of situation.lines) if (l.c.object) pool.push(l.c.object);
   pool.push(...OBJECTS.filter((o) => o.cat === cur.cat).map((o) => o.id));
   // An action only takes the words that go with it: you drink water, never a fever.
-  const acts = c.shape === "does" || c.shape === "tell" || c.shape === "lets";
-  const fits = acts ? new Set(objectsFor(c.verb)) : null;
-  if (acts) pool.push(...objectsFor(c.verb));
+  const acts = ["does", "tell", "lets", "goingTo"].includes(c.shape);
+  const verb = c.shape === "goingTo" ? c.verb2 : c.verb;
+  const fits = acts ? new Set(objectsFor(verb)) : null;
+  if (acts) pool.push(...objectsFor(verb));
   return [...new Set(pool)]
     .filter((id) => {
       const o = objectById(id);
@@ -72,6 +73,7 @@ export function relatedTo(c: ShapeChoice, situation: Situation | null): Related[
   const out: Related[] = [];
   const add = (label: string, spec: LineSpec) => out.push({ label, c: spec });
   const base = { ...c } as LineSpec;
+  if (c.object === "otp") return [];
 
   switch (c.shape) {
     case "does": {
@@ -139,6 +141,7 @@ export function conversationAround(c: ShapeChoice): Line[] {
     { by: "them", c: { shape: "whQuestion", qword: "when", who: "youp", verb: c.verb, when: "present" } },
     { by: "you", c: { ...core, who: "i", when: c.when === "past" ? "future" : "past", timeWord: true } },
   ];
+  if (ACCIDENTS.has(c.verb)) return lines.slice(0, 2);
   if (whenAllowed(c.verb, "want", c.object)) lines.push({ by: "them", c: { ...core, who: "i", when: "want" } });
   lines.push({ by: "you", c: { shape: "lets", verb: c.verb, object: c.object } });
   return lines;

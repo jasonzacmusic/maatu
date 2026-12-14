@@ -1,6 +1,6 @@
 import Sanscript from "@indic-transliteration/sanscript";
 
-export const NATIVE_SCRIPT = /[ऀ-ॿ஀-௿ఀ-ൿ]/u;
+export const NATIVE_SCRIPT = /[ऀ-৿஀-௿ఀ-ൿ]/u;
 
 // Captions show how a word SOUNDS to an English reader, not a scholarly
 // transliteration. Tamil is spelled by its own sound rules; Hindi drops the
@@ -190,11 +190,40 @@ export function romanizeDisplay(text: string) {
   return "Romanization unavailable";
 }
 
+// Spoken Kolkata forms whose vowels or clusters are not recoverable from
+// letter-by-letter transliteration. Keep common teaching phrases consistent.
+const BN_WORDS: Record<string, string> = {
+  "নমস্কার": "nomoshkar", "ধন্যবাদ": "dhonnobad", "হ্যাঁ": "haan", "আপনি": "apni",
+  "আপনার": "apnar", "আপনাকে": "apnake", "আমরা": "amra", "আমাদের": "amader",
+  "বাংলা": "bangla", "কথা": "kotha", "একটু": "ektu", "একটা": "ekta", "আজ": "aaj",
+  "বলুন": "bolun", "এখন": "ekhon", "আবার": "abar", "খুব": "khub", "গান": "gaan",
+  "পিয়ানো": "piano", "পিয়ানো": "piano", "চাই": "chai", "আছে": "achhe", "ঠিক": "thik",
+  "দয়া": "doya", "আচ্ছা": "achchha", "ভাল": "bhalo", "সঙ্গে": "shonge", "কি": "ki",
+  "তো": "to", "সময়": "shomoy", "পারবেন": "parben", "কোথায়": "kothay",
+  "বলে": "bole", "বলেন": "bolen", "বলেছেন": "bolechhen", "বলো": "bolo", "বলা": "bola",
+  "হবে": "hobe", "হলো": "holo", "হলে": "hole", "কবে": "kobe", "সব": "shob", "যদি": "jodi",
+  "যাচ্ছেন": "jachchhen", "যাচ্ছি": "jachchhi", "আসছি": "ashchhi", "পানি": "pani", "চলে": "chole",
+  "কী": "ki", "কেমন": "kemon", "এখানে": "ekhane", "ওখানে": "okhane", "দুটো": "duto",
+  "নেই": "nei", "যাবেন": "jaben", "জানি": "jani", "শিখছি": "shikhchhi",
+};
+function bengaliWord(run: string) {
+  if (BN_WORDS[run]) return BN_WORDS[run];
+  return Sanscript.t(run.replace(/য়/g, "য়").replace(/ড়/g, "ড়").replace(/ঢ়/g, "ঢ়"), "bengali", "iast")
+    .replace(/a$/u, "").replace(/a(?=ch[iēoe]|b[eoi]|l[āeo]|te$|ni$)/gu, "")
+    .replace(/a/g, "o").replace(/ā/g, "a").replace(/ī/g, "i").replace(/ū/g, "u")
+    .replace(/v/g, "b").replace(/y/g, "j").replace(/ẏ/g, "y").replace(/[śṣs]/g, "sh")
+    .replace(/r̤/g, "r").replace(/cch/g, "chchh").replace(/(?<!ch)ch(?![ch])/g, "chh")
+    .replace(/c(?!h)/g, "ch").replace(/[ṃṁṅ]/g, "ng").replace(/~/g, "n")
+    .replace(/[০-৯]/g, (digit: string) => String(digit.charCodeAt(0) - 0x09e6))
+    .normalize("NFD").replace(/\p{Mark}/gu, "");
+}
+
 function convert(text: string) {
   return text
     .replace(
-      /[ऀ-ॿ]+|[஀-௿]+|[ಀ-೿]+|[ఀ-౿]+|[ഀ-ൿ]+/gu,
+      /[ঀ-৿]+|[ऀ-ॿ]+|[஀-௿]+|[ಀ-೿]+|[ఀ-౿]+|[ഀ-ൿ]+/gu,
       (run) => {
+        if (/[ঀ-৿]/u.test(run)) return bengaliWord(run);
         if (/[஀-௿]/u.test(run)) return tamilWord(run);
         const script = /[ಀ-೿]/u.test(run)
           ? "kannada"

@@ -6,7 +6,7 @@ import type { Gender } from "./grammar";
 // teaching scripts), number blocks, and sound pairs for the Sentence Studio.
 // All data lives in playbooks.json. No em dashes anywhere.
 
-export type Line = { who: "you" | "them"; en: string; kn: string; hi: string; hiF?: string; ta: string; ml: string; te: string; note?: string };
+export type Line = { who: "you" | "them"; en: string; kn: string; hi: string; hiF?: string; ta: string; ml: string; te: string; bn: string; note?: string };
 export type Beat = { beat: string; lines: Line[] };
 export type SceneGroup = "street" | "food" | "shops" | "home" | "travel" | "music";
 export type Scene = { id: string; group: SceneGroup; title: string; place: string; blurb: string; beats: Beat[] };
@@ -50,7 +50,7 @@ export function composeNumber(lang: Lang, n: number): string | null {
   if (n < 20) return b.teens[n - 10];
   const tensIndex = Math.floor(n / 10) - 2;
   const unit = n % 10;
-  if (lang === "hi") return unit === 0 ? b.tens[tensIndex] : b.table?.[n - 21] ?? null;
+  if (b.table) return unit === 0 ? b.tens[tensIndex] : b.table?.[n - 21] ?? null;
   if (unit === 0) return b.tens[tensIndex];
   const unitWord = b.units[unit - 1];
   if (lang === "kn") {

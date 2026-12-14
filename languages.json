@@ -91,6 +91,21 @@
       },
       "hearingHints": "namaskaaram, ela unnaaru, baagunnaanu, sare, kaavaali, vaddu, entha, anna, akka, Sravani"
     },
+    "bn": {
+      "accent": "#70D7F4",
+      "name": "Bengali",
+      "code": "bn-IN",
+      "city": "Kolkata",
+      "teacher": {
+        "name": "Riya",
+        "gender": "female",
+        "voice": "shreya"
+      },
+      "engine": "sarvam",
+      "voiceModel": "bulbul:v3",
+      "speakers": {},
+      "hearingHints": "nomoshkar, ami, tumi, apni, kemon achhen, bhalo, achhi, haan, na, koto, chai, Bangla, Riya"
+    },
     "fr": {
       "accent": "#7FAEFF",
       "name": "French",

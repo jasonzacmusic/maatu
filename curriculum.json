@@ -1,5 +1,5 @@
 {
-  "note": "Teaching plan for Classroom mode. Each lesson carries a vetted romanized lexicon per language (kn/hi/ta/ml/te); the teacher LLM must use exactly these forms and never native script. Forms are colloquial spoken (Bangalore Kannada, Delhi Hindi, Chennai Tamil, Kochi Malayalam, Hyderabad Telugu). Lexicon entries are 'english = romanized form'; lines starting with 'note:' are teaching notes. No em dashes anywhere.",
+  "note": "Teaching plan for Classroom mode. Each lesson carries a vetted romanized lexicon per language (kn/hi/ta/ml/te/bn/bn); the teacher LLM must use exactly these forms and never native script. Forms are colloquial spoken (Bangalore Kannada, Delhi Hindi, Chennai Tamil, Kochi Malayalam, Hyderabad Telugu, Kolkata Bengali, Kolkata Bengali). Lexicon entries are 'english = romanized form'; lines starting with 'note:' are teaching notes. No em dashes anywhere.",
   "units": [
     {
       "unit": "First Words",
@@ -90,6 +90,17 @@
               "note: for sorry too, most people simply say the English word sorry",
               "yes = avunu (casual: haa)",
               "no = kaadu (there is none = ledu, I do not want it = vaddu)"
+            ],
+            "bn": [
+              "hello = nomoshkar",
+              "how are you = kemon achhen (friend: kemon achho)",
+              "I am fine = ami bhalo achhi",
+              "thank you = dhonnobad",
+              "please = doya kore",
+              "note: ektu softens a request in casual speech",
+              "sorry = khoma korben",
+              "yes = haan",
+              "no = na"
             ]
           }
         },
@@ -147,6 +158,12 @@
               "I am from ___ (my home town is ___) = maadi ___ (maadi Hyderabad = I am from Hyderabad)",
               "nice to meet you = mimmalni kalisinanduku santosham",
               "note: in daily life most people simply say nice to meet you in English; teach the Telugu form but mention this"
+            ],
+            "bn": [
+              "my name is ___ = amar naam ___",
+              "what is your name = apnar naam ki",
+              "I am from ___ = ami ___ theke eshechhi",
+              "nice to meet you = apnar shonge dekha kore bhalo laglo"
             ]
           }
         },
@@ -206,6 +223,13 @@
               "eleven to fifteen = padakondu, pannendu, padamoodu, padhnaalugu, padihenu",
               "sixteen to twenty = padahaaru, padihedu, paddenimidi, pandommidi, iravai",
               "how many = enni"
+            ],
+            "bn": [
+              "one to five = ek, dui, tin, char, panch",
+              "six to ten = chhoy, shaat, aat, noy, dosh",
+              "eleven to fifteen = egaro, baro, tero, choddo, ponero",
+              "sixteen to twenty = sholo, shotero, atharo, unish, kuri",
+              "how many = kota"
             ]
           }
         }
@@ -275,6 +299,14 @@
               "orange = orange (also kamala pandu)",
               "grapes = draaksha pandlu (most people just say grapes)",
               "this is ___ = idi ___ (idi maamidi pandu = this is a mango)"
+            ],
+            "bn": [
+              "banana = kola",
+              "mango = aam",
+              "apple = apel",
+              "orange = komlalebu",
+              "grapes = angur",
+              "this is ___ = eta ___"
             ]
           }
         },
@@ -345,6 +377,15 @@
               "onion = ullipaaya (in Hyderabad also ulligadda)",
               "tomato = tamaata (or just tomato)",
               "I want ___ = naaku ___ kaavaali (naaku chai kaavaali = I want tea)"
+            ],
+            "bn": [
+              "rice (cooked) = bhaat",
+              "water = jol",
+              "milk = dudh",
+              "tea = cha",
+              "onion = peyaj",
+              "tomato = tomato",
+              "I want ___ = ami ___ chai"
             ]
           }
         },
@@ -409,6 +450,16 @@
               "child = pillaadu for a boy, pilla for a girl (children = pillalu)",
               "my mother = maa amma",
               "note: for family Telugu says maa (our), not naa (my): maa amma, maa naanna"
+            ],
+            "bn": [
+              "mother = ma",
+              "father = baba",
+              "elder brother = dada",
+              "elder sister = didi",
+              "younger sister = bon",
+              "younger brother = bhai",
+              "child = bachcha",
+              "my mother = amar ma"
             ]
           }
         },
@@ -479,6 +530,15 @@
               "chair = kurchi",
               "book = pustakam",
               "where is ___ = ___ ekkada undi (phone ekkada undi = where is the phone)"
+            ],
+            "bn": [
+              "house = bari",
+              "door = dorja",
+              "phone = phone",
+              "money = taka",
+              "chair = cheyar",
+              "book = boi",
+              "where is ___ = ___ kothay"
             ]
           }
         }
@@ -542,6 +602,13 @@
               "this is ___ = idi ___ (idi neellu = this is water)",
               "that is ___ = adi ___ (adi maamidi pandu = that is a mango)",
               "is this ___? = idi ___ aa? (idi chai-aa? = is this tea? just add aa)"
+            ],
+            "bn": [
+              "this = eta",
+              "that = ota",
+              "this is ___ = eta ___",
+              "that is ___ = ota ___",
+              "is this ___? = eta ki ___?"
             ]
           }
         },
@@ -596,6 +663,12 @@
               "I do not want ___ = naaku ___ vaddu",
               "I have ___ = naa daggara ___ undi (naa daggara phone undi = I have a phone)",
               "I need ___ = naaku ___ kaavaali (same word as want; Telugu does not separate them)"
+            ],
+            "bn": [
+              "I want ___ = ami ___ chai",
+              "I do not want ___ = ami ___ chai na",
+              "I have ___ = amar kachhe ___ achhe",
+              "I need ___ = amar ___ dorkar"
             ]
           }
         },
@@ -655,6 +728,13 @@
               "how much = entha (idi entha? = how much is this?)",
               "how many = enni (a different word from how much: enni pandlu? = how many fruits?)",
               "who = evaru"
+            ],
+            "bn": [
+              "what is this = eta ki",
+              "where is ___ = ___ kothay",
+              "how much = koto",
+              "how many = kota",
+              "who = ke"
             ]
           }
         }
@@ -722,6 +802,14 @@
               "I come = nenu vastaanu",
               "note: the ending aanu means I. Telugu changes the ending for the person: nenu tintaanu, meeru tintaaru, athanu tintaadu, aame tintundi",
               "note: for right now, use unnaanu: nenu tintunnaanu = I am eating"
+            ],
+            "bn": [
+              "I eat = ami khai",
+              "I drink = ami khai (ami jol khai)",
+              "I go = ami jai",
+              "I speak = ami boli (ami Bangla boli)",
+              "I come = ami ashi",
+              "note: contrast ami kori, tumi koro, apni koren and she kore"
             ]
           }
         },
@@ -784,6 +872,14 @@
               "I saw = nenu choosaanu",
               "today = eeroju, yesterday = ninna (ninna nenu intiki vellaanu = yesterday I went home)",
               "note: contrast pair to teach the ending: tintaanu (I eat) vs tinnaanu (I ate)"
+            ],
+            "bn": [
+              "I ate = ami khelam",
+              "I went = ami gelam",
+              "I came = ami elam",
+              "I saw = ami dekhlam",
+              "today = aaj",
+              "yesterday = gotokal"
             ]
           }
         },
@@ -846,6 +942,13 @@
               "I will come = nenu vastaanu",
               "I will speak = nenu maatlaadataanu",
               "note: the gift of Telugu. I eat and I will eat are the same word, tintaanu; the time word repu (tomorrow) makes it future. The student already knows this form"
+            ],
+            "bn": [
+              "tomorrow = kal",
+              "I will eat = ami khabo",
+              "I will go = ami jabo",
+              "I will come = ami ashbo",
+              "I will speak = ami bolbo"
             ]
           }
         }
@@ -907,6 +1010,12 @@
               "but = kaani",
               "because = endukante",
               "note: word order is subject, object, verb: nenu annam tintaanu = I rice eat"
+            ],
+            "bn": [
+              "and = ar",
+              "but = kintu",
+              "because = karon",
+              "note: use the order in ami bhaat khai, literally I rice eat"
             ]
           }
         },
@@ -967,6 +1076,13 @@
               "there is no ___ = ___ ledu (chai ledu = there is no tea)",
               "note: plural things take levu instead: neellu levu = there is no water, paalu levu = there is no milk",
               "I do not want = naaku vaddu"
+            ],
+            "bn": [
+              "a little = ektu",
+              "please give = ektu din",
+              "can you say it again = arekbar bolben",
+              "there is no ___ = ___ nei",
+              "I do not want = ami chai na"
             ]
           }
         },
@@ -1059,6 +1175,24 @@
               "stop here = ikkada aapandi",
               "I did not understand = naaku ardham kaaledu",
               "speak slowly = konchem nemmadiga cheppandi"
+            ],
+            "bn": [
+              "thirty = tirish",
+              "forty = chollish",
+              "fifty = ponchash",
+              "sixty = shaat",
+              "seventy = shottor",
+              "eighty = ashi",
+              "ninety = nobboi",
+              "rupees = taka",
+              "too much = boddo beshi",
+              "reduce a little = ektu koman",
+              "left = bandike",
+              "right = dandike",
+              "straight = shoja",
+              "stop here = ekhane thamun",
+              "I did not understand = ami bujhini",
+              "speak slowly = ektu dhire bolun"
             ]
           }
         }

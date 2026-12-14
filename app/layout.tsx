@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import { Hanken_Grotesk, JetBrains_Mono, Newsreader } from "next/font/google";
 import "./globals.css";
+import "./build.css";
 import RegisterServiceWorker from "./components/RegisterServiceWorker";
 import { SCHOOL, SITE_DESCRIPTION, SITE_NAME, SITE_TITLE, SITE_URL } from "@/lib/site";
 
@@ -18,6 +19,7 @@ export const metadata: Metadata = {
     "learn Hindi",
     "learn Tamil",
     "learn Malayalam",
+    "learn Bengali", "spoken Bengali", "learn Telugu",
     "spoken Kannada",
     "spoken Hindi",
     "spoken Tamil",

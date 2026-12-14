@@ -22,11 +22,11 @@ import { ReviewRoom } from "./ReviewRoom";
 import { countFor } from "@/lib/review";
 import { ScenesRoom, ShapesRoom, type Practice } from "./StudioRooms";
 import { SentenceLab } from "./SentenceLab";
-import { VERB_TILES } from "@/lib/sentence-path";
+import { MaatuArt } from "./MaatuArt";
 
 // Build: the second mode next to the voice calls. The Sentence Path sits on
 // top (pick who, action, what, when; see and hear the spoken line in Kannada,
-// Hindi, Tamil, or French). Below it, one practice tool at a time: Check (say
+// Hindi, Tamil, Malayalam, Telugu, Bengali or French). Below it, one practice tool at a time: Check (say
 // or type a line, get the fix and the rule), Review, Scenes, Frames, Commands,
 // Words, Shapes, Rules. Every form comes from vetted tables; the brain is used
 // only to check free text. Romanized only, never native script. No em dashes
@@ -38,6 +38,7 @@ const CHECK_HINT: Record<Lang, string> = {
   hi: "I played piano yesterday  /  main kal piano bajaata  /  main ___ jaata hoon",
   ta: "I played piano yesterday  /  naan nethu piano vaasikkiren  /  naan ___ poren",
   ml: "I played piano yesterday  /  njaan innale piano vaayichu  /  njaan ___ pokunnu",
+  bn: "I played piano yesterday  /  ami gotokal piano bajalam  /  ami ___ jachchhi",
   te: "I played piano yesterday  /  nenu ninna piano vaayinchaanu  /  nenu ___ veltaanu",
 };
 
@@ -78,19 +79,20 @@ const RULE_FOR: Record<Lang, Record<string, number>> = {
   hi: { tense: 3, ending: 2, gender: 1, verb: 7, "word-order": 0, "missing-word": 2, "word-choice": 7, politeness: 2, spelling: 1 },
   ta: { tense: 2, ending: 1, gender: 5, verb: 6, "word-order": 0, "missing-word": 7, "word-choice": 6, politeness: 5, spelling: 1 },
   ml: { tense: 2, ending: 2, gender: 1, verb: 5, "word-order": 0, "missing-word": 6, "word-choice": 5, politeness: 1, spelling: 2 },
+  bn: { tense: 3, ending: 1, gender: 2, verb: 3, "word-order": 0, "missing-word": 4, "word-choice": 7, politeness: 1, spelling: 6 },
   te: { tense: 1, ending: 1, gender: 2, verb: 3, "word-order": 0, "missing-word": 7, "word-choice": 1, politeness: 5, spelling: 1 },
 };
 
 type Room = "review" | "check" | "shapes" | "frames" | "scenes" | "commands" | "rules" | "decks";
-const TOOLS: { id: Room; label: string; emoji: string }[] = [
-  { id: "check", label: "Check", emoji: "✍️" },
-  { id: "review", label: "Review", emoji: "🔁" },
-  { id: "scenes", label: "Scenes", emoji: "🎭" },
-  { id: "frames", label: "Frames", emoji: "🧩" },
-  { id: "commands", label: "Commands", emoji: "📣" },
-  { id: "decks", label: "Words", emoji: "🗂️" },
-  { id: "shapes", label: "Shapes", emoji: "🧱" },
-  { id: "rules", label: "Rules", emoji: "📏" },
+const TOOLS: { id: Room; label: string }[] = [
+  { id: "check", label: "Check" },
+  { id: "review", label: "Review" },
+  { id: "scenes", label: "Scenes" },
+  { id: "frames", label: "Frames" },
+  { id: "commands", label: "Commands" },
+  { id: "decks", label: "Words" },
+  { id: "shapes", label: "Shapes" },
+  { id: "rules", label: "Rules" },
 ];
 
 // ............................................................ local memory
@@ -217,6 +219,7 @@ function WordRow({ word, meaning, role }: { word: string; meaning: string; role?
 type BuildScreenProps = { onGenderChange: (g: Gender) => void; lang: Lang; onLanguageChange: (lang: Lang) => void; seed?: { text: string; nonce: number } | null; rm?: boolean; onTalk?: (line: { target: string; en: string }, french?: boolean) => void };
 
 export function BuildScreen({ onGenderChange, lang, onLanguageChange, seed, rm = false, onTalk }: BuildScreenProps) {
+  const [french, setFrench] = useState(false);
   const host = HOST[lang];
   const ln = LANG_NAME[lang];
   const scroller = useRef<HTMLDivElement | null>(null);
@@ -385,26 +388,19 @@ export function BuildScreen({ onGenderChange, lang, onLanguageChange, seed, rm =
     <div ref={scroller} className="absolute inset-0 overflow-y-auto" style={{ background: C.night }}>
       <div className="absolute inset-x-0 top-0 h-[360px] pointer-events-none" style={{ background: "radial-gradient(420px 220px at 20% 0, rgba(255,179,92,0.14), transparent 70%), radial-gradient(360px 200px at 85% 8%, rgba(191,239,219,0.10), transparent 70%)" }} aria-hidden="true" />
 
-      <div className="relative mx-auto max-w-[1040px] px-5 pb-28 pt-10 sm:px-6 lg:pt-12">
-        {/* ................................................. hero */}
-        <div className="text-[11px] font-bold" style={{ color: C.sodium, letterSpacing: 1.4 }}>
-          BUILD A SENTENCE
-        </div>
-        <h1 className="mt-1 text-[30px] sm:text-[36px]" style={{ fontFamily: DISPLAY, fontWeight: 500, lineHeight: 1.02, color: C.milk, letterSpacing: -0.3 }}>
-          From an idea to a spoken line.
-        </h1>
-        <p className="mt-2 max-w-[560px] text-[13.5px] leading-relaxed" style={{ color: C.muted }}>
-          Pick where you are and get the whole conversation, or tap any coloured word to change it.<span className="hidden sm:inline"> {VERB_TILES.length} actions and {OBJECTS.length} words, so you can build anything.</span>
-        </p>
-
-        <div className="mt-5">
-          <SentenceLab lang={lang} onLanguageChange={onLanguageChange} gender={gender} setGender={setGender} slow={slow} setSlow={setSlow} onSaved={touchReview} rm={rm} onTalk={onTalk} />
+      <div className="relative mx-auto max-w-[1120px] px-5 pb-28 pt-4 sm:px-6 lg:pt-7">
+        <div>
+          <SentenceLab lang={lang} onLanguageChange={onLanguageChange} gender={gender} setGender={setGender} slow={slow} french={french} setFrench={setFrench} onSaved={touchReview} rm={rm} onTalk={onTalk} />
         </div>
 
         {/* ................................................. toolbox */}
+        {!french && <>
         <div ref={toolsRef} className="mt-10">
           <div className="text-[11px] font-bold" style={{ color: C.tube, letterSpacing: 1.4 }}>
             MORE WAYS TO PRACTISE {ln.toUpperCase()}
+            <label className="ml-3 inline-flex min-h-11 items-center gap-2 text-sm tracking-normal">
+              <input type="checkbox" checked={slow} onChange={(e) => setSlow(e.target.checked)} /> Slow audio
+            </label>
           </div>
           <div className="mt-3 grid grid-cols-4 gap-2 sm:grid-cols-8" role="tablist" aria-label="Practice tools">
             {TOOLS.map((t) => {
@@ -419,7 +415,7 @@ export function BuildScreen({ onGenderChange, lang, onLanguageChange, seed, rm =
                   className="relative flex flex-col items-center gap-1 rounded-[14px] px-1 py-2.5 focus-visible:outline focus-visible:outline-2"
                   style={{ background: on ? "rgba(191,239,219,0.14)" : C.tar, border: `1px solid ${on ? "rgba(191,239,219,0.5)" : LINE}`, outlineColor: C.tube }}
                 >
-                  <span className="text-[20px] leading-none" aria-hidden="true">{t.emoji}</span>
+                  <span className="text-[20px] leading-none" aria-hidden="true"><MaatuArt id={t.id} size={30}/></span>
                   <span className="text-[11.5px] font-semibold" style={{ color: on ? C.milk : C.muted }}>{t.label}</span>
                   {t.id === "review" && reviewCounts.due > 0 && (
                     <span className="absolute -top-1.5 right-1.5 rounded-full px-1.5 text-[10px] font-bold" style={{ background: C.tube, color: C.ink }}>{reviewCounts.due}</span>
@@ -644,7 +640,7 @@ export function BuildScreen({ onGenderChange, lang, onLanguageChange, seed, rm =
               </div>
             </div>
             <div className="mt-3 text-[12.5px] leading-relaxed" style={{ color: "rgba(245,194,255,0.85)" }}>
-              {frame.why}
+              {lang === "bn" ? "Change the word in purple and keep the rest of the Bengali phrase in place." : frame.why}
             </div>
           </div>
           <div className="mt-4">
@@ -782,7 +778,7 @@ export function BuildScreen({ onGenderChange, lang, onLanguageChange, seed, rm =
                       <span className="text-right text-[15px] font-semibold" style={{ color: active ? C.sodium : C.milk, fontFamily: MONO }}>{word}</span>
                     )}
                   </span>
-                  {row.trick && !hidden && (
+                  {lang !== "bn" && row.trick && !hidden && (
                     <span className="mt-0.5 block text-[11.5px] leading-snug" style={{ color: C.faint }}>
                       {row.trick}
                     </span>
@@ -797,8 +793,9 @@ export function BuildScreen({ onGenderChange, lang, onLanguageChange, seed, rm =
         </div>
 
         <div className="mt-6 text-center text-[11.5px]" style={{ color: C.faint }}>
-          Everything here is spoken {ln} the way people in {host.place.split(",").pop()?.trim()} talk. Romanized only, no script, no plural endings. French is spoken Paris French.
+          Everything here is spoken {ln} the way people in {host.place.split(",").pop()?.trim()} talk. Use the English letters as a guide to the sounds.
         </div>
+        </>}
       </div>
     </div>
   );
