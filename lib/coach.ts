@@ -1,3 +1,5 @@
+import {isControl,isFiller} from "./turns";
+import {words as tokens} from "./assessment";
 import type { PersonaMeta } from "./personas.generated";
 import { callVoice } from "./languages";
 import { personaMeta } from "./curriculum";
@@ -11,7 +13,7 @@ const GEMINI_KEY = process.env.GEMINI_API_KEY || process.env.GOOGLE_API_KEY;
 const GEMINI_MODEL = process.env.GEMINI_MODEL || "gemini-3.5-flash";
 const SARVAM_KEY = process.env.SARVAM_API_KEY;
 
-export type Line = { who: "character" | "learner"; text: string };
+export type Line = { who: "character" | "learner"; text: string; at?:number };
 
 export type CoachReport = {
   headline: string;
@@ -25,6 +27,7 @@ export type CoachReport = {
 
 function buildPrompt(persona: PersonaMeta, transcript: Line[]): string {
   const convo = transcript
+    .filter(line=>line.who!=="learner"||(!isControl(line.text)&&!isFiller(line.text)))
     .map((l) => `${l.who === "learner" ? "LEARNER" : persona.name.toUpperCase()}: ${l.text}`)
     .join("\n");
   const mode =
@@ -49,9 +52,9 @@ Return STRICT JSON only, no markdown, matching exactly this shape:
     {"you": "what the learner actually said, romanized", "native": "what a native would say instead, romanized", "why": "one short line on why"}
   ],
   "words": [["useful word or phrase from the scene, romanized", "short English meaning"]],
-  "summary_spoken": "a warm spoken coach summary under 90 words, English with a few ${persona.languageName} example phrases, exactly three takeaways, no lists just natural speech"
+  "summary_spoken": "a warm spoken coach summary under 90 words, English with a few ${persona.languageName} example phrases, only supported takeaways, no lists just natural speech"
 }
-Rules: at most 3 takeaways, pick the highest-frequency issues. At most 4 words. Everything romanized in Latin script, never native script. No em dashes anywhere. If the learner barely spoke, still give one honest takeaway and an encouraging strength.`;
+Rules: at most 3 takeaways, rank recurring grammar problems before single slips. Quote a complete learner turn verbatim in "you". Do not correct English, controls, uncertain ASR, fragments or a valid alternative register. Never invent a new intention, tense, amount or location. Only the learner can earn credit. Return an empty takeaways list when the evidence is weak. At most 4 words. Everything romanized in Latin script, never native script. No em dashes anywhere. If the learner barely spoke, say there was too little evidence to assess.`;
 }
 
 async function callGemini(prompt: string): Promise<Record<string, unknown> | null> {
@@ -63,7 +66,7 @@ async function callGemini(prompt: string): Promise<Record<string, unknown> | nul
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({
       contents: [{ parts: [{ text: prompt }] }],
-      generationConfig: { temperature: 0.6, responseMimeType: "application/json" },
+      generationConfig: { temperature: 0.15, responseMimeType: "application/json" },
     }),
   });
   if (!res.ok) return null;
@@ -134,23 +137,29 @@ export async function generateReport(
   const takeawaysIn = Array.isArray(raw.takeaways)
     ? (raw.takeaways as { you: string; native: string; why: string }[]).slice(0, 3)
     : [];
-  const takeaways = await Promise.all(
+  const proposals = await Promise.all(
     takeawaysIn.map(async (t) => ({
-      you: await ensureRoman(String(t.you ?? ""), lc),
-      native: await ensureRoman(String(t.native ?? ""), lc),
-      why: await ensureRoman(String(t.why ?? ""), lc),
+      you: await ensureRoman(String(t?.you ?? ""), lc),
+      native: await ensureRoman(String(t?.native ?? ""), lc),
+      why: await ensureRoman(String(t?.why ?? ""), lc),
     })),
   );
+  const turns = new Set(transcript.filter(l=>l.who==="learner"&&!isControl(l.text)&&tokens(l.text).length>=2).map(l=>tokens(l.text).join(" ")));
+  const takeaways=proposals.filter(t=>{
+    const key=tokens(t.you).join(" ");
+    if(!t.native || !t.why || key===tokens(t.native).join(" "))return false;
+    return turns.delete(key);
+  });
   const wordsIn = Array.isArray(raw.words) ? (raw.words as [string, string][]).slice(0, 4) : [];
   const words = (await Promise.all(
     wordsIn.map(async (w) => [await ensureRoman(String(w?.[0] ?? ""), lc), await ensureRoman(String(w?.[1] ?? ""), lc)]),
   )) as [string, string][];
-  const spoken = typeof raw.summary_spoken === "string" ? raw.summary_spoken : "";
+  const spoken = takeaways.length===proposals.length && typeof raw.summary_spoken === "string" ? raw.summary_spoken : "";
 
   const coachAudio = await synthCoachAudio(spoken, persona.languageCode);
 
   return {
-    headline: await ensureRoman(typeof raw.headline === "string" ? raw.headline : "Nicely done", lc),
+    headline: await ensureRoman(typeof raw.headline === "string" ? raw.headline : "Conversation review", lc),
     strength: await ensureRoman(typeof raw.strength === "string" ? raw.strength : "", lc),
     duration_min: Math.max(1, Math.round(durationSec / 60)),
     takeaways,

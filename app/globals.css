@@ -437,3 +437,56 @@ body {
  .call-column .call-captions { padding-inline:12px }
  .call-column:has(.mt-replay) { grid-template-rows:auto auto minmax(122px,1fr) auto }
 }
+
+/* Quiet Coach: one expanded reply, a compact log and visible scoring evidence. */
+.qc-rail { display:flex; flex-direction:column; gap:12px; height:100%; min-height:0; overflow-wrap:anywhere; color:#f8f4ee }
+.qc-summary { border:1px solid #373d51; background:#181e2e; padding:15px 17px; border-radius:18px; color:#ebeaf1 }
+.qc-heading,.qc-row summary span:first-child,.qc-focus summary,.qc-sample>div { display:flex; align-items:center; gap:8px; justify-content:space-between }
+.qc-heading b { color:#ffbd70; font:500 22px/1.2 var(--font-newsreader),Georgia,serif }
+.qc-heading span,.qc-summary small,.qc-summary details,.qc-rail p,.qc-row time,.qc-focus span { color:#b9c4dc; font-size:13px; line-height:1.45 }
+.qc-metrics { display:grid; grid-template-columns:1fr 1fr; margin-block:12px 5px; gap:14px }
+.qc-metrics>div { display:grid; align-content:start; gap:3px }
+.qc-metrics span,.qc-row summary b,.qc-change small { color:#bfeeda; font-size:12px; font-weight:650 }
+.qc-metrics strong { color:#fff4df; font-size:17px; line-height:1.2 }
+.qc-summary summary,.qc-row summary,.qc-focus summary { padding-block:10px; cursor:pointer }
+.qc-summary summary { padding-bottom:2px; color:#c3b5fc }
+.qc-summary p { margin-top:7px }
+.qc-badge,.qc-filters button,.qc-sample button { border-radius:20px; padding:6px 11px; min-height:42px; font-size:13px; color:#e7eaf6; background:#20263b; font-weight:650 }
+.qc-filters { display:flex; gap:6px; flex-wrap:wrap }
+.qc-filters button[aria-pressed=true] { color:#19242e; background:#bfeeda }
+.qc-log { min-height:0; overflow:auto; padding-right:3px; scrollbar-width:thin; overscroll-behavior:contain }
+.qc-log>p { padding:12px 6px }
+.qc-row,.qc-focus { border-bottom:1px solid #30394e; padding-inline:12px }
+.qc-focus { background:#2c2420; border-radius:13px; color:#ffca92; margin-bottom:8px; font-weight:600; font-size:14px }
+.qc-row[open] { background:#161d2e; border-radius:16px; padding:4px 14px 12px; margin-bottom:8px }
+.qc-row summary,.qc-focus summary { list-style:none }
+.qc-row summary::-webkit-details-marker,.qc-focus summary::-webkit-details-marker {display:none}
+.qc-row summary span:last-child { display:block; margin-top:3px; font-size:15px; color:#f7f4ef }
+.qc-row:not([open]) summary span:last-child { white-space:nowrap; text-overflow:ellipsis; overflow:hidden; color:#c0cbe0 }
+.qc-row time::after,.qc-focus span::after { content:" ＋" }
+.qc-row[open] time::after,.qc-focus[open] span::after { content:" −" }
+.qc-row[data-kind=correction] summary b { color:#ffc083 }
+.qc-row[data-kind=translation] summary b { color:#9fd7fd }
+.qc-row p,.qc-focus p { margin:6px 0 }
+.qc-change del { color:#ffb3ac }
+.qc-change b { color:#bfeeda }
+.qc-sample { background:#202f37; padding:12px; margin-block:6px; border-radius:12px }
+.qc-sample strong { line-height:1.35; font-size:17px; color:#fff4dc }
+.qc-sample>div { margin-top:9px }
+.qc-sample button { background:#172231; color:#c7f0de }
+.qc-match { border-top:1px solid #41495f; padding-top:8px; font-size:14px }
+.call-line time,.call-line small { color:#a9b8ca; font-size:11px; padding-left:5px; font-weight:450; font-variant-numeric:tabular-nums }
+.call-captions { background:rgba(10,13,22,.76); border-radius:18px; gap:15px }
+.call-line:last-child { font-size:19px }
+
+.qc-dialog[open] { width:min(100vw,550px); max-width:100vw; height:100dvh; max-height:100dvh; margin:auto; display:flex; flex-direction:column; align-items:start; gap:10px; background:#0b0f1b; padding:max(12px,env(safe-area-inset-top)) 14px max(14px,env(safe-area-inset-bottom)); overflow:auto; color:#ecebf7 }
+.qc-dialog::backdrop { background:#080b19bf }
+.qc-dialog .qc-rail { width:100%; height:auto; flex:1 }
+.qc-dialog .qc-log { min-height:145px }
+.qc-dialog .qc-filters button { padding-inline:8px }
+@media(max-height:650px) {
+ .qc-rail { overflow:auto; display:block }
+ .qc-rail .qc-filters { margin-block:10px }
+ .qc-log { overflow:visible }
+ .qc-dialog>.qc-badge { flex:none }
+}

@@ -1,3 +1,5 @@
+import {referenceVerdict} from "@/lib/coach-reference";
+import {words as tokens} from "@/lib/assessment";
 import { NextResponse } from "next/server";
 import { LANG_CODE, LANG_NAME } from "@/lib/curriculum";
 import { referenceText } from "@/lib/grammar";
@@ -106,6 +108,8 @@ export async function POST(request: Request) {
   const gender: "m" | "f" = body.gender === "f" ? "f" : "m";
   const expected = typeof body.expected === "string" && body.expected.trim() ? body.expected.trim().slice(0, 200) : null;
   if (!text) return NextResponse.json({ error: "Type or say one sentence first." }, { status: 400 });
+  const verified=expected?undefined:referenceVerdict(lang,text);
+  if(verified)return NextResponse.json({heard_as:"target",target:verified.fixed,english:verified.english,ok:verified.kind==="correct",corrections:verified.slips.map(s=>({...s,type:"ending",why:verified.note})),words:[],tip:verified.note});
   if (!GEMINI_KEY) return NextResponse.json({ error: "The checker is not configured." }, { status: 500 });
 
   const raw = await callGemini(prompt(lang, text, gender, expected, body.formal === true)).catch(() => null);
@@ -115,7 +119,9 @@ export async function POST(request: Request) {
   const corrections: Correction[] = [];
   for (const c of correctionsIn) {
     const type = typeof c?.type === "string" && TYPES.has(c.type) ? c.type : "word-choice";
-    corrections.push({ type, was: await roman(c?.was, code), now: await roman(c?.now, code), why: await roman(c?.why, code) });
+    const was=await roman(c?.was,code),now=await roman(c?.now,code),why=await roman(c?.why,code);
+    const key=(s:string)=>tokens(s).join(" ");
+    if(now && why && (!was || (" "+key(text)+" ").includes(" "+key(was)+" ")) && key(was)!==key(now) && (" "+key(String(raw.target??""))+" ").includes(" "+key(now)+" "))corrections.push({type,was,now,why});
   }
   const wordsIn = Array.isArray(raw.words) ? (raw.words as { word: string; meaning: string }[]).slice(0, 14) : [];
   const words: { word: string; meaning: string }[] = [];
@@ -125,11 +131,12 @@ export async function POST(request: Request) {
     heard_as: heard,
     target: await roman(raw.target, code),
     english: await roman(raw.english, code),
-    ok: heard === "english" ? true : Boolean(raw.ok) || corrections.length === 0,
-    corrections,
+    ok: heard === "english" || (raw.ok===true && Array.isArray(raw.corrections) && correctionsIn.every(c=>c?.type==="spelling")),
+    corrections:heard==="english" || raw.ok===true?[]:corrections,
     words: words.filter((w) => w.word),
     tip: await roman(raw.tip, code),
   };
+  if (!result.ok && !result.corrections.length) return NextResponse.json({error:"I couldn’t verify a specific correction. Try a complete sentence."},{status:422});
   if (!result.target) return NextResponse.json({ error: "The checker did not answer. Try again." }, { status: 502 });
   return NextResponse.json(result);
 }

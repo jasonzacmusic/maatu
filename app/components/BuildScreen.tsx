@@ -309,6 +309,7 @@ export function BuildScreen({ onGenderChange, lang, onLanguageChange, seed, rm =
         const res = await fetch("/api/check", { signal: controller.signal, method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ formal:getPrefs().formal, text: value, lang, gender, expected: practice ? practice.target : undefined }) });
         const data = await res.json();
         if (!res.ok) throw new Error(data.error ?? "The checker did not answer.");
+        if(controller.signal.aborted)return;
         const result = data as Check;
         setCheck(result);
         bump("maatu-studio-checked");

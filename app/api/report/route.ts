@@ -49,7 +49,10 @@ export async function POST(request: Request) {
   }
 
   const romanizedTranscript = await Promise.all(
-    transcript.map(async (line) => ({ ...line, text: await romanizeText(line.text, persona.languageCode) })),
+    transcript.map(async (line) => ({
+      who:line.who, text: await romanizeText(line.text, persona.languageCode),
+      ...(Number.isSafeInteger(line.at) && line.at!>=0 && line.at!<=durationSec+5 ? {at:line.at} : {})
+    })),
   );
   const learnerLines = romanizedTranscript.filter((l) => l.who === "learner").length;
   if (learnerLines < 1) {

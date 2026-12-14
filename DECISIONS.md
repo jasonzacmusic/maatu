@@ -186,3 +186,5 @@ Defaults chosen without asking, per standing rules. Newest first.
 - Repeat a completed line with the original voice without a new model turn. French uses Gemini Live controls. Keep full transcripts out of worker logs and convert interim and final captions on the device.
 - Use Word match for text comparisons and let learners save language examples with their English meaning. A recognition transcript cannot establish pronunciation accuracy.
 - Use Mumbai for functions in vercel.json. Reuse the existing LiveKit cloud credentials in place. No paid test calls per Jason.
+
+- 2026-12-14 · 0.2.1. A speech segment is not necessarily a complete answer. Use speaker changes to group replies. Exclude English, controls, uncertain transcripts and mixed replies from grammar rates. Require evidence from the utterance for corrections, limit word matching to explicit drills and keep the full session for totals. Preserve actual attempts and never regrade stored history. No LiveKit worker or database schema changes.

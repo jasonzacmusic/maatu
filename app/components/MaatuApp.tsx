@@ -20,7 +20,9 @@ import type { Gender } from "@/lib/grammar";
 import { CourseProgressCard } from "./CourseProgressCard";
 import { LessonPreviewScreen } from "./LessonPreviewScreen";
 import { LessonResultScreen } from "./LessonResultScreen";
-import { CoachBadge, CoachRail, useLiveCoach } from "./LiveCoach";
+import { clock, withCaption, isControl, isFiller } from "@/lib/turns";
+import type {Summary} from "@/lib/assessment";
+import { CoachBadge, CoachRail, useLiveCoach, ScoreSummary } from "./LiveCoach";
 import {
   C,
   BODY,
@@ -63,7 +65,7 @@ type SessionEnd = {
   durationSec: number;
   endedUnexpectedly?: boolean;
   // What the quiet coach scored during the call, carried into the debrief.
-  scores?: { grammar: number | null; pronunciation: number | null; spoken: number; understood: number };
+  scores?: Promise<Summary>;
 };
 type DifficultyStage = 1 | 2 | 3;
 type LessonResult = { lesson: Lesson; passed: boolean; transcript: Line[] };
@@ -706,8 +708,8 @@ function CallScreen({
   // lesson (the teacher there corrects out loud, so two voices would collide)
   // and off for French, which the coach has no vetted tables for.
   const coachOn = meta.scenario !== "class" && meta.id !== "tutor-fr";
-  const brief = SCENARIO_BRIEF[meta.shop as ShopId] ?? null;
-  const coach = useLiveCoach(lang, gender, coachOn ? brief : null, coachOn);
+  const brief = practice?.scene ? [practice.scene.role,practice.scene.goal].join(" · ") : SCENARIO_BRIEF[meta.shop as ShopId] ?? null;
+  const coach = useLiveCoach(lang, gender, coachOn ? brief : null, coachOn, practice?.target);
   const call = useMaatuCall(meta.id, difficultyStage, practice, coachOn ? coach.push : undefined);
   const [caps, setCaps] = useState(captionsDefault);
   const [coachOpen, setCoachOpen] = useState(false);
@@ -756,7 +758,7 @@ function CallScreen({
       rawTranscript: call.recordTranscript(),
       durationSec: sec,
       endedUnexpectedly: call.endedUnexpectedly,
-      scores: coachOn ? { grammar: coach.grammar, pronunciation: coach.pronunciation, spoken: coach.spoken, understood: coach.understood } : undefined,
+      scores: coachOn ? coach.finish() : undefined,
     });
   };
 
@@ -771,7 +773,7 @@ function CallScreen({
       rawTranscript: call.recordTranscript(),
       durationSec: sec,
       endedUnexpectedly: call.endedUnexpectedly,
-      scores: coachOn ? { grammar: coach.grammar, pronunciation: coach.pronunciation, spoken: coach.spoken, understood: coach.understood } : undefined,
+      scores: coachOn ? coach.finish() : undefined,
     });
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [call.phase]);
@@ -782,7 +784,7 @@ function CallScreen({
   const isClass = meta.scenario === "class" || meta.scenario === "tutor";
 
   const partial = call.caption;
-  const recent = caps ? (partial ? [...call.transcript, partial] : call.transcript) : [];
+  const recent = caps ? withCaption(call.transcript,partial) : [];
   const problem = call.error ?? call.connectionIssue ?? call.micIssue ??
     (noShow && !call.characterHeard ? `No answer from ${meta.name}. Try calling again.` : null);
   const statusLine = call.phase === "error" ? "Call unavailable"
@@ -853,21 +855,22 @@ function CallScreen({
             )}
             {recent.map((line, i) => (
               <div key={i} className="call-line" data-mine={line.who === "learner"}>
-                <span>{line.who === "learner" ? "You" : meta.name}</span>
+                <span>{line.who === "learner" ? "You" : meta.name} {line.at!=null&&<time>{clock(line.at)}</time>} {line.who==="learner"&&isControl(line.text)&&<small>Call control</small>}</span>
                 <p>{line.text === "Romanization unavailable" ? "Caption unavailable" : line.text}</p>
               </div>
             ))}
           </div>
           {coachOn && coachOpen && (
-            <div className="absolute inset-0 overflow-y-auto px-4 py-2 lg:hidden" style={{ background: C.night }}>
+            <dialog aria-label="Quiet coach" className="qc-dialog" ref={el=>{if(el&&!el.open)el.showModal()}} onClose={()=>setCoachOpen(false)}>
+              <button className="qc-badge" onClick={()=>setCoachOpen(false)}>‹ Back to call</button>
               <CoachRail coach={coach} lang={lang} name={meta.name} compact />
-            </div>
+            </dialog>
           )}
         </div>
 
         {(problem || call.controlError) && <p role="alert" className="mx-5 mb-2 text-center text-sm text-[#ffc2b6]">{problem ?? call.controlError}</p>}
         {(call.phase === "error" || noShow) && (
-          <button className="call-retry" onClick={() => { setNoShow(false); setSec(0); void call.connect(); }}>Call again</button>
+          <button className="call-retry" onClick={() => { setNoShow(false); setSec(0); coach.reset(); void call.connect(); }}>Call again</button>
         )}
         {call.needsAudioUnlock && <button className="call-retry" onClick={call.unlockAudio}>Tap to hear {meta.name}</button>}
 
@@ -876,7 +879,7 @@ function CallScreen({
           <div className="call-input px-6 pb-2">
             {call.micSilent && (
               <div className="mb-2 rounded-[14px] px-4 py-3 text-[13px] leading-snug" role="alert" style={{ background: "rgba(232,80,58,0.14)", border: "1px solid rgba(232,80,58,0.45)", color: "#FFC2B6" }}>
-                No sound detected. Check your mic or choose another input.
+                No input detected yet. Check your mic if you’re speaking.
               </div>
             )}
             <div className="flex items-center gap-2.5 rounded-full px-3 py-2" style={{ background: "rgba(242,237,226,0.05)", border: `1px solid ${call.micSilent ? "rgba(232,80,58,0.5)" : LINE}` }}>
@@ -960,7 +963,7 @@ function CallScreen({
 
       {/* desktop: the coach lives on the right, beside the call, all the time */}
       {coachOn && (
-        <div className="hidden min-h-0 py-14 lg:flex lg:flex-col">
+        <div className="hidden min-h-0 py-6 lg:flex lg:flex-col">
           <CoachRail coach={coach} lang={lang} name={meta.name} />
         </div>
       )}
@@ -1001,6 +1004,13 @@ function DebriefScreen({
 }) {
   const french = meta.id === "tutor-fr";
   const hasSpeech = session?.transcript.some((line) => line.who === "learner");
+  const [scores,setScores]=useState<Summary|null>(null);
+  useEffect(()=>{
+    let active=true;
+    setScores(null);
+    session?.scores?.then(s=>{if(active)setScores(s)});
+    return ()=>{active=false};
+  },[session]);
   const [report, setReport] = useState<Report | null>(null);
   const [status, setStatus] = useState<"pending" | "ready" | "none">("pending");
   const [playing, setPlaying] = useState(false);
@@ -1008,7 +1018,7 @@ function DebriefScreen({
   const audioRef = useRef<HTMLAudioElement | null>(null);
 
   useEffect(() => {
-    const learnerLines = session?.transcript.filter((l) => l.who === "learner").length ?? 0;
+    const learnerLines = session?.transcript.filter(l => l.who === "learner" && !isControl(l.text) && !isFiller(l.text)).length ?? 0;
     if (french || !session || !session.room || learnerLines < 1) {
       setStatus("none");
       return;
@@ -1101,36 +1111,11 @@ function DebriefScreen({
           )}
         </div>
 
-        {session?.scores && session.scores.spoken > 0 && (
-          <div className="mt-5 rounded-[18px] p-4" style={{ background: C.tar, border: `1px solid ${LINE}` }}>
-            <div className="flex items-baseline justify-between gap-2">
-              <span className="text-[10.5px] font-bold" style={{ color: C.sodium, letterSpacing: 1.2 }}>HOW YOU SPOKE</span>
-              <span className="text-[11.5px]" style={{ color: C.faint }}>
-                {session.scores.understood} of {session.scores.spoken} lines understood
-              </span>
-            </div>
-            <div className="mt-2.5 flex gap-3">
-              {[
-                { label: "GRAMMAR", value: session.scores.grammar, hint: "how you put the words together" },
-                { label: "WORD MATCH", value: session.scores.pronunciation, hint: "transcript compared with the suggested line" },
-              ].map((m) => {
-                const color = m.value === null ? C.faint : m.value >= 85 ? "#7FE3A8" : m.value >= 60 ? C.sodium : "#FF8D7A";
-                return (
-                  <div key={m.label} className="min-w-0 flex-1">
-                    <div className="flex items-baseline justify-between gap-1">
-                      <span className="text-[9.5px] font-bold" style={{ color: C.mono, letterSpacing: 1.1 }}>{m.label}</span>
-                      <span className="text-[18px] font-bold tabular-nums" style={{ color, fontFamily: MONO }}>{m.value === null ? "--" : `${m.value}%`}</span>
-                    </div>
-                    <div className="mt-1 h-1.5 overflow-hidden rounded-full" style={{ background: "rgba(242,237,226,0.10)" }}>
-                      <div className="h-full rounded-full" style={{ width: `${m.value ?? 0}%`, background: color }} />
-                    </div>
-                    <div className="mt-1 text-[10px] leading-tight" style={{ color: C.faint }}>{m.hint}</div>
-                  </div>
-                );
-              })}
-            </div>
-          </div>
-        )}
+        {session?.scores && <div className="mt-5">
+          {!scores?<p role="status">Finishing the last checks…</p>:
+          scores.spoken+scores.excluded>0?<ScoreSummary scores={scores} final/>:
+          <p>There were no complete practice replies to assess.</p>}
+        </div>}
 
         {status === "pending" && (
           <div className="mt-6 flex flex-col gap-3">
@@ -1149,7 +1134,7 @@ function DebriefScreen({
               <div className="mt-4 flex flex-col gap-3 break-words">
                 {session.transcript.map((line, i) => (
                   <p key={i}><strong style={{ color: line.who === "learner" ? C.tube : C.sodium }}>
-                    {line.who === "learner" ? "You" : meta.name}
+                    {line.at!=null?clock(line.at)+" · ":""}{line.who === "learner" ? "You" : meta.name}
                   </strong> {line.text}</p>
                 ))}
               </div>
@@ -1159,13 +1144,13 @@ function DebriefScreen({
 
         {status === "ready" && report && (
           <div className="mt-6 flex flex-col gap-3">
-            {report.takeaways[0] && (
+            {report.strength && (
               <div className="rounded-[16px] p-4" style={{ background: C.tar, border: "1px solid rgba(191,239,219,0.20)" }}>
                 <div className="mb-2 text-[12px] font-bold" style={{ color: C.tube }}>
                   WENT WELL
                 </div>
                 <div className="text-[14.5px] leading-relaxed" style={{ color: C.milk }}>
-                  {report.strength || report.takeaways[0].why}
+                  {report.strength}
                 </div>
               </div>
             )}
@@ -1215,7 +1200,7 @@ function DebriefScreen({
                   {report.transcript.map(([who, text], i) => (
                     <div key={i} className="text-[12.5px] leading-snug">
                       <span className="font-bold" style={{ color: who === "you" ? C.tube : C.sodium }}>
-                        {who === "you" ? "You " : `${meta.name[0]} `}
+                        {session?.transcript[i]?.at!=null ? clock(session.transcript[i].at!)+" · " : ""}{who === "you" ? "You " : meta.name+" "}
                       </span>
                       <span style={{ color: "rgba(242,237,226,0.62)" }}>{text}</span>
                     </div>
@@ -1678,7 +1663,7 @@ export default function MaatuApp() {
             const rawLine = raw[index];
             return {
               who: displayLine?.who ?? rawLine?.who ?? "learner",
-              text: `${displayLine?.text ?? ""} ${rawLine?.text ?? ""}`.trim(),
+              text: displayLine?.text===rawLine?.text ? displayLine?.text??"" : `${displayLine?.text ?? ""} ${rawLine?.text ?? ""}`.trim(),
             };
           },
         );

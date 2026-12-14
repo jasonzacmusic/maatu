@@ -33,3 +33,11 @@ Everything is romanized Latin, colloquial spoken register (Bangalore, Delhi, Che
 Live at https://maatu.vercel.app
 
 A Nathaniel School of Music project by Jason Zac.
+
+### Quiet Coach · 0.2.1
+
+One learner reply can arrive as several final caption segments. Group them until the partner replies, a standalone control starts or the call ends. Keep repeated attempts with distinct segment IDs. The call clock shows when the first final fragment arrived. Timestamps are approximate. No new microphone recording or polling is involved.
+
+Grammar is the fraction of assessed replies marked grammatically acceptable. Show the percentage after three assessments. English translation, code-switching, uncertain recognition and style suggestions do not count. Word match is a separate text exercise against a supplied repetition prompt. It uses word edits divided by the total longer token counts across drills. The coach has no audio pronunciation score. Both measures are estimates and the learner can inspect the source text.
+
+Run the offline regression suite with npm run check. The coach cases include split location descriptions, retries, controls, short samples, word ordering, meaning-changing numbers, an extended call and a constrained Bengali agreement table.

@@ -1,5 +1,6 @@
 "use client";
 
+import { TurnLog,type Attempt,type Line } from "@/lib/turns";
 import { romanizeDisplay } from "@/lib/romanize-client";
 import type { Participant, RemoteTrack, Room, TranscriptionSegment } from "livekit-client";
 import { useCallback, useEffect, useRef, useState } from "react";
@@ -22,7 +23,7 @@ export type CallPhase = "idle" | "connecting" | "live" | "ended" | "error";
 import {getPrefs, type Scene} from "@/lib/conversation";
 export type VoiceControl = "style" | "translate" | "scene" | "slow-down" | "normal-pace" | "repeat";
 export type Speaker = "character" | "learner" | null;
-export type Line = { who: "character" | "learner"; text: string };
+export type { Line } from "@/lib/turns";
 
 // The mic meter's bar thresholds, shared with the call screen.
 export const METER_STEPS = [0.05, 0.15, 0.3, 0.5, 0.7];
@@ -72,7 +73,7 @@ export function useMaatuCall(
   practice: PracticeLine | null = null,
   // Called once per finished thing the learner says, with the romanized text.
   // The live coach listens here; the call itself is untouched.
-  onLearnerLine?: (text: string) => void,
+  onLearnerLine?: (turn:Attempt) => void,
 ): MaatuCall {
   const [phase, setPhase] = useState<CallPhase>("idle");
   const [error, setError] = useState<string | null>(null);
@@ -104,9 +105,10 @@ export function useMaatuCall(
   const learnerLineRef = useRef(onLearnerLine);
   learnerLineRef.current = onLearnerLine;
   const audioElRef = useRef<HTMLAudioElement | null>(null);
-  const rawRef = useRef<Line[]>([]);
-  const displayRef = useRef<Line[]>([]);
-  const seenFinalRef = useRef<Set<string>>(new Set());
+  const log=useRef<TurnLog|null>(null);
+  const micConfirmed=useRef(false);
+  const partnerTalking=useRef(false);
+  const lastPartner=useRef(0);
 
   const ensureAudioEl = useCallback(() => {
     if (typeof document === "undefined") return null;
@@ -170,6 +172,7 @@ export function useMaatuCall(
   }, [stopMeter]);
 
   const hangUp = useCallback(async () => {
+    log.current?.flush();
     releaseRoom();
     setSpeaker(null);
     setPhase("ended");
@@ -180,6 +183,7 @@ export function useMaatuCall(
       stopMeter();
       if (!LK || roomRef.current !== room) return;
       setMicSilent(false);
+      micConfirmed.current=false;
       const pub = room.localParticipant.getTrackPublication(LK.Track.Source.Microphone);
       const media = pub?.track?.mediaStreamTrack;
       if (!media || typeof AudioContext === "undefined") return;
@@ -202,9 +206,11 @@ export function useMaatuCall(
           const step = METER_STEPS.filter((t) => level >= t).pop() ?? 0;
           setMicLevel(step);
           if (level > 0.04) lastSoundRef.current = Date.now();
-          // Twelve seconds of dead silence from the mic means the wrong input
-          // (an interface channel, a virtual device) or a muted mic.
-          setMicSilent(Date.now() - started > 12000 && Date.now() - lastSoundRef.current > 12000);
+          // A quiet learner may be listening. Silence alone after a successful
+          // transcript is not proof of a broken mic. Still flag lost tracks.
+          const noSignal=!micConfirmed.current && !partnerTalking.current && ctx.state==="running" &&
+            Date.now()-Math.max(started,lastSoundRef.current,lastPartner.current)>15000;
+          setMicSilent(media.readyState==="ended"||media.muted||noSignal);
         }, 120);
         meterRef.current = { ctx, timer };
       } catch {
@@ -293,9 +299,11 @@ export function useMaatuCall(
     setMicIssue(null);
     setConnectionIssue(null);
     setEndedUnexpectedly(false);
-    rawRef.current = [];
-    displayRef.current = [];
-    seenFinalRef.current = new Set();
+    const book=new TurnLog(turn=>learnerLineRef.current?.(turn));
+    log.current=book;
+    let connectedAt=Date.now();
+    partnerTalking.current=false;
+    lastPartner.current=0;
     try {
       const callPersona =
         persona.startsWith("teacher-") || persona.startsWith("tutor-")
@@ -375,6 +383,8 @@ export function useMaatuCall(
         if (participant.isAgent && "lk.agent.state" in changed) setThinking(changed["lk.agent.state"] === "thinking");
       });
       room.on(RoomEvent.ActiveSpeakersChanged, (speakers) => {
+        partnerTalking.current=speakers.some(sp=>!sp.isLocal);
+        if(partnerTalking.current || !speakers.length)lastPartner.current=Date.now();
         if (speakers.length === 0) setSpeaker(null);
         else if (speakers.some((sp) => !sp.isLocal)) { setSpeaker("character"); setCharacterHeard(true); }
         else setSpeaker("learner");
@@ -388,29 +398,29 @@ export function useMaatuCall(
       room.on(
         RoomEvent.TranscriptionReceived,
         (segments: TranscriptionSegment[], participant?: Participant) => {
-          const who: "character" | "learner" = participant?.isLocal ? "learner" : "character";
+          if (!current() || !participant) return;
+          const who: "character" | "learner" = participant.isLocal ? "learner" : "character";
           if (who === "character") setCharacterHeard(true);
+          else {micConfirmed.current=true; setMicSilent(false);}
           for (const seg of segments) {
             if (!seg.text?.trim()) continue;
             const raw = seg.text.trim();
-            const key = seg.id ? who + ":" + seg.id : `${who}-${seg.startTime}-${seg.endTime}`;
-            if (seenFinalRef.current.has(key)) continue;
+            const key = seg.id ? who + ":" + seg.id : seg.endTime ? `${who}-${seg.startTime}-${seg.endTime}-${raw}` : "";
+            if (book.has(key)) continue;
             const text = romanizeDisplay(raw);
             if (!seg.final) {
               setCaption({ who, text });
               continue;
             }
-            seenFinalRef.current.add(key);
             setCaption(null);
-            rawRef.current.push({ who, text: raw });
-            displayRef.current.push({ who, text });
-            setTranscript([...displayRef.current]);
-            if (who === "learner" && text !== "Romanization unavailable") learnerLineRef.current?.(text);
+            book.add(who,key,text,raw,Math.max(0,Math.floor((Date.now()-connectedAt)/1000)));
+            setTranscript([...book.lines]);
           }
         },
       );
       room.on(RoomEvent.Disconnected, () => {
         if (current()) {
+          book.flush();
           roomRef.current = null;
           releaseRoom();
           setSpeaker(null);
@@ -421,6 +431,7 @@ export function useMaatuCall(
       });
 
       await room.connect(url, token);
+      connectedAt=Date.now();
       if (!current()) { await room.disconnect(); return; }
       ensureAudioEl();
       // Unlock remote audio playback within the tap that started the call.
@@ -473,8 +484,8 @@ export function useMaatuCall(
     }
   }, [muted, startMeter, stopMeter, refreshMics]);
 
-  const recordTranscript = useCallback(() => [...rawRef.current], []);
-  const recordDisplayTranscript = useCallback(() => [...displayRef.current], []);
+  const recordTranscript = useCallback(() => [...(log.current?.raw??[])], []);
+  const recordDisplayTranscript = useCallback(() => [...(log.current?.lines??[])], []);
 
   const requestControl = useCallback(async (action: VoiceControl, data:Record<string,unknown>={}) => {
     const room = roomRef.current;

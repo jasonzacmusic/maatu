@@ -1,347 +1,270 @@
 "use client";
 
+import { useCallback, useEffect, useRef, useState } from "react";
 import { getPrefs } from "@/lib/conversation";
-
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import type { Gender } from "@/lib/grammar";
-import { C, LINE, LINE_SOFT, MONO, type Lang } from "@/lib/maatu-design";
-import { syllables } from "@/lib/syllables";
-import { LILAC, SKY, SaveButton, useSpeaker } from "./studio-bits";
+import type { Lang } from "@/lib/maatu-design";
+import { clock, type Attempt } from "@/lib/turns";
+import {
+  compareWords,
+  priority,
+  repeatTarget,
+  shouldCoach,
+  summarize,
+  type Card,
+  type Judgment,
+  type Summary,
+} from "@/lib/assessment";
+import { SaveButton, useSpeaker } from "./studio-bits";
 
-// The live coach that sits beside a scene call. The character keeps talking; a
-// second, quiet brain reads every line the learner says and posts the fix, the
-// rule and two scores on the right. Nothing here interrupts the conversation.
-// No em dashes anywhere.
-
-export type LiveSlip = { type: string; was: string; now: string };
-export type CoachCard = {
-  id: number;
-  state: "thinking" | "done" | "failed";
-  heard: string;
-  heardAs?: "english" | "target" | "mixed";
-  fixed?: string;
-  english?: string;
-  ok?: boolean;
-  understood?: boolean;
-  grammar?: number;
-  pronunciation?: number | null;
-  slips?: LiveSlip[];
-  note?: string;
-};
-
-const GREEN = "#7FE3A8";
-const AMBER = "#FFB35C";
-const RED = "#FF8D7A";
-
-function band(score: number): string {
-  if (score >= 85) return GREEN;
-  if (score >= 60) return AMBER;
-  return RED;
+// A short history on screen, full call totals in memory. A reconnect starts
+// another book. Sealing allows outstanding checks to finish in the debrief.
+function newBook() {
+  return { rows: [] as Card[], abort: new AbortController(), queue: Promise.resolve(), sealed: false };
 }
-
-// ............................................................ the hook
-export function useLiveCoach(lang: Lang, gender: Gender, scene: string | null, enabled: boolean) {
-  const [cards, setCards] = useState<CoachCard[]>([]);
-  const next = useRef(1);
-  const seen = useRef<Set<string>>(new Set());
-  const lifetime = useRef(new AbortController());
-  useEffect(() => {
-    const controller = new AbortController();
-    lifetime.current = controller;
-    return () => controller.abort();
+export function useLiveCoach(lang: Lang, gender: Gender, scene: string | null, enabled: boolean, practice?: string) {
+  const [cards, setCards] = useState<Card[]>([]);
+  const book = useRef(newBook());
+  const reset = useCallback(() => {
+    book.current.abort.abort();
+    book.current = newBook();
+    setCards([]);
   }, []);
-  const queue = useRef<Promise<void>>(Promise.resolve());
-
+  useEffect(() => {
+    if (book.current.abort.signal.aborted) book.current = newBook();
+    return () => {
+      if (!book.current.sealed) book.current.abort.abort();
+    };
+  }, []);
   const push = useCallback(
-    (text: string) => {
-      if (!enabled) return;
-      const clean = text.trim();
-      // Single characters and repeats of the same line are not worth a verdict.
+    (turn: Attempt) => {
+      const current = book.current;
+      if (!enabled || current.sealed || !shouldCoach(turn.text)) return;
+      const target = repeatTarget(turn.prompt, practice);
       const formal = getPrefs().formal;
-      const key = formal + ":" + clean.toLowerCase();
-      if (clean.length < 2 || seen.current.has(key)) return;
-      seen.current.add(key);
-      const id = next.current;
-      next.current += 1;
-      setCards((prev) => [{ id, state: "thinking" as const, heard: clean }, ...prev].slice(0, 30));
-      // One at a time, so the rail reads in the order the learner spoke.
-      const { signal } = lifetime.current;
-      queue.current = queue.current.then(async () => {
-        if (signal.aborted) return;
+      const card: Card = { id: turn.turn, at: turn.at, heard: turn.text, state: "thinking" };
+      const publish = () => {
+        if (!current.sealed && !current.abort.signal.aborted) setCards([...current.rows]);
+      };
+      current.rows.unshift(card);
+      publish();
+      current.queue = current.queue.then(async () => {
+        if (current.abort.signal.aborted) return;
         try {
           const res = await fetch("/api/coach-live", {
             method: "POST",
-            signal: AbortSignal.any([signal, AbortSignal.timeout(16000)]),
             headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ formal, text: clean, lang, gender, scene }),
+            signal: AbortSignal.any([current.abort.signal, AbortSignal.timeout(14000)]),
+            body: JSON.stringify({ formal, lang, gender, scene, text: turn.text, previous: turn.prompt }),
           });
-          if (!res.ok) throw new Error("no answer");
-          const data = await res.json();
-          setCards((prev) => prev.map((c) => (c.id === id ? { ...c, ...data, state: "done" as const } : c)));
+          if (!res.ok) throw Error();
+          const data: Judgment = await res.json();
+          if (!data.kind) throw Error();
+          const match =
+            target && (data.kind === "correct" || data.kind === "correction") ? compareWords(turn.text, target) : undefined;
+          Object.assign(card, data, { state: "done", match });
         } catch {
-          setCards((prev) => prev.map((c) => (c.id === id ? { ...c, state: "failed" as const } : c)));
+          card.state = "failed";
         }
+        publish();
       });
     },
-    [enabled, lang, gender, scene],
+    [lang, gender, scene, enabled, practice],
   );
-
-  const scored = cards.filter((c) => c.state === "done" && c.heardAs !== "english");
-  const grammar = scored.length ? Math.round(scored.reduce((a, c) => a + (c.grammar ?? 0), 0) / scored.length) : null;
-  const withSound = scored.filter((c) => typeof c.pronunciation === "number");
-  const pronunciation = withSound.length ? Math.round(withSound.reduce((a, c) => a + (c.pronunciation ?? 0), 0) / withSound.length) : null;
-  const understood = scored.filter((c) => c.understood).length;
-  const englishTurns = cards.filter((c) => c.state === "done" && c.heardAs === "english").length;
-
-  const reset = useCallback(() => {
-    setCards([]);
-    seen.current = new Set();
+  const finish = useCallback(async () => {
+    const current = book.current;
+    current.sealed = true;
+    const timer = setTimeout(() => current.abort.abort(), 14500);
+    try {
+      await current.queue;
+    } finally {
+      clearTimeout(timer);
+    }
+    return summarize(current.rows.map((c) => (c.state === "thinking" ? { ...c, state: "failed" as const } : c)));
   }, []);
-
-  return { cards, push, grammar, pronunciation, understood, spoken: scored.length, englishTurns, reset };
+  return { cards, summary: summarize(cards), push, reset, finish };
 }
-export type Coach = ReturnType<typeof useLiveCoach>;
+type Coach = ReturnType<typeof useLiveCoach>;
 
-// ............................................................ the meters
-function Meter({ label, value, hint }: { label: string; value: number | null; hint: string }) {
-  const color = value === null ? C.faint : band(value);
+export function ScoreSummary({ scores: s, final = false }: { scores: Summary; final?: boolean }) {
   return (
-    <div className="min-w-0 flex-1">
-      <div className="flex items-baseline justify-between gap-1">
-        <span className="text-[9.5px] font-bold" style={{ color: C.mono, letterSpacing: 1.1 }}>
-          {label}
-        </span>
-        <span className="text-[15px] font-bold tabular-nums" style={{ color, fontFamily: MONO }}>
-          {value === null ? "--" : `${value}%`}
-        </span>
+    <div className="qc-summary">
+      <div className="qc-heading">
+        <b>{final ? "Call review" : "Quiet coach"}</b>
+        <span>{s.pending ? "Checking…" : s.spoken === 0 ? (final ? "No grades" : "Listening") : s.spoken + " assessed"}</span>
       </div>
-      <div className="mt-1 h-1.5 overflow-hidden rounded-full" style={{ background: "rgba(242,237,226,0.10)" }}>
-        <div
-          className="h-full w-full rounded-full"
-          style={{
-            background: color,
-            transformOrigin: "left center",
-            transform: `scaleX(${(value ?? 0) / 100})`,
-            transition: "transform 420ms cubic-bezier(.2,.8,.2,1), background 300ms ease",
-          }}
-        />
+      <div className="qc-metrics">
+        <div>
+          <span>Grammar</span>
+          <strong>
+            {s.grammar === null ? (s.spoken ? s.correct + " / " + s.spoken : final ? "Ungraded" : "Waiting") : s.grammar + "%"}
+          </strong>
+          <small>{s.grammar === null ? "Rate after 3 replies" : s.correct + " of " + s.spoken + " correct"}</small>
+        </div>
+        <div>
+          <span>Word match</span>
+          <strong>{s.match === null ? "Practice only" : s.match + "%"}</strong>
+          <small>
+            {s.match === null
+              ? "Repeat a set phrase"
+              : s.edits +
+                (s.edits === 1 ? " word edit · " : " word edits · ") +
+                s.drills +
+                (s.drills === 1 ? " drill" : " drills")}
+          </small>
+        </div>
       </div>
-      <div className="mt-1 text-[10px] leading-tight" style={{ color: C.faint }}>
-        {hint}
-      </div>
+      <details>
+        <summary>How scoring works{s.excluded > 0 ? " · " + s.excluded + " ungraded" : ""}</summary>
+        <p>
+          Grammar is the share of clear, complete replies with no detected grammar error. It’s an estimate based on captions.
+          English, mixed or unclear replies and style suggestions don’t affect it. Controls and single words are skipped.
+        </p>
+        <p>
+          Word match compares your transcript with a phrase supplied before you spoke. Each missing, added or changed word costs
+          one edit. The percentage uses the longer word count for each drill. It doesn’t measure your accent.
+        </p>
+      </details>
     </div>
   );
 }
 
-export function CoachScoreStrip({ coach }: { coach: Coach }) {
-  return (
-    <div className="flex gap-3">
-      <Meter label="GRAMMAR" value={coach.grammar} hint="how you put the words together" />
-      <Meter label="WORD MATCH" value={coach.pronunciation} hint="transcript vs. suggested line" />
-    </div>
-  );
-}
-
-// A single number for the header, so the score is on screen even on a phone.
 export function CoachBadge({ coach, onClick, open }: { coach: Coach; onClick: () => void; open: boolean }) {
-  const value = coach.grammar;
+  const corrections = coach.cards.filter((c) => c.kind === "correction").length;
   return (
-    <button
-      type="button"
-      onClick={onClick}
-      aria-expanded={open}
-      aria-label={value === null ? (open ? "Close the coach" : "Open the coach") : `Coach: grammar ${value} percent. ${open ? "Hide" : "Show"} the corrections.`}
-      className="inline-flex min-h-11 items-center gap-1.5 rounded-full px-2.5 py-1.5 text-[12px] font-bold focus-visible:outline focus-visible:outline-2"
-      style={{
-        background: value === null ? "rgba(242,237,226,0.06)" : `${band(value)}1F`,
-        color: value === null ? C.muted : band(value),
-        border: `1px solid ${value === null ? LINE : `${band(value)}66`}`,
-        outlineColor: C.milk,
-      }}
-    >
-      <span>{open ? "Close" : "Coach"}</span>
-      <span style={{ fontFamily: MONO }}>{value === null ? "" : `${value}%`}</span>
+    <button type="button" aria-expanded={open} onClick={onClick} className="qc-badge">
+      {open ? "Close" : "Coach" + (corrections ? " · " + corrections : "")}
     </button>
   );
 }
 
-// ............................................................ one card
-function Slip({ slip }: { slip: LiveSlip }) {
+function Advice({
+  card: c,
+  lang,
+  hear,
+  active,
+}: {
+  card: Card;
+  lang: Lang;
+  hear: (text: string) => void;
+  active: string | null;
+}) {
+  if (c.state === "thinking") return <p role="status">Checking this reply…</p>;
+  if (c.state === "failed") return <p>Feedback unavailable. No grade recorded.</p>;
+  if (c.kind === "uncertain") return <p>Not enough context for a reliable correction. No grade recorded.</p>;
+  const translation = c.kind === "translation";
   return (
-    <div className="flex flex-wrap items-baseline gap-1.5 text-[12.5px]">
-      <span className="rounded px-1.5 py-0.5 text-[9.5px] font-bold uppercase" style={{ background: "rgba(245,194,255,0.14)", color: LILAC, letterSpacing: 0.6 }}>
-        {slip.type.replace("-", " ")}
-      </span>
-      {slip.was && (
-        <span style={{ color: RED, fontFamily: MONO, textDecoration: "line-through", textDecorationColor: "rgba(255,141,122,0.6)" }}>{slip.was}</span>
-      )}
-      {slip.was && slip.now && <span style={{ color: C.faint }}>›</span>}
-      {slip.now && <span style={{ color: GREEN, fontFamily: MONO, fontWeight: 600 }}>{slip.now}</span>}
-    </div>
-  );
-}
-
-function Card({ card, lang, onHear, playing }: { card: CoachCard; lang: Lang; onHear: (text: string) => void; playing: string | null }) {
-  if (card.state === "thinking") {
-    return (
-      <div className="rounded-[14px] px-3.5 py-3" style={{ background: C.base, border: `1px solid ${LINE_SOFT}` }}>
-        <div className="truncate text-[12.5px]" style={{ color: C.muted, fontFamily: MONO }}>
-          {card.heard}
-        </div>
-        <div className="mt-1.5 flex items-center gap-1.5 text-[11px]" style={{ color: C.faint }}>
-          <span className="mt-dotflash inline-block rounded-full" style={{ width: 6, height: 6, background: C.sodium }} />
-          looking at that line
-        </div>
-      </div>
-    );
-  }
-  if (card.state === "failed") {
-    return (
-      <div className="rounded-[14px] px-3.5 py-3" style={{ background: C.base, border: `1px solid ${LINE_SOFT}` }}>
-        <div className="truncate text-[12.5px]" style={{ color: C.muted, fontFamily: MONO }}>
-          {card.heard}
-        </div>
-        <div className="mt-1 text-[11px]" style={{ color: C.faint }}>
-          Feedback is unavailable for this line. Keep talking.
-        </div>
-      </div>
-    );
-  }
-
-  const english = card.heardAs === "english";
-  const perfect = card.ok && (card.grammar ?? 0) >= 85;
-  const edge = english ? SKY : perfect ? GREEN : band(card.grammar ?? 0);
-  return (
-    <div className="rounded-[14px] px-3.5 py-3" style={{ background: C.base, border: `1px solid ${edge}3D` }}>
-      <div className="flex items-start justify-between gap-2">
-        <span className="min-w-0 flex-1">
-          <span className="block text-[9.5px] font-bold" style={{ color: edge, letterSpacing: 1.1 }}>
-            {english ? "YOU SPOKE ENGLISH" : perfect ? "YOU SAID IT RIGHT" : "YOU SAID"}
-          </span>
-          <span className="mt-0.5 block text-[12.5px] leading-snug" style={{ color: perfect ? C.milk : C.muted, fontFamily: MONO }}>
-            {card.heard}
-          </span>
-        </span>
-        <span className="flex flex-none items-center gap-1">
-          {card.understood && (
-            <span className="rounded-full px-1.5 py-0.5 text-[9.5px] font-bold" style={{ background: "rgba(127,227,168,0.14)", color: GREEN }} title="The person you were talking to would have understood you">
-              ✓ got it
-            </span>
-          )}
-        </span>
-      </div>
-
-      {card.fixed && (
-        <div className="mt-2 rounded-[10px] px-2.5 py-2" style={{ background: "rgba(127,227,168,0.07)", border: "1px solid rgba(127,227,168,0.26)" }}>
-          <div className="flex items-start justify-between gap-2">
-            <span className="min-w-0 flex-1">
-              <span className="block text-[9.5px] font-bold" style={{ color: GREEN, letterSpacing: 1.1 }}>
-                {perfect ? "PRACTISE AGAIN" : "SAY IT LIKE THIS"}
-              </span>
-              <span className="mt-0.5 block text-[13.5px] font-semibold leading-snug" style={{ color: C.milk, fontFamily: MONO }}>
-                {card.fixed}
-              </span>
-              <span className="mt-0.5 block text-[11px] leading-snug" style={{ color: C.muted, fontFamily: MONO }}>
-                {syllables(card.fixed)}
-              </span>
-            </span>
-            <button
-              type="button"
-              onClick={() => onHear(card.fixed!)}
-              aria-label={`Hear: ${card.fixed}`}
-              className="flex h-11 w-11 flex-none items-center justify-center rounded-full text-[10px] font-bold focus-visible:outline focus-visible:outline-2"
-              style={{ background: playing === card.fixed ? C.sodium : "rgba(255,179,92,0.12)", color: playing === card.fixed ? C.ink : C.sodium, border: "1px solid rgba(255,179,92,0.34)", outlineColor: C.milk }}
-            >
-              <span aria-hidden="true">{playing === card.fixed ? "◼" : "▶"}</span>
+    <>
+      {c.slips?.map((s, i) => (
+        <p className="qc-change" key={i}>
+          <small>{s.type.replace("-", " ")}</small> <del>{s.was}</del> → <b>{s.now}</b>
+        </p>
+      ))}
+      {c.fixed && (
+        <div className="qc-sample">
+          <strong>{c.fixed}</strong>
+          <div>
+            <button type="button" onClick={() => hear(c.fixed!)}>
+              {active === c.fixed ? "Stop" : "▷ Hear"}
             </button>
+            {c.english && <SaveButton lang={lang} target={c.fixed} en={c.english} />}
           </div>
         </div>
       )}
-
-      {card.fixed && card.english && (
-        <div className="mt-2 flex items-center justify-between gap-2 text-sm" style={{ color: C.milk }}>
-          <span>{card.english}</span>
-          <SaveButton lang={lang} target={card.fixed} en={card.english} />
+      {!translation && c.english && <p>{c.english}</p>}
+      {c.note && <p>{c.note}</p>}
+      {c.match && (
+        <div className="qc-match">
+          <b>Practice phrase</b> · {c.match.target}
+          <p>{c.match.missing.length ? "Expected · " + c.match.missing.join(", ") : ""}</p>
+          <p>{c.match.extra.length ? "Heard instead · " + c.match.extra.join(", ") : ""}</p>
+          {!c.match.edits && <p>Exact word match</p>}
         </div>
       )}
-
-      {card.slips && card.slips.length > 0 && (
-        <div className="mt-2 flex flex-col gap-1">
-          {card.slips.map((s, i) => (
-            <Slip key={i} slip={s} />
+    </>
+  );
+}
+function label(c: Card) {
+  if (c.state === "thinking") return "Checking";
+  if (c.state === "failed" || c.kind === "uncertain") return "Ungraded";
+  return c.kind === "translation"
+    ? "Translation"
+    : c.kind === "mixed"
+      ? "Suggestion"
+      : c.kind === "correct"
+        ? "Looks good"
+        : "Try again";
+}
+export function CoachRail({ coach, lang, name }: { coach: Coach; lang: Lang; name: string; compact?: boolean }) {
+  const speaker = useSpeaker(lang, () => {}, 0.82);
+  const active = speaker.playing ?? speaker.loading;
+  const hear = (text: string) => (active === text ? speaker.stop() : void speaker.speak(text));
+  const [filter, select] = useState<"all" | "fixes" | "phrases">("all");
+  const [limit, more] = useState(10);
+  const focus = priority(coach.cards);
+  const recent = coach.cards.filter(
+    (c) => filter === "all" || (filter === "fixes" ? c.kind === "correction" : c.kind === "translation" || c.kind === "mixed"),
+  );
+  const lead = recent.find((c) => c.state === "done" && c.kind !== "uncertain");
+  const featured = filter === "all" && focus && lead !== focus ? focus : undefined;
+  const entries = recent.filter((c) => c !== featured);
+  return (
+    <aside className="qc-rail" aria-label="Conversation feedback">
+      <ScoreSummary scores={coach.summary} />
+      {speaker.error && <p role="alert">{speaker.error}</p>}
+      {coach.cards.length > 0 && (
+        <div className="qc-filters" role="group" aria-label="Filter feedback">
+          {(["all", "fixes", "phrases"] as const).map((k) => (
+            <button
+              key={k}
+              aria-pressed={filter === k}
+              onClick={() => {
+                select(k);
+                more(10);
+              }}
+            >
+              {k === "all" ? "All replies" : k === "fixes" ? "Corrections" : "Phrases"}
+            </button>
           ))}
         </div>
       )}
-
-      {card.note && (
-        <p className="mt-2 text-[12px] leading-snug" style={{ color: english ? SKY : "rgba(255,179,92,0.92)" }}>
-          {card.note}
-        </p>
-      )}
-
-      {!english && (
-        <div className="mt-2 flex items-center gap-3 border-t pt-2 text-[10.5px] font-bold" style={{ borderColor: LINE_SOFT, letterSpacing: 0.6 }}>
-          <span style={{ color: band(card.grammar ?? 0), fontFamily: MONO }}>GRAMMAR {card.grammar}%</span>
-          {typeof card.pronunciation === "number" && (
-            <span style={{ color: band(card.pronunciation), fontFamily: MONO }}>MATCH {card.pronunciation}%</span>
-          )}
-        </div>
-      )}
-    </div>
-  );
-}
-
-// ............................................................ the rail
-export function CoachRail({ coach, lang, name, compact }: { coach: Coach; lang: Lang; name: string; compact?: boolean }) {
-  const speaker = useSpeaker(lang, () => {}, 0.82);
-  const playing = speaker.playing ?? speaker.loading;
-  const hear = (text: string) => playing === text ? speaker.stop() : void speaker.speak(text);
-
-  return (
-    <div className="flex h-full min-h-0 flex-col">
-      <div className="flex-none rounded-[16px] p-3.5" style={{ background: C.tar, border: `1px solid ${LINE}` }}>
-        <div className="mb-2.5 flex items-baseline justify-between gap-2">
-          <span className="text-[10.5px] font-bold" style={{ color: C.sodium, letterSpacing: 1.2 }}>
-            QUIET COACH
-          </span>
-          <span className="text-[11px]" style={{ color: C.faint }}>
-            {coach.spoken > 0 ? `${coach.understood} of ${coach.spoken} understood` : "Feedback as you speak"}
-          </span>
-        </div>
-        <CoachScoreStrip coach={coach} />
-        {speaker.error && <p role="alert" className="mt-2 text-sm">{speaker.error}</p>}
-        {coach.englishTurns > 2 && coach.spoken === 0 && (
-          <p className="mt-2.5 text-[11.5px] leading-snug" style={{ color: SKY }}>
-            Everything so far has been English. Try one short line in the language and the scores start moving.
+      <div className="qc-log">
+        {featured && (
+          <details className="qc-focus" key={"f" + featured.id}>
+            <summary>
+              Practise next · {featured.slips?.[0]?.type.replace("-", " ")} <span>{clock(featured.at)}</span>
+            </summary>
+            <p>{featured.heard}</p>
+            <Advice card={featured} lang={lang} active={active} hear={hear} />
+          </details>
+        )}
+        {!recent.length && (
+          <p>
+            {!coach.cards.length
+              ? "Finish a reply to " + name + ". Feedback appears here after the speaker changes."
+              : filter === "fixes"
+                ? "No grammar corrections yet."
+                : "Translations and alternative phrases will appear here."}
           </p>
         )}
-      </div>
-
-      <div className={"mt-2.5 flex flex-col gap-2 overflow-y-auto pr-0.5" + (compact ? " max-h-[320px]" : " min-h-0 flex-1")} style={{ scrollbarWidth: "thin" }}>
-        {coach.cards.length === 0 ? (
-          <div className="rounded-[14px] px-3.5 py-5 text-center" style={{ background: C.base, border: `1px dashed ${LINE}` }}>
-
-            <p className="mt-1.5 text-[12.5px] leading-snug" style={{ color: C.muted }}>
-              Speak a line to see a suggestion and its meaning. Save useful phrases here, then practise them in Build under Review.
-            </p>
-          </div>
-        ) : (
-          coach.cards.map((c) => <Card key={c.id} card={c} lang={lang} onHear={hear} playing={playing} />)
+        {entries.slice(0, limit).map((c) => (
+          <details key={c.id + (c === lead ? "-latest" : "")} open={c === lead} className="qc-row" data-kind={c.kind}>
+            <summary>
+              <span>
+                <b>{label(c)}</b>
+                <time>{clock(c.at)}</time>
+              </span>
+              <span>{c.heard}</span>
+            </summary>
+            <Advice card={c} lang={lang} active={active} hear={hear} />
+          </details>
+        ))}
+        {entries.length > limit && (
+          <button className="qc-badge" onClick={() => more((n) => n + 10)}>
+            Earlier replies
+          </button>
         )}
       </div>
-    </div>
+    </aside>
   );
-}
-
-// A one-line summary for the debrief screen.
-export function coachSummary(coach: Coach): string | null {
-  if (!coach.spoken) return null;
-  const parts = [`grammar ${coach.grammar}%`];
-  if (coach.pronunciation !== null) parts.push(`word match ${coach.pronunciation}%`);
-  return `${coach.spoken} line${coach.spoken === 1 ? "" : "s"} scored: ${parts.join(", ")}, ${coach.understood} understood.`;
-}
-
-// Memo helper: the rail re-renders on every card, the meters on every score.
-export function useCoachScene(brief: string | undefined): string | null {
-  return useMemo(() => (brief ? brief.replace(/\s+/g, " ").trim().slice(0, 240) : null), [brief]);
 }

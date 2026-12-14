@@ -1,4 +1,4 @@
-const CACHE = "maatu-shell-v10";
+const CACHE = "maatu-shell-v11";
 const SHELL = [
   "/",
   "/manifest.webmanifest",
