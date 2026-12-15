@@ -1,5 +1,6 @@
 "use client";
 
+import { apiFetch } from "@/lib/api";
 import { TurnLog,type Attempt,type Line } from "@/lib/turns";
 import { romanizeDisplay } from "@/lib/romanize-client";
 import type { Participant, RemoteTrack, Room, TranscriptionSegment } from "livekit-client";
@@ -309,7 +310,7 @@ export function useMaatuCall(
         persona.startsWith("teacher-") || persona.startsWith("tutor-")
           ? persona
           : `${persona}-d${difficultyStage}`;
-      const res = await fetch("/api/token", {
+      const res = await apiFetch("/api/token", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ ...getPrefs(),scene:practice?.scene,persona: callPersona, practice: practice?.target, practiceEn: practice?.en }),

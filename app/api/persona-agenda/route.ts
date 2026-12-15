@@ -6,9 +6,11 @@ export const runtime = "nodejs";
 
 export async function GET(request: Request) {
   const personaId = new URL(request.url).searchParams.get("persona") ?? "";
+  if (!Object.hasOwn(PERSONAS, personaId)) {
+    return NextResponse.json({ error: "Unknown persona" }, { status: 404 });
+  }
   const persona = PERSONAS[personaId];
-  if (!persona) return NextResponse.json({ error: "Unknown persona" }, { status: 404 });
-  const active = await getPersonaAgenda(personaId);
+  const active = await getPersonaAgenda(personaId).catch(() => null);
   return NextResponse.json(
     active ?? {
       personaId,
@@ -17,5 +19,6 @@ export async function GET(request: Request) {
       sourceSessions: 0,
       updatedAt: null,
     },
+    { headers: { "Cache-Control": "no-store" } },
   );
 }

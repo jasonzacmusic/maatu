@@ -30,7 +30,8 @@ export async function POST(request: Request) {
   const userId: string = typeof body.userId === "string" && body.userId.trim() ? body.userId.slice(0, 80) : "legacy";
   const personaId: string | undefined = body.personaId;
   const transcript: Line[] = Array.isArray(body.transcript) ? body.transcript : [];
-  const durationSec: number = Number(body.durationSec) || 0;
+  const rawDuration = Number(body.durationSec);
+  const durationSec: number = Number.isFinite(rawDuration) ? Math.max(0, Math.min(86400, Math.round(rawDuration))) : 0;
 
   if (typeof room !== "string" || typeof personaId !== "string" || transcript.length > 500 ||
       transcript.some((line) => !line || !["learner", "character"].includes(line.who) ||

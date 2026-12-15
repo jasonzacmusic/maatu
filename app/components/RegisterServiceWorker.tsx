@@ -1,9 +1,11 @@
 "use client";
 
 import { useEffect } from "react";
+import { isNativeApp } from "@/lib/api";
 
 export default function RegisterServiceWorker() {
   useEffect(() => {
+    if (isNativeApp()) return;
     if (!("serviceWorker" in navigator)) return;
 
     const register = () => {

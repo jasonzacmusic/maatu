@@ -14,26 +14,56 @@ function getSql() {
 }
 
 let ensured = false;
+let ensureInFlight: Promise<void> | null = null;
+let nightlyEnsured = false;
+let nightlyInFlight: Promise<void> | null = null;
+
+async function withDeadlockRetry<T>(fn: () => Promise<T>, attempts = 3): Promise<T> {
+  for (let attempt = 1; attempt <= attempts; attempt += 1) {
+    try {
+      return await fn();
+    } catch (error) {
+      const code = (error as { code?: string } | null)?.code;
+      if ((code === "40P01" || code === "23505") && attempt < attempts) {
+        await new Promise((resolve) => setTimeout(resolve, 120 * attempt));
+        continue;
+      }
+      throw error;
+    }
+  }
+  return fn();
+}
 
 export async function ensureSchema() {
   const sql = getSql();
   if (!sql || ensured) return;
-  await sql`
-    CREATE TABLE IF NOT EXISTS session_reports (
-      room text PRIMARY KEY,
-      persona_id text NOT NULL,
-      language text NOT NULL,
-      scenario text NOT NULL,
-      duration_sec integer NOT NULL DEFAULT 0,
-      report jsonb NOT NULL,
-      transcript jsonb NOT NULL,
-      coach_audio_b64 text,
-      created_at timestamptz NOT NULL DEFAULT now()
-    )
-  `;
-  await sql`ALTER TABLE session_reports ADD COLUMN IF NOT EXISTS user_id text NOT NULL DEFAULT 'legacy'`;
-  await sql`CREATE INDEX IF NOT EXISTS session_reports_user_created_idx ON session_reports (user_id, created_at DESC)`;
-  ensured = true;
+  if (ensureInFlight) return ensureInFlight;
+  ensureInFlight = withDeadlockRetry(async () => {
+    await sql`SELECT pg_advisory_lock(84721901)`;
+    try {
+      await sql`
+        CREATE TABLE IF NOT EXISTS session_reports (
+          room text PRIMARY KEY,
+          persona_id text NOT NULL,
+          language text NOT NULL,
+          scenario text NOT NULL,
+          duration_sec integer NOT NULL DEFAULT 0,
+          report jsonb NOT NULL,
+          transcript jsonb NOT NULL,
+          coach_audio_b64 text,
+          created_at timestamptz NOT NULL DEFAULT now()
+        )
+      `;
+      await sql`ALTER TABLE session_reports ADD COLUMN IF NOT EXISTS user_id text NOT NULL DEFAULT 'legacy'`;
+      await sql`CREATE INDEX IF NOT EXISTS session_reports_user_created_idx ON session_reports (user_id, created_at DESC)`;
+      ensured = true;
+    } finally {
+      await sql`SELECT pg_advisory_unlock(84721901)`.catch(() => undefined);
+    }
+  }).finally(() => {
+    ensureInFlight = null;
+  });
+  return ensureInFlight;
 }
 
 export type StoredReport = {
@@ -138,28 +168,40 @@ export type NightlyResult = {
 
 async function ensureNightlySchema() {
   const sql = getSql();
-  if (!sql) return;
-  await sql`
-    CREATE TABLE IF NOT EXISTS persona_agendas (
-      persona_id text PRIMARY KEY,
-      language text NOT NULL,
-      previous_agenda jsonb NOT NULL,
-      secret_agenda jsonb NOT NULL,
-      source_sessions integer NOT NULL DEFAULT 0,
-      updated_at timestamptz NOT NULL DEFAULT now()
-    )
-  `;
-  await sql`
-    CREATE TABLE IF NOT EXISTS nightly_runs (
-      id bigserial PRIMARY KEY,
-      run_at timestamptz NOT NULL DEFAULT now(),
-      source_sessions integer NOT NULL,
-      personas_rewritten integer NOT NULL,
-      sample_persona_id text,
-      sample_before jsonb NOT NULL,
-      sample_after jsonb NOT NULL
-    )
-  `;
+  if (!sql || nightlyEnsured) return;
+  if (nightlyInFlight) return nightlyInFlight;
+  nightlyInFlight = withDeadlockRetry(async () => {
+    await sql`SELECT pg_advisory_lock(84721902)`;
+    try {
+      await sql`
+        CREATE TABLE IF NOT EXISTS persona_agendas (
+          persona_id text PRIMARY KEY,
+          language text NOT NULL,
+          previous_agenda jsonb NOT NULL,
+          secret_agenda jsonb NOT NULL,
+          source_sessions integer NOT NULL DEFAULT 0,
+          updated_at timestamptz NOT NULL DEFAULT now()
+        )
+      `;
+      await sql`
+        CREATE TABLE IF NOT EXISTS nightly_runs (
+          id bigserial PRIMARY KEY,
+          run_at timestamptz NOT NULL DEFAULT now(),
+          source_sessions integer NOT NULL,
+          personas_rewritten integer NOT NULL,
+          sample_persona_id text,
+          sample_before jsonb NOT NULL,
+          sample_after jsonb NOT NULL
+        )
+      `;
+      nightlyEnsured = true;
+    } finally {
+      await sql`SELECT pg_advisory_unlock(84721902)`.catch(() => undefined);
+    }
+  }).finally(() => {
+    nightlyInFlight = null;
+  });
+  return nightlyInFlight;
 }
 
 function deriveAgenda(rows: NightlyReportRow[], fallback: string[]) {

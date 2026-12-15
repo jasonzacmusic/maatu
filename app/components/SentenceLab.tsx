@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { apiFetch } from "@/lib/api";
 import { OBJECTS, adjById, verbById, QUANTITIES, DIRECTIONS, QUESTION_WORDS, type Gender } from "@/lib/grammar";
 import { C, HOST, LINE, LINE_SOFT, MONO, type Lang } from "@/lib/maatu-design";
 import {
@@ -122,7 +123,7 @@ function useVoice(slow: boolean) {
       if (!src) {
         setLoading(id);
         try {
-          const res = await fetch("/api/say", {
+          const res = await apiFetch("/api/say", {
             signal: controller.signal,
             method: "POST",
             headers: { "Content-Type": "application/json" },

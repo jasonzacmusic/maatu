@@ -53,6 +53,8 @@ export default function SiteLayout({ children }: { children: React.ReactNode }) 
             <Link href="/">Open the app</Link>
             <Link href="/learn">All languages</Link>
             <Link href="/about">About</Link>
+            <Link href="/privacy">Privacy</Link>
+            <Link href="/support">Support</Link>
           </nav>
           <p className="site-made">
             A{" "}

@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
+import { apiFetch } from "@/lib/api";
 import { getPrefs } from "@/lib/conversation";
 import type { Gender } from "@/lib/grammar";
 import type { Lang } from "@/lib/maatu-design";
@@ -51,7 +52,7 @@ export function useLiveCoach(lang: Lang, gender: Gender, scene: string | null, e
       current.queue = current.queue.then(async () => {
         if (current.abort.signal.aborted) return;
         try {
-          const res = await fetch("/api/coach-live", {
+          const res = await apiFetch("/api/coach-live", {
             method: "POST",
             headers: { "Content-Type": "application/json" },
             signal: AbortSignal.any([current.abort.signal, AbortSignal.timeout(14000)]),

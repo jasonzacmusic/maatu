@@ -5,10 +5,15 @@
   "scripts": {
     "dev": "next dev",
     "build": "next build",
+    "build:mobile": "node scripts/build_mobile_web.mjs",
+    "cap:sync": "npm run build:mobile && npx cap sync",
     "start": "next start",
     "check": "node scripts/run.mjs scripts/check_situations.ts && node scripts/run.mjs scripts/check_learning.ts && node scripts/run.mjs scripts/verify-romanize.ts && node scripts/run.mjs scripts/check_builder.ts && node scripts/run.mjs scripts/check_coach.ts && node scripts/check_coach_api.cjs"
   },
   "dependencies": {
+    "@capacitor/core": "^9.2.0",
+    "@capacitor/splash-screen": "^9.0.2",
+    "@capacitor/status-bar": "^9.0.2",
     "@indic-transliteration/sanscript": "1.3.7",
     "@livekit/components-react": "^2.9.23",
     "@livekit/components-styles": "^1.2.0",
@@ -20,6 +25,9 @@
     "react-dom": "19.2.4"
   },
   "devDependencies": {
+    "@capacitor/android": "^9.2.0",
+    "@capacitor/cli": "^9.2.0",
+    "@capacitor/ios": "^9.2.0",
     "@tailwindcss/postcss": "^4",
     "@types/node": "^20",
     "@types/react": "^19",

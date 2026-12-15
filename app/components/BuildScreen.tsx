@@ -2,6 +2,7 @@
 
 import { getPrefs } from "@/lib/conversation";
 
+import { apiFetch } from "@/lib/api";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { LANG_NAME } from "@/lib/curriculum";
 import {
@@ -181,7 +182,7 @@ function useRecorder(lang: Lang, enabled: boolean, onText: (text: string) => voi
           const form = new FormData();
           form.append("audio", new Blob(chunks, { type: r.mimeType || "audio/webm" }), "speech");
           form.append("lang", lang);
-          const res = await fetch("/api/hear", { method: "POST", body: form, signal });
+          const res = await apiFetch("/api/hear", { method: "POST", body: form, signal });
           const data = await res.json();
           if (!res.ok || !data.text) throw new Error(data.error ?? "I could not hear that.");
           if (!signal.aborted) onText(String(data.text));
@@ -306,7 +307,7 @@ export function BuildScreen({ onGenderChange, lang, onLanguageChange, seed, rm =
       setChecking(true);
       setCheckError(null);
       try {
-        const res = await fetch("/api/check", { signal: controller.signal, method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ formal:getPrefs().formal, text: value, lang, gender, expected: practice ? practice.target : undefined }) });
+        const res = await apiFetch("/api/check", { signal: controller.signal, method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ formal:getPrefs().formal, text: value, lang, gender, expected: practice ? practice.target : undefined }) });
         const data = await res.json();
         if (!res.ok) throw new Error(data.error ?? "The checker did not answer.");
         if(controller.signal.aborted)return;

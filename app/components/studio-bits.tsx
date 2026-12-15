@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
+import { apiFetch } from "@/lib/api";
 import { splitEnding } from "@/lib/syllables";
 
 import { C, DISPLAY, LINE, LINE_SOFT, MONO, type Lang } from "@/lib/maatu-design";
@@ -44,7 +45,7 @@ export function useSpeaker(lang: Lang, onHeard: () => void, pace = 0.9) {
       if (!src) {
         setLoading(clean);
         try {
-          const res = await fetch("/api/say", { signal: controller.signal, method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ text: clean, lang, pace }) });
+          const res = await apiFetch("/api/say", { signal: controller.signal, method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ text: clean, lang, pace }) });
           const data = await res.json();
           if (controller.signal.aborted) return;
           if (!res.ok || !data.audio) throw new Error(data.error ?? "No voice");

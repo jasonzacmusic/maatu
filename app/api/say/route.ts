@@ -17,7 +17,7 @@ export async function POST(request: Request) {
   if (body.lang != null && !INDIC.includes(body.lang)) return NextResponse.json({ error: "Choose a supported language." }, { status: 400 });
   const lang = INDIC.includes(body.lang) ? body.lang : "kn";
   const voice = callVoice(lang);
-  const pace = typeof body.pace === "number" ? Math.min(1.2, Math.max(0.6, body.pace)) : 0.9;
+  const pace = typeof body.pace === "number" && Number.isFinite(body.pace) ? Math.min(1.2, Math.max(0.6, body.pace)) : 0.9;
   if (!text) return NextResponse.json({ error: "Nothing to say." }, { status: 400 });
   if (hasNativeScript(text)) return NextResponse.json({ error: "Romanized text only." }, { status: 400 });
   if (!SARVAM_KEY) return NextResponse.json({ error: "Voice is not configured." }, { status: 500 });

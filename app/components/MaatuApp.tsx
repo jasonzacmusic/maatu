@@ -1,6 +1,8 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
+import Link from "next/link";
+import { apiFetch, isNativeApp } from "@/lib/api";
 import CallBackdrop from "./CallBackdrop";
 import { BrandMark } from "./BrandMark";
 import {CallTools,SettingsVoice,SceneBuilder,Portrait} from "./ConversationTools";
@@ -79,6 +81,30 @@ type StreetStats = {
 
 const EMPTY_STATS: StreetStats = { totalSeconds: 0, thisWeekSeconds: 0, sessionCount: 0, nights: 0, scenarios: [] };
 const LANGS: Lang[] = ["kn", "hi", "ta", "ml", "te", "bn"];
+
+function readStorage(key: string): string | null {
+  try {
+    return window.localStorage.getItem(key);
+  } catch {
+    return null;
+  }
+}
+
+function writeStorage(key: string, value: string): void {
+  try {
+    window.localStorage.setItem(key, value);
+  } catch {
+    // Private browsing or full storage must not crash the app.
+  }
+}
+
+function removeStorage(key: string): void {
+  try {
+    window.localStorage.removeItem(key);
+  } catch {
+    // Ignore storage removal errors in restricted environments.
+  }
+}
 
 function greeting() {
   const hour = new Date().getHours();
@@ -1028,7 +1054,7 @@ function DebriefScreen({
       await Promise.resolve();
       if (!alive) return;
       try {
-        const res = await fetch("/api/report", {
+        const res = await apiFetch("/api/report", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({
@@ -1362,6 +1388,7 @@ function SettingsScreen({
   setRm,
   canInstall,
   onInstall,
+  onClearHistory,
 }: {
   lang: Lang;
   setLang: (l: Lang) => void;
@@ -1371,7 +1398,11 @@ function SettingsScreen({
   setRm: (v: boolean) => void;
   canInstall: boolean;
   onInstall: () => void;
+  onClearHistory: () => void;
 }) {
+  const [confirmClear, setConfirmClear] = useState(false);
+  const [cleared, setCleared] = useState(false);
+  const native = isNativeApp();
   return (
     <div className="absolute inset-0 overflow-y-auto" style={{ background: C.night }}>
       <div className="relative mx-auto max-w-[560px] px-6 pb-28 pt-16 lg:pt-14">
@@ -1408,14 +1439,53 @@ function SettingsScreen({
             <Toggle on={rm} onClick={() => setRm(!rm)} label="Reduce motion" />
           </Row>
 
-          {!canInstall && <details className="mt-scene">
+          <Row label="Clear local practice data" sub="Removes saved phrases and completed lessons on this device; keeps settings">
+            {confirmClear ? (
+              <div className="flex items-center gap-2">
+                <button
+                  type="button"
+                  onClick={() => {
+                    onClearHistory();
+                    setConfirmClear(false);
+                    setCleared(true);
+                  }}
+                  className="rounded-[10px] px-3 py-1.5 text-[12.5px] font-semibold"
+                  style={{ background: C.kumkum, color: C.milk }}
+                >
+                  Confirm
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setConfirmClear(false)}
+                  className="rounded-[10px] px-3 py-1.5 text-[12.5px] font-semibold"
+                  style={{ background: C.base, color: C.muted, border: `1px solid ${LINE}` }}
+                >
+                  Cancel
+                </button>
+              </div>
+            ) : (
+              <button
+                type="button"
+                onClick={() => {
+                  setCleared(false);
+                  setConfirmClear(true);
+                }}
+                className="rounded-[10px] px-3 py-1.5 text-[12.5px] font-semibold focus-visible:outline focus-visible:outline-2"
+                style={{ background: C.base, color: C.muted, border: `1px solid ${LINE}`, outlineColor: C.sodium }}
+              >
+                {cleared ? "Cleared" : "Clear"}
+              </button>
+            )}
+          </Row>
+
+          {!native && !canInstall && <details className="mt-scene">
             <summary>Install Maatu</summary>
             <p>On iPhone or iPad, open in Safari and choose Share → Add to Home Screen.</p>
             <p>On Android, open the browser menu and choose Install app or Add to Home screen.</p>
             <p>On Windows, open Maatu in Edge and choose Apps → Install this site as an app.</p>
             <p>Live conversations need an internet connection and microphone access.</p>
           </details>}
-          {canInstall && (
+          {!native && canInstall && (
             <button
               onClick={onInstall}
               className="mt-1 rounded-[14px] py-3.5 text-[15px] font-bold focus-visible:outline focus-visible:outline-2"
@@ -1425,7 +1495,21 @@ function SettingsScreen({
             </button>
           )}
 
-          <div className="mt-3 text-center text-[12px]" style={{ color: C.faint }}>
+          <div className="mt-2 flex items-center justify-center gap-4 text-[12.5px]" style={{ color: C.muted }}>
+            <Link href="/privacy" className="underline underline-offset-4">
+              Privacy Policy
+            </Link>
+            <span aria-hidden="true">·</span>
+            <Link href="/support" className="underline underline-offset-4">
+              Support
+            </Link>
+            <span aria-hidden="true">·</span>
+            <Link href="/about" className="underline underline-offset-4">
+              About
+            </Link>
+          </div>
+
+          <div className="mt-1 text-center text-[12px]" style={{ color: C.faint }}>
             <span style={{ fontFamily: MONO }}>Maatu · private voice learning</span>
           </div>
         </div>
@@ -1451,12 +1535,14 @@ function SideRail({ active, go, lang }: { active: Tab; go: (t: Tab) => void; lan
           <BrandMark size={38} />
           <span style={{ fontFamily: DISPLAY, fontWeight: 500, fontSize: 20, color: C.milk }}>Maatu</span>
         </div>
+        <nav aria-label="Main navigation" className="flex flex-col">
         {TABS.map(({ tab, label }) => {
           const on = active === tab;
           return (
             <button
               key={tab}
               onClick={() => go(tab)}
+              aria-current={on ? "page" : undefined}
               className="mb-1.5 flex items-center gap-3 rounded-[13px] px-3.5 py-3 text-left text-[15px] font-semibold focus-visible:outline focus-visible:outline-2"
               style={{ background: on ? "rgba(255,179,92,0.12)" : "transparent", color: on ? C.sodium : C.muted, outlineColor: C.sodium }}
             >
@@ -1465,6 +1551,7 @@ function SideRail({ active, go, lang }: { active: Tab; go: (t: Tab) => void; lan
             </button>
           );
         })}
+        </nav>
         <div className="mt-auto flex items-center gap-3 rounded-[13px] p-3" style={{ background: C.tar }}>
           <div className="rounded-full" style={{ width: 34, height: 34, background: "radial-gradient(circle at 30% 30%, #FFB35C, #E8503A)" }} />
           <div>
@@ -1484,13 +1571,14 @@ function SideRail({ active, go, lang }: { active: Tab; go: (t: Tab) => void; lan
 function BottomNav({ active, go }: { active: Tab; go: (t: Tab) => void }) {
   return (
     <nav
+      aria-label="Main navigation"
       className="absolute inset-x-0 bottom-0 z-20 flex justify-around lg:hidden"
       style={{ background: "rgba(10,13,22,0.86)", backdropFilter: "blur(16px)", borderTop: `1px solid ${LINE_SOFT}`, padding: "12px 8px calc(env(safe-area-inset-bottom) + 14px)" }}
     >
       {TABS.map(({ tab, label }) => {
         const on = active === tab;
         return (
-          <button key={tab} onClick={() => go(tab)} className="flex min-h-11 min-w-11 flex-col items-center justify-center gap-1 focus-visible:outline focus-visible:outline-2" style={{ color: on ? C.sodium : C.faint, outlineColor: C.sodium }}>
+          <button key={tab} onClick={() => go(tab)} aria-current={on ? "page" : undefined} className="flex min-h-11 min-w-11 flex-col items-center justify-center gap-1 focus-visible:outline focus-visible:outline-2" style={{ color: on ? C.sodium : C.faint, outlineColor: C.sodium }}>
             <NavIcon tab={tab} active={on} />
             <span className="text-[10.5px]" style={{ fontWeight: on ? 600 : 400 }}>
               {label}
@@ -1524,16 +1612,29 @@ export default function MaatuApp() {
   const [statsLoading, setStatsLoading] = useState(true);
   const installEvt = useRef<{ prompt: () => void } | null>(null);
   const [canInstall, setCanInstall] = useState(false);
+  const [online, setOnline] = useState(true);
+
+  useEffect(() => {
+    setOnline(navigator.onLine);
+    const onOnline = () => setOnline(true);
+    const onOffline = () => setOnline(false);
+    window.addEventListener("online", onOnline);
+    window.addEventListener("offline", onOffline);
+    return () => {
+      window.removeEventListener("online", onOnline);
+      window.removeEventListener("offline", onOffline);
+    };
+  }, []);
 
   // First run: no stored language means show onboarding.
   useEffect(() => {
-    const storedMotion = window.localStorage.getItem("maatu-reduce-motion");
+    const storedMotion = readStorage("maatu-reduce-motion");
     const prefersReduced = typeof window.matchMedia === "function" && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     setRm(storedMotion === null ? prefersReduced : storedMotion === "true");
-    setCaps(window.localStorage.getItem("maatu-captions") !== "false");
-    const storedGender = window.localStorage.getItem("maatu-gender");
+    setCaps(readStorage("maatu-captions") !== "false");
+    const storedGender = readStorage("maatu-gender");
     if (storedGender === "f" || storedGender === "m") setGender(storedGender);
-    const storedLang = window.localStorage.getItem("maatu-lang") as Lang | null;
+    const storedLang = readStorage("maatu-lang") as Lang | null;
     // Deep links: /?lang=te&mode=build opens straight into a language and a
     // mode (build, scenes, course, chat). The address is tidied afterwards.
     const params = new URLSearchParams(window.location.search);
@@ -1542,7 +1643,7 @@ export default function MaatuApp() {
     const lang0 = linkLang && LANGS.includes(linkLang) ? linkLang : storedLang && LANGS.includes(storedLang) ? storedLang : null;
     if (lang0) {
       setLangState(lang0);
-      window.localStorage.setItem("maatu-lang", lang0);
+      writeStorage("maatu-lang", lang0);
       if (linkMode === "scenes") lastTalkMode = "act";
       else if (linkMode === "chat") lastTalkMode = "chat";
       setScreen(linkMode === "build" ? "build" : linkMode === "course" ? "school" : "hub");
@@ -1551,10 +1652,10 @@ export default function MaatuApp() {
     }
     if (linkLang || linkMode) window.history.replaceState(null, "", window.location.pathname);
     const key = "maatu-user-id";
-    let id = window.localStorage.getItem(key);
+    let id = readStorage(key);
     if (!id) {
       id = typeof crypto.randomUUID === "function" ? crypto.randomUUID() : `maatu-${Date.now()}-${Math.random().toString(36).slice(2)}`;
-      window.localStorage.setItem(key, id);
+      writeStorage(key, id);
     }
     setUserId(id);
     setReady(true);
@@ -1572,17 +1673,30 @@ export default function MaatuApp() {
 
   const setLang = useCallback((l: Lang) => {
     setLangState(l);
-    window.localStorage.setItem("maatu-lang", l);
+    writeStorage("maatu-lang", l);
   }, []);
 
   const setCaptions = useCallback((value: boolean) => {
     setCaps(value);
-    window.localStorage.setItem("maatu-captions", String(value));
+    writeStorage("maatu-captions", String(value));
   }, []);
 
   const setReducedMotion = useCallback((value: boolean) => {
     setRm(value);
-    window.localStorage.setItem("maatu-reduce-motion", String(value));
+    writeStorage("maatu-reduce-motion", String(value));
+  }, []);
+
+  const clearLocalHistory = useCallback(() => {
+    for (const k of LANGS) removeStorage(`maatu-done-${k}`);
+    removeStorage("maatu-review-cards");
+    removeStorage("maatu-studio-fixes");
+    removeStorage("maatu-studio-checked");
+    removeStorage("maatu-studio-heard");
+    const freshId = typeof crypto.randomUUID === "function" ? crypto.randomUUID() : `maatu-${Date.now()}-${Math.random().toString(36).slice(2)}`;
+    writeStorage("maatu-user-id", freshId);
+    setUserId(freshId);
+    setStats(EMPTY_STATS);
+    statsAt.current = 0;
   }, []);
 
   const statsAt = useRef(0);
@@ -1591,7 +1705,7 @@ export default function MaatuApp() {
     statsAt.current = Date.now();
     setStatsLoading(true);
     try {
-      const response = await fetch(`/api/stats?userId=${encodeURIComponent(userId)}`, { cache: "no-store" });
+      const response = await apiFetch(`/api/stats?userId=${encodeURIComponent(userId)}`, { cache: "no-store" });
       if (!response.ok) throw new Error("stats unavailable");
       setStats(await response.json());
     } catch {
@@ -1704,6 +1818,16 @@ export default function MaatuApp() {
       {!immersive && <SideRail active={activeTab} go={goTab} lang={lang} />}
 
       <main className="relative flex-1 overflow-hidden">
+        {!online && (
+          <div
+            role="status"
+            aria-live="polite"
+            className="absolute inset-x-0 top-0 z-30 px-4 py-2 text-center text-[12.5px] font-medium"
+            style={{ background: "rgba(232,80,58,0.92)", color: C.milk }}
+          >
+            You are offline. Sentence building still works; live voice calls and audio need an internet connection.
+          </div>
+        )}
         <div key={screen} className="absolute inset-0" style={{ animation: rm ? undefined : "mtFade 420ms ease both" }}>
           {!ready ? null : screen === "onboarding" ? (
             <Onboarding
@@ -1742,7 +1866,7 @@ export default function MaatuApp() {
           ) : screen === "build" ? (
             <BuildScreen onGenderChange={setGender} lang={lang} onLanguageChange={setLang} seed={studioSeed} rm={rm} onTalk={(line, french) => startTutor(line, french)} />
           ) : screen === "settings" ? (
-            <SettingsScreen lang={lang} setLang={setLang} caps={caps} setCaps={setCaptions} rm={rm} setRm={setReducedMotion} canInstall={canInstall} onInstall={doInstall} />
+            <SettingsScreen lang={lang} setLang={setLang} caps={caps} setCaps={setCaptions} rm={rm} setRm={setReducedMotion} canInstall={canInstall} onInstall={doInstall} onClearHistory={clearLocalHistory} />
           ) : null}
         </div>
 

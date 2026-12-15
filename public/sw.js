@@ -1,4 +1,4 @@
-const CACHE = "maatu-shell-v11";
+const CACHE = "maatu-shell-v12";
 const SHELL = [
   "/",
   "/manifest.webmanifest",
@@ -38,7 +38,7 @@ self.addEventListener("fetch", (event) => {
           }
           return response;
         })
-        .catch(() => caches.match("/")),
+        .catch(async () => (await caches.match("/")) ?? new Response("Offline", { status: 503, headers: { "Content-Type": "text/plain" } })),
     );
     return;
   }
@@ -60,6 +60,6 @@ self.addEventListener("fetch", (event) => {
       ? caches.match(request).then((cached) => cached || fetch(request).then(save))
       : fetch(request)
           .then(save)
-          .catch(() => caches.match(request)),
+          .catch(async () => (await caches.match(request)) ?? Response.error()),
   );
 });

@@ -176,7 +176,7 @@ export const GENERAL_FAQS: Faq[] = [
   },
   {
     q: "Which languages can I practise?",
-    a: `Kannada (Bengaluru), Hindi (Delhi), Tamil (Chennai) and Malayalam (Kochi) each have a teacher, ${scenes("kn").length} real-life scenes and a ${ALL_LESSONS.length}-lesson beginner course. French (Paris) is a chat with ${FRENCH.teacher}.`,
+    a: `Kannada (Bengaluru), Hindi (Delhi), Tamil (Chennai), Malayalam (Kochi), Telugu (Hyderabad) and Bengali (Kolkata) each have a teacher, ${scenes("kn").length} real-life scenes and a ${ALL_LESSONS.length}-lesson beginner course. French (Paris) is a chat with ${FRENCH.teacher}.`,
   },
   {
     q: "Do I need an account?",
@@ -188,7 +188,7 @@ export const GENERAL_FAQS: Faq[] = [
   },
   {
     q: "How is Maatu different from other language apps?",
-    a: "Most apps have you tap and type. Maatu has you speak. The phrases are the ones people really use in Bengaluru, Delhi, Chennai and Kochi, and the teacher answers in a live voice conversation.",
+    a: "Most apps have you tap and type. Maatu has you speak. The phrases are the ones people really use in Bengaluru, Delhi, Chennai, Kochi, Hyderabad and Kolkata, and the teacher answers in a live voice conversation.",
   },
   {
     q: "Who made Maatu?",

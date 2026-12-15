@@ -9,7 +9,7 @@ export async function GET(request: Request) {
   if (!userId) return NextResponse.json({ error: "userId is required" }, { status: 400 });
 
   try {
-    return NextResponse.json(await getStreetStats(userId));
+    return NextResponse.json(await getStreetStats(userId), { headers: { "Cache-Control": "no-store" } });
   } catch {
     return NextResponse.json({ error: "Could not load street stats" }, { status: 500 });
   }

@@ -19,7 +19,7 @@ export const metadata: Metadata = {
 const PRINCIPLES = [
   { title: "Speak first", body: "Every part of Maatu ends with you saying something out loud. Reading and tapping come second." },
   { title: "Plain English letters", body: "Every Kannada, Hindi, Tamil, Malayalam, Telugu and Bengali word is written in the Latin alphabet, so the script never stands between you and your first conversation." },
-  { title: "The way people really talk", body: "Bengaluru Kannada, Delhi Hindi, Chennai Tamil and Kochi Malayalam as you hear them in an auto, a market or a tea stall, not the stiff textbook kind." },
+  { title: "The way people really talk", body: "Bengaluru Kannada, Delhi Hindi, Chennai Tamil, Kochi Malayalam, Hyderabad Telugu and Kolkata Bengali as you hear them in an auto, a market or a tea stall, not the stiff textbook kind." },
   { title: "Gentle teaching", body: "Your teacher keeps the conversation going and helps with the right way of saying it, and a coach gives you notes after a call." },
   { title: "You stay in control", body: "Ask in English whenever you are stuck, and ask your teacher to slow down at any time." },
   { title: "Ready for real life", body: "Rehearse the conversations that matter: a fare, a doctor's question, a grocery list, a repair call to the landlord." },
