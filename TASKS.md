@@ -6,7 +6,9 @@
   iOS: in TestFlight for NSM Team, draft review submission READY_FOR_REVIEW, not submitted. Release after approval is manual.
   Android: live on Play internal testing, production 1.0 (code 1) submitted 15 Dec 2026 on Jason's yes, quick checks passed, IN REVIEW. Managed publishing is off, so an approval goes live by itself.
   Passed on simulators: launch, onboarding, AI consent, Talk, Build, Course, Settings, Privacy, Support; on Android also the mic prompt and the backup address when the main one is blocked.
-  Still open: physical iPhone walkthrough video for Apple 2.1, a real install on each phone, the iPhone mic prompt on a real phone, one live call per phone.
+  Physical iPhone 16 Pro (iOS 27.2.1), 15 Dec 2026: the same archive, signed ad hoc and installed by cable, passed first launch, Talk, Build, Course and Settings.
+  TestFlight itself is untested: the invite email never arrived, and TestFlight on that phone uses a different Apple account from the invited one.
+  Still open: physical iPhone walkthrough video for Apple 2.1, a real install on an Android phone, the iPhone mic prompt on a real phone, one live call per phone.
 
 - [x] **M24, 12 Dec 2026. Conversation and learning repairs.**
   Adaptive turn timing, interruption recovery, 24 kHz PCM, local live captions, replay, reversible slow mode, and a microphone lifecycle that handles late permission and leaving mid-connect.
