@@ -2,6 +2,12 @@
 
 ## Milestone tracker (24h plan, docs/plan/00_ORCHESTRA.md)
 
+- [ ] **M26, 15 Dec 2026. App Store and Google Play 1.0 (build 1), from 7420365.**
+  iOS: in TestFlight for NSM Team, draft review submission READY_FOR_REVIEW, not submitted. Release after approval is manual.
+  Android: live on Play internal testing, 12 changes ready in Publishing overview, not submitted. Managed publishing is off, so an approval goes live by itself.
+  Passed on simulators: launch, onboarding, AI consent, Talk, Build, Course, Settings, Privacy, Support; on Android also the mic prompt and the backup address when the main one is blocked.
+  Still open: physical iPhone walkthrough video for Apple 2.1, a real install on each phone, the iPhone mic prompt on a real phone, one live call per phone.
+
 - [x] **M24, 12 Dec 2026. Conversation and learning repairs.**
   Adaptive turn timing, interruption recovery, 24 kHz PCM, local live captions, replay, reversible slow mode, and a microphone lifecycle that handles late permission and leaving mid-connect.
   Hindi and female Telugu calls use conversational Bulbul v4 Flash voices. Build recognition now uses Saaras v4 codemix. Review saves, Telugu debriefs, Malayalam and Telugu speaking checks, French transcript review, mobile call layout and language selection were repaired.

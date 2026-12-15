@@ -2,6 +2,11 @@
 
 Defaults chosen without asking, per standing rules. Newest first.
 
+- 2026-12-15 · Store release 1.0. Both stores are 18+, because Gemini's API terms do not allow apps aimed at under 18s. The Apple store name is "Maatu: Speak Indian Languages" because plain "Maatu" was taken; the name under the icon is still Maatu.
+- 2026-12-15 · /api/hear sends the plain audio type without the codec suffix and logs refusals. On the iOS simulator the same short press failed before this and transcribed after it. That is one try each way, so the cause is likely, not proven.
+- 2026-12-15 · The iOS simulator ignores microphone permission for web recording: it records with permission revoked. Check the mic prompt on a real iPhone, and remember that a press there makes a paid transcription.
+- 2026-12-15 · Android emulator software graphics (swiftshader) draws a ghost copy of the first screen. With -gpu host the same build is clean, so use host graphics for screenshots.
+
 - 2026-12-14 · Voice follow-up in 0.2.0. Keep the existing teaching models. Combine adaptive timing with local end-of-phrase cues in the six Indian languages. The optional longer wait changes the minimum and maximum delays. French uses its native live detector and picks up timing on reconnect. Speech style and translation target are saved on this device. Send fictional scene fields only to the companion. On-demand translation uses the existing model and a separate voice for one reply. Keep the app installable on phones, tablets and Windows through the existing website.
 
 - 2026-12-14 · 0.2.0. Added colloquial Kolkata Bengali (bn-IN) to the shared teaching materials and voice routes. Keep the Latin spelling convention. The 15 sentence patterns start with editable examples. Switching actions retains compatible words and allows an explicit override. Use the same sentence data for the preview, audio, saved cards and conversation practice. Load the studio only when Build opens. Added local regression tests for Bengali and cross-language transitions. Live speech quality and regional usage need listening and native review.
