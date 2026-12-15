@@ -3,12 +3,14 @@
 ## Milestone tracker (24h plan, docs/plan/00_ORCHESTRA.md)
 
 - [ ] **M26, 15 Dec 2026. App Store and Google Play 1.0 (build 1), from 7420365.**
-  iOS: in TestFlight for NSM Team, draft review submission READY_FOR_REVIEW, not submitted. Release after approval is manual.
+  iOS: submitted to App Review 15 Dec 2026 at 15:54 IST on Jason's go-ahead, WAITING_FOR_REVIEW. Release after approval is manual.
   Android: live on Play internal testing, production 1.0 (code 1) submitted 15 Dec 2026 on Jason's yes, quick checks passed, IN REVIEW. Managed publishing is off, so an approval goes live by itself.
   Passed on simulators: launch, onboarding, AI consent, Talk, Build, Course, Settings, Privacy, Support; on Android also the mic prompt and the backup address when the main one is blocked.
   Physical iPhone 16 Pro (iOS 27.2.1), 15 Dec 2026: the same archive, signed ad hoc and installed by cable, passed first launch, Talk, Build, Course and Settings.
   TestFlight itself is untested: the invite email never arrived, and TestFlight on that phone uses a different Apple account from the invited one.
-  Still open: physical iPhone walkthrough video for Apple 2.1, a real install on an Android phone, the iPhone mic prompt on a real phone, one live call per phone.
+  Jason's recording on that iPhone shows the mic prompt, a 1:29 live Kannada call with replies both ways, and the call review. A smaller silent copy is attached for Apple.
+  Still open: a real install and one live call on an Android phone.
+  Known small issue in 1.0: leaving the call review before the coach note loads means Progress can keep showing "No calls yet" for up to 30 minutes or until the app is reopened. Fix in the next build: DebriefScreen skips onReportReady once it is closed.
 
 - [x] **M24, 12 Dec 2026. Conversation and learning repairs.**
   Adaptive turn timing, interruption recovery, 24 kHz PCM, local live captions, replay, reversible slow mode, and a microphone lifecycle that handles late permission and leaving mid-connect.
