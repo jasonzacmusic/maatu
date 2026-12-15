@@ -63,11 +63,17 @@ export default function PrivacyPage() {
         </div>
       </section>
 
-      <section className="site-section">
+      <section className="site-section" id="delete-data">
         <h2>Deleting your data</h2>
         <div className="prose">
           <p>
-            You can clear your saved phrases, completed lessons, and local device identifier at any time inside Maatu under <strong>Settings &rarr; Clear local practice data</strong>. If you would also like any anonymous session reports removed from our server, email{" "}
+            <strong>On your phone or computer.</strong> Open Maatu, go to <strong>Settings</strong> and choose <strong>Clear local practice data</strong>. This removes your saved phrases, completed lessons and the random device identifier from that device straight away.
+          </p>
+          <p>
+            Maatu does not know your name, so for records on our server tell us which language you practised and the date and rough time of your calls. We will delete the call transcripts, coach notes, call durations and any AI reply reports that match. We keep those records until you ask us to delete them, and we do not keep a recording of your voice on our server.
+          </p>
+          <p>
+            <strong>To ask for this,</strong> write to us with the subject &ldquo;Delete my Maatu data&rdquo; at{" "}
             <a href="mailto:music@nathanielschool.com">music@nathanielschool.com</a>.
           </p>
         </div>
