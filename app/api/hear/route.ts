@@ -57,7 +57,8 @@ export async function POST(request: Request) {
 
   const ext = file.type.includes("mp4") || file.type.includes("m4a") ? "m4a" : file.type.includes("ogg") ? "ogg" : file.type.includes("wav") ? "wav" : "webm";
   const upstream = new FormData();
-  upstream.append("file", file, `speech.${ext}`);
+  // Recorders label clips "audio/webm;codecs=opus". Send only the documented type.
+  upstream.append("file", new Blob([file], { type: file.type.split(";")[0] || `audio/${ext}` }), `speech.${ext}`);
   upstream.append("model", "saaras:v4");
   upstream.append("mode", "codemix");
   upstream.append("language_code", CODE[lang]);
@@ -69,7 +70,12 @@ export async function POST(request: Request) {
       headers: { "api-subscription-key": SARVAM_KEY },
       body: upstream,
     });
-    if (!res.ok) return NextResponse.json({ error: "The transcriber did not answer." }, { status: 502 });
+    if (!res.ok) {
+      const detail = await res.json().catch(() => null);
+      console.error("hear: transcriber refused", { status: res.status, code: detail?.error?.code, message: String(detail?.error?.message ?? "").slice(0, 160), type: file.type, bytes: file.size });
+      if (res.status === 400) return NextResponse.json({ error: "I could not make that out. Keep holding the button while you speak, then let go." }, { status: 422 });
+      return NextResponse.json({ error: "The transcriber did not answer." }, { status: 502 });
+    }
     const data = await res.json();
     const raw = typeof data?.transcript === "string" ? data.transcript.trim() : "";
     const detected = typeof data?.language_code === "string" ? data.language_code : null;
