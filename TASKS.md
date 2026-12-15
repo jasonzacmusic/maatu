@@ -3,7 +3,7 @@
 ## Milestone tracker (24h plan, docs/plan/00_ORCHESTRA.md)
 
 - [ ] **M26, 15 Dec 2026. App Store and Google Play 1.0 (build 1), from 7420365.**
-  iOS: submitted to App Review 15 Dec 2026 at 15:54 IST on Jason's go-ahead, WAITING_FOR_REVIEW. Release after approval is manual.
+  iOS: submitted to App Review 15 Dec 2026 at 15:54 IST on Jason's go-ahead, WAITING_FOR_REVIEW. Releases by itself after approval (Jason, 15 Dec 2026).
   Android: live on Play internal testing, production 1.0 (code 1) submitted 15 Dec 2026 on Jason's yes, quick checks passed, IN REVIEW. Managed publishing is off, so an approval goes live by itself.
   Passed on simulators: launch, onboarding, AI consent, Talk, Build, Course, Settings, Privacy, Support; on Android also the mic prompt and the backup address when the main one is blocked.
   Physical iPhone 16 Pro (iOS 27.2.1), 15 Dec 2026: the same archive, signed ad hoc and installed by cable, passed first launch, Talk, Build, Course and Settings.
