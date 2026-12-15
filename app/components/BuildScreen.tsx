@@ -201,9 +201,10 @@ function useRecorder(lang: Lang, enabled: boolean, onText: (text: string) => voi
       rec.current = r;
       const limit = setTimeout(() => { if (r.state !== "inactive") r.stop(); }, 30000);
       setRecording(true);
-    } catch {
+    } catch (e) {
       stream?.getTracks().forEach((track) => track.stop());
-      if (!signal.aborted) setError(isNativeApp() ? "Microphone blocked. Allow it for Maatu in your phone settings, or type instead." : "Microphone blocked. Allow the mic for this site, or type instead.");
+      // The permission prompt interrupts the hold, so a refusal still has to say so.
+      if (!signal.aborted || (e as DOMException)?.name === "NotAllowedError") setError(isNativeApp() ? "Microphone blocked. Allow it for Maatu in your phone settings, or type instead." : "Microphone blocked. Allow the mic for this site, or type instead.");
     }
   }, [lang, onText, busy, enabled]);
   return { recording, busy, error, start, stop };

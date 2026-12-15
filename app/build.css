@@ -92,6 +92,10 @@
   font-weight: 650;
   font-size: 14px;
 }
+.mt-pattern button svg {
+  flex: none;
+  margin-right: 6px;
+}
 .mt-pattern button:disabled {
   color: #969db8;
   border-color: #262b40;
@@ -157,6 +161,7 @@
   gap: 8px;
 }
 .mt-play button {
+  justify-content: center;
   min-height: 44px;
   padding: 8px 15px;
   border: 1px solid #d2c5b4 !important;
