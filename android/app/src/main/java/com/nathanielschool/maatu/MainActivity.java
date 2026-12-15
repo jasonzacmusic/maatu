@@ -5,7 +5,9 @@ import android.content.pm.PackageManager;
 import android.os.Bundle;
 import android.webkit.PermissionRequest;
 import android.webkit.WebChromeClient;
+import android.webkit.WebView;
 import androidx.activity.EdgeToEdge;
+import androidx.activity.OnBackPressedCallback;
 import androidx.annotation.NonNull;
 import androidx.core.app.ActivityCompat;
 import androidx.core.content.ContextCompat;
@@ -20,6 +22,23 @@ public class MainActivity extends BridgeActivity {
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         EdgeToEdge.enable(this);
+
+        // Back steps up inside Maatu first, then through pages, then leaves the app.
+        getOnBackPressedDispatcher().addCallback(this, new OnBackPressedCallback(true) {
+            @Override
+            public void handleOnBackPressed() {
+                WebView web = bridge == null ? null : bridge.getWebView();
+                if (web == null) {
+                    moveTaskToBack(true);
+                    return;
+                }
+                web.evaluateJavascript("!!(window.maatuBack && window.maatuBack())", (handled) -> {
+                    if ("true".equals(handled)) return;
+                    if (web.canGoBack()) web.goBack();
+                    else moveTaskToBack(true);
+                });
+            }
+        });
 
         if (this.bridge != null && this.bridge.getWebView() != null) {
             this.bridge.getWebView().setWebChromeClient(new BridgeWebChromeClient(this.bridge) {

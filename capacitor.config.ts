@@ -25,6 +25,9 @@ const config: CapacitorConfig = {
       backgroundColor: "#0A0D16",
       showSpinner: false,
     },
+    SystemBars: {
+      style: "DARK",
+    },
     StatusBar: {
       style: "DARK",
       backgroundColor: "#0A0D16",

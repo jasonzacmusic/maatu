@@ -1819,6 +1819,22 @@ export default function MaatuApp() {
   const activeTab: Tab = (["hub", "school", "build", "progress", "settings"].includes(screen) ? screen : "hub") as Tab;
   const goTab = (t: Tab) => { setStudioSeed(null); setScreen(t); };
 
+  // Android's Back button (MainActivity asks here first): step up one screen,
+  // and only leave the app from Talk. True means handled.
+  useEffect(() => {
+    const host = window as unknown as { maatuBack?: () => boolean };
+    host.maatuBack = () => {
+      const dialog = document.querySelector<HTMLDialogElement>("dialog[open]");
+      if (dialog) dialog.close();
+      else if (screen === "call") document.querySelector<HTMLButtonElement>('[aria-label="Leave the call"]')?.click();
+      else if (screen === "lessonPreview" || screen === "lessonResult") setScreen("school");
+      else if (screen === "hub" || screen === "onboarding") return false;
+      else setScreen("hub");
+      return true;
+    };
+    return () => { delete host.maatuBack; };
+  }, [screen]);
+
   const doInstall = () => {
     installEvt.current?.prompt();
     setCanInstall(false);
