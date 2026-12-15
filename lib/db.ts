@@ -39,9 +39,13 @@ export async function ensureSchema() {
   if (!sql || ensured) return;
   if (ensureInFlight) return ensureInFlight;
   ensureInFlight = withDeadlockRetry(async () => {
-    await sql`SELECT pg_advisory_lock(84721901)`;
-    try {
-      await sql`
+    // Most cold starts stop here: the schema is already in place.
+    const [have] = await sql`SELECT to_regclass('session_reports_user_created_idx') IS NOT NULL AND to_regclass('ai_flags') IS NOT NULL AS ok`;
+    if (!have?.ok) {
+      // One transaction, so the lock is always released on the connection that took it.
+      await sql.transaction([
+        sql`SELECT pg_advisory_xact_lock(84721901)`,
+        sql`
         CREATE TABLE IF NOT EXISTS session_reports (
           room text PRIMARY KEY,
           persona_id text NOT NULL,
@@ -53,13 +57,23 @@ export async function ensureSchema() {
           coach_audio_b64 text,
           created_at timestamptz NOT NULL DEFAULT now()
         )
-      `;
-      await sql`ALTER TABLE session_reports ADD COLUMN IF NOT EXISTS user_id text NOT NULL DEFAULT 'legacy'`;
-      await sql`CREATE INDEX IF NOT EXISTS session_reports_user_created_idx ON session_reports (user_id, created_at DESC)`;
-      ensured = true;
-    } finally {
-      await sql`SELECT pg_advisory_unlock(84721901)`.catch(() => undefined);
+      `,
+        sql`ALTER TABLE session_reports ADD COLUMN IF NOT EXISTS user_id text NOT NULL DEFAULT 'legacy'`,
+        sql`CREATE INDEX IF NOT EXISTS session_reports_user_created_idx ON session_reports (user_id, created_at DESC)`,
+        sql`
+        CREATE TABLE IF NOT EXISTS ai_flags (
+          id bigserial PRIMARY KEY,
+          reason text NOT NULL,
+          note text NOT NULL DEFAULT '',
+          persona_id text NOT NULL DEFAULT '',
+          room text NOT NULL DEFAULT '',
+          replies jsonb NOT NULL DEFAULT '[]',
+          created_at timestamptz NOT NULL DEFAULT now()
+        )
+      `,
+      ]);
     }
+    ensured = true;
   }).finally(() => {
     ensureInFlight = null;
   });
@@ -101,6 +115,16 @@ export async function saveReport(args: {
       ${JSON.stringify(args.report)}, ${JSON.stringify(args.transcript)}, ${args.coachAudioB64}
     )
     ON CONFLICT (room) DO NOTHING
+  `;
+}
+
+export async function saveFlag(args: { reason: string; note: string; persona: string; room: string; replies: string[] }) {
+  const sql = getSql();
+  if (!sql) throw new Error("Database is not configured");
+  await ensureSchema();
+  await sql`
+    INSERT INTO ai_flags (reason, note, persona_id, room, replies)
+    VALUES (${args.reason}, ${args.note}, ${args.persona}, ${args.room}, ${JSON.stringify(args.replies)})
   `;
 }
 
@@ -171,9 +195,11 @@ async function ensureNightlySchema() {
   if (!sql || nightlyEnsured) return;
   if (nightlyInFlight) return nightlyInFlight;
   nightlyInFlight = withDeadlockRetry(async () => {
-    await sql`SELECT pg_advisory_lock(84721902)`;
-    try {
-      await sql`
+    const [have] = await sql`SELECT to_regclass('persona_agendas') IS NOT NULL AND to_regclass('nightly_runs') IS NOT NULL AS ok`;
+    if (!have?.ok) {
+      await sql.transaction([
+        sql`SELECT pg_advisory_xact_lock(84721902)`,
+        sql`
         CREATE TABLE IF NOT EXISTS persona_agendas (
           persona_id text PRIMARY KEY,
           language text NOT NULL,
@@ -182,8 +208,8 @@ async function ensureNightlySchema() {
           source_sessions integer NOT NULL DEFAULT 0,
           updated_at timestamptz NOT NULL DEFAULT now()
         )
-      `;
-      await sql`
+      `,
+        sql`
         CREATE TABLE IF NOT EXISTS nightly_runs (
           id bigserial PRIMARY KEY,
           run_at timestamptz NOT NULL DEFAULT now(),
@@ -193,11 +219,10 @@ async function ensureNightlySchema() {
           sample_before jsonb NOT NULL,
           sample_after jsonb NOT NULL
         )
-      `;
-      nightlyEnsured = true;
-    } finally {
-      await sql`SELECT pg_advisory_unlock(84721902)`.catch(() => undefined);
+      `,
+      ]);
     }
+    nightlyEnsured = true;
   }).finally(() => {
     nightlyInFlight = null;
   });

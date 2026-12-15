@@ -2,7 +2,8 @@
 
 import { getPrefs } from "@/lib/conversation";
 
-import { apiFetch } from "@/lib/api";
+import { apiFetch, isNativeApp } from "@/lib/api";
+import { AI_DECLINED, askAiConsent } from "@/lib/ai-consent";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { LANG_NAME } from "@/lib/curriculum";
 import {
@@ -156,6 +157,10 @@ function useRecorder(lang: Lang, enabled: boolean, onText: (text: string) => voi
       setError("This browser cannot record. Type your sentence instead.");
       return;
     }
+    if (isNativeApp() && !(await askAiConsent())) {
+      setError(AI_DECLINED);
+      return;
+    }
     active.current?.abort();
     const controller = new AbortController();
     active.current = controller;
@@ -198,7 +203,7 @@ function useRecorder(lang: Lang, enabled: boolean, onText: (text: string) => voi
       setRecording(true);
     } catch {
       stream?.getTracks().forEach((track) => track.stop());
-      if (!signal.aborted) setError("Microphone blocked. Allow the mic for this site, or type instead.");
+      if (!signal.aborted) setError(isNativeApp() ? "Microphone blocked. Allow it for Maatu in your phone settings, or type instead." : "Microphone blocked. Allow the mic for this site, or type instead.");
     }
   }, [lang, onText, busy, enabled]);
   return { recording, busy, error, start, stop };

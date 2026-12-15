@@ -1,6 +1,7 @@
 "use client";
 
-import { apiFetch } from "@/lib/api";
+import { apiFetch, isNativeApp } from "@/lib/api";
+import { AI_DECLINED, askAiConsent } from "@/lib/ai-consent";
 import { TurnLog,type Attempt,type Line } from "@/lib/turns";
 import { romanizeDisplay } from "@/lib/romanize-client";
 import type { Participant, RemoteTrack, Room, TranscriptionSegment } from "livekit-client";
@@ -19,6 +20,10 @@ function loadLiveKit(): Promise<LiveKit> {
 // Drives one live Maatu call: mints a token, joins the LiveKit room, publishes
 // the mic, plays the character's audio, reports who is speaking, and surfaces
 // live romanized captions plus the running transcript. No em dashes anywhere.
+
+const micBlocked = () => isNativeApp()
+  ? "Your microphone is off for Maatu. Allow it in your phone settings, then tap the mic button."
+  : "Your microphone is blocked. Allow the mic for this site in your browser settings, then tap the mic button.";
 
 export type CallPhase = "idle" | "connecting" | "live" | "ended" | "error";
 import {getPrefs, type Scene} from "@/lib/conversation";
@@ -302,6 +307,13 @@ export function useMaatuCall(
     setEndedUnexpectedly(false);
     const book=new TurnLog(turn=>learnerLineRef.current?.(turn));
     log.current=book;
+    if (isNativeApp() && !(await askAiConsent())) {
+      if (!current()) return;
+      setError(AI_DECLINED);
+      setPhase("error");
+      return;
+    }
+    if (!current()) return;
     let connectedAt=Date.now();
     partnerTalking.current=false;
     lastPartner.current=0;
@@ -458,7 +470,7 @@ export function useMaatuCall(
         if (!current()) return;
         // Mic denied or unavailable: they can still listen. Not fatal.
         setMuted(true);
-        setMicIssue("Your microphone is blocked. Allow the mic for this site in your browser settings, then tap the mic button.");
+        setMicIssue(micBlocked());
       }
     } catch {
       if (!current()) return;
@@ -481,7 +493,7 @@ export function useMaatuCall(
       else stopMeter();
     } catch {
       setMuted(true);
-      setMicIssue("Your microphone is blocked. Allow the mic for this site in your browser settings, then tap the mic button.");
+      setMicIssue(micBlocked());
     }
   }, [muted, startMeter, stopMeter, refreshMics]);
 

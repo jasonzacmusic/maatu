@@ -1,3 +1,4 @@
+import { ReportReply } from "./ReportReply";
 import { ALL_LESSONS, LANG_NAME, lessonAfter, lessonNumber, type Lesson } from "@/lib/curriculum";
 import { C, DISPLAY, HOST, LINE, type Lang } from "@/lib/maatu-design";
 import type { Line } from "./useMaatuCall";
@@ -79,6 +80,7 @@ export function LessonResultScreen({ lang, lesson, passed, transcript, onCourse,
           <button onClick={onCourse} className="rounded-[16px] py-3.5 text-[15px] font-semibold focus-visible:outline focus-visible:outline-2" style={{ background: "transparent", color: C.milk, border: `1px solid ${LINE}`, outlineColor: C.tube }}>
             Back to the course
           </button>
+          <ReportReply persona={`teacher-${lang}-${lesson.id}`} transcript={transcript} />
         </div>
       </div>
     </div>

@@ -16,6 +16,9 @@ const BuildScreen = dynamic(()=>import("./BuildScreen").then(m=>m.BuildScreen), 
   loading:()=> <div className="p-8" role="status">Opening the sentence builder…</div>,
 });
 import { SaveButton } from "./SaveButton";
+import { AiConsentSheet, useAiConsent } from "./AiConsent";
+import { ReportReply } from "./ReportReply";
+import { setAiConsent } from "@/lib/ai-consent";
 import { countFor } from "@/lib/review";
 import type { Gender } from "@/lib/grammar";
 
@@ -1244,6 +1247,7 @@ function DebriefScreen({
           <button onClick={onHub} className="rounded-[16px] py-3.5 text-[15px] font-semibold focus-visible:outline focus-visible:outline-2" style={{ background: "transparent", color: C.milk, border: `1px solid ${LINE}`, outlineColor: C.tube }}>
             {backLabel}
           </button>
+          <ReportReply persona={meta.id} room={session?.room} transcript={session?.transcript} />
         </div>
       </div>
     </div>
@@ -1403,6 +1407,7 @@ function SettingsScreen({
   const [confirmClear, setConfirmClear] = useState(false);
   const [cleared, setCleared] = useState(false);
   const native = isNativeApp();
+  const aiAllowed = useAiConsent();
   return (
     <div className="absolute inset-0 overflow-y-auto" style={{ background: C.night }}>
       <div className="relative mx-auto max-w-[560px] px-6 pb-28 pt-16 lg:pt-14">
@@ -1439,6 +1444,11 @@ function SettingsScreen({
             <Toggle on={rm} onClick={() => setRm(!rm)} label="Reduce motion" />
           </Row>
 
+          {native && (
+            <Row label="AI voice services" sub="Send your speech and sentences to LiveKit, Sarvam AI and Google Gemini for replies">
+              <Toggle on={aiAllowed} onClick={() => setAiConsent(!aiAllowed)} label="AI voice services" />
+            </Row>
+          )}
           <Row label="Clear local practice data" sub="Removes saved phrases and completed lessons on this device; keeps settings">
             {confirmClear ? (
               <div className="flex items-center gap-2">
@@ -1495,6 +1505,7 @@ function SettingsScreen({
             </button>
           )}
 
+          <ReportReply />
           <div className="mt-2 flex items-center justify-center gap-4 text-[12.5px]" style={{ color: C.muted }}>
             <Link href="/privacy" className="underline underline-offset-4">
               Privacy Policy
@@ -1871,6 +1882,7 @@ export default function MaatuApp() {
         </div>
 
         {!immersive && <BottomNav active={activeTab} go={goTab} />}
+        <AiConsentSheet ready={ready && screen !== "onboarding"} />
       </main>
     </div>
   );

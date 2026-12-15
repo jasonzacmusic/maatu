@@ -20,6 +20,7 @@ const RATE_LIMITS: Record<string, { max: number; windowMs: number }> = {
   "/api/hear": { max: 40, windowMs: 60_000 },
   "/api/say": { max: 60, windowMs: 60_000 },
   "/api/report": { max: 20, windowMs: 60_000 },
+  "/api/flag": { max: 5, windowMs: 60_000 },
 };
 
 type Bucket = { count: number; resetAt: number };

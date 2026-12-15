@@ -42,6 +42,9 @@ export default function PrivacyPage() {
           <p>
             <strong>Anonymous session feedback.</strong> After a voice call, Maatu may save the call transcript, duration, and coach notes under a random anonymous device identifier so you can view your speaking minutes in the Progress tab.
           </p>
+          <p>
+            <strong>Reports you send.</strong> If you report an AI reply in the iPhone or Android app, we save your note and the teacher&rsquo;s recent replies from that call so our team can review them.
+          </p>
         </div>
       </section>
 
@@ -50,6 +53,9 @@ export default function PrivacyPage() {
         <div className="prose">
           <p>
             To run live voice conversations and sentence checks, Maatu sends only the audio or sentence text needed for that turn to our infrastructure providers: LiveKit (real-time audio transport), Sarvam AI (Indian language speech-to-text and text-to-speech), Google Gemini (language coaching and feedback), and Neon (anonymous session stats storage).
+          </p>
+          <p>
+            The iPhone and Android apps ask for your permission before sending anything to these AI services. You can change your choice at any time under <strong>Settings &rarr; AI voice services</strong>.
           </p>
           <p>
             Maatu does not show third-party ads, does not sell data, and does not use cross-app tracking.
